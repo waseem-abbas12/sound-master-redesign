@@ -116,11 +116,11 @@ export const BeforeAfterSlider: React.FC<{ onExplore: () => void }> = ({ onExplo
                 <div className="absolute inset-0 bg-black/25" />
               </div>
 
-              {/* Corner Labels */}
-              <div className="absolute top-4 left-4 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-white/15 text-[11px] font-medium text-white/80">
+              {/* Corner Labels (Zero Overlap on Mobile) */}
+              <div className="absolute top-3 left-3 sm:top-4 sm:left-4 max-w-[43%] truncate px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-white/15 text-[10px] sm:text-[11px] font-medium text-white/85">
                 {mode.beforeLabel}
               </div>
-              <div className="absolute top-4 right-4 px-3 py-1.5 rounded-full bg-[#07080A]/85 backdrop-blur-md border border-[#C99A1C]/50 text-[11px] font-semibold text-[#E8C868]">
+              <div className="absolute top-3 right-3 sm:top-4 sm:right-4 max-w-[45%] truncate px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-[#07080A]/85 backdrop-blur-md border border-[#C99A1C]/50 text-[10px] sm:text-[11px] font-semibold text-[#E8C868]">
                 {mode.afterLabel}
               </div>
 
