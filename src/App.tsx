@@ -187,6 +187,37 @@ export function App() {
     showToast(`Locked fitment: ${found.make} ${found.model}`);
   };
 
+  const handleAddConfiguredBuild = (
+    configuredItems: { product: Product; variant: ProductVariant; mode: 'cod' | 'f10-install' }[]
+  ) => {
+    if (configuredItems.length === 0) return;
+    setFulfillmentMode(configuredItems[0].mode);
+    setCart((prev) => {
+      const next = [...prev];
+      for (const entry of configuredItems) {
+        const cartItemId = `${entry.product.id}-${entry.variant.id}-cfg`;
+        const idx = next.findIndex((i) => i.cartItemId === cartItemId);
+        if (idx >= 0) {
+          next[idx] = { ...next[idx], qty: next[idx].qty + 1 };
+        } else {
+          next.push({
+            cartItemId,
+            productId: entry.product.id,
+            variantId: entry.variant.id,
+            title: entry.product.title,
+            variantLabel: entry.variant.label,
+            price: entry.variant.price,
+            image: entry.product.image,
+            qty: 1,
+            fulfillment: entry.mode,
+          });
+        }
+      }
+      return next;
+    });
+    setCartOpen(true);
+  };
+
   const cartCount = cart.reduce((acc, item) => acc + item.qty, 0);
 
   return (
@@ -215,6 +246,7 @@ export function App() {
             onSelectProduct={handleSelectProduct}
             onQuickAdd={handleQuickAdd}
             onAddBundle={handleAddBundle}
+            onAddConfiguredBuild={handleAddConfiguredBuild}
           />
         )}
 

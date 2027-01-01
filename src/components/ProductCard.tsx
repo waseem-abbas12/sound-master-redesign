@@ -47,6 +47,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             {product.badge}
           </span>
         )}
+
+        <span className="hidden sm:inline-flex items-center gap-1 absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-md text-[10px] font-semibold text-[#141416] opacity-0 group-hover:opacity-100 transition-opacity shadow-xs">
+          Inspect Specs →
+        </span>
       </div>
 
       {/* Standardized Card Body */}

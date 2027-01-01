@@ -18,9 +18,17 @@ import {
   STUDIO_TESTIMONIALS,
 } from '../data/catalog';
 import { VEHICLE_MAKES, VEHICLES } from '../data/vehicles';
-import { BundlePack, GarageSelection, PageView, PillarId, Product } from '../types';
+import {
+  BundlePack,
+  GarageSelection,
+  PageView,
+  PillarId,
+  Product,
+  ProductVariant,
+} from '../types';
 import { formatPKR } from '../utils/format';
 import { BeforeAfterSlider } from './BeforeAfterSlider';
+import { CabinConfigurator } from './CabinConfigurator';
 import { ProductCard } from './ProductCard';
 import { StudioImage } from './StudioImage';
 
@@ -32,6 +40,9 @@ interface HomeViewProps {
   onSelectProduct: (product: Product) => void;
   onQuickAdd: (product: Product) => void;
   onAddBundle: (bundle: BundlePack) => void;
+  onAddConfiguredBuild: (
+    items: { product: Product; variant: ProductVariant; mode: 'cod' | 'f10-install' }[]
+  ) => void;
 }
 
 const FEATURED_MARQUES = [
@@ -45,6 +56,29 @@ const FEATURED_MARQUES = [
   { name: 'Changan', tag: 'Oshan X7 · Alsvin', id: 'changan-oshan-x7-22-26' },
 ];
 
+const WORKSHOP_STEPS = [
+  {
+    step: '01',
+    title: 'Pin-to-Pin Coupler Staging',
+    desc: 'Before your car enters our F-10 bay, we pre-match the exact CAN-bus decoder and OEM harness for your trim.',
+  },
+  {
+    step: '02',
+    title: 'Trim-Safe Non-Marring Tools',
+    desc: 'Soft nylon wedges and protective fender covers only—never a metal screwdriver near piano-black or leather trims.',
+  },
+  {
+    step: '03',
+    title: '48-Band DSP & Camera Check',
+    desc: 'Steering buttons, climate UI, LaneWatch, and 360° cameras are tested live alongside audio frequency calibration.',
+  },
+  {
+    step: '04',
+    title: 'Spec-Truth Invoice Handover',
+    desc: 'Leave with real chipset/RAM specs and a 1-year studio warranty—100% reversible back to factory stock anytime.',
+  },
+];
+
 export const HomeView: React.FC<HomeViewProps> = ({
   garage,
   onSelectGarage,
@@ -53,6 +87,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onSelectProduct,
   onQuickAdd,
   onAddBundle,
+  onAddConfiguredBuild,
 }) => {
   const [heroMake, setHeroMake] = useState('Haval');
   const [heroVehicleId, setHeroVehicleId] = useState('haval-h6-25-27');
@@ -109,7 +144,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
   return (
     <div className="bg-white">
-      {/* 1. CINEMATIC ATELIER HERO — Crisp Cockpit Visible + Glass Fitment Console */}
+      {/* 1. PORSCHE / APPLE ATELIER HERO — Full-Bleed Photography + Horizontal Obsidian Dock */}
       <section className="relative bg-[#07080A] text-white overflow-hidden">
         <div className="absolute inset-0">
           <StudioImage
@@ -120,121 +155,106 @@ export const HomeView: React.FC<HomeViewProps> = ({
             height={810}
             className="w-full h-full object-cover object-center"
           />
-          {/* Surgical Left Scrim ONLY so right-side cockpit glows cleanly */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#07080A]/92 via-[#07080A]/55 to-[#07080A]/15" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#07080A]/75 via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#07080A]/90 via-[#07080A]/45 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#07080A] via-transparent to-[#07080A]/30" />
         </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24 lg:py-28 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-[#C99A1C]/40 text-xs font-medium text-[#E8C868]">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 lg:pt-28 pb-12 sm:pb-16 space-y-12 lg:space-y-16">
+          {/* Editorial Headline Block (Zero Bulky White Box Obscuring Cockpit!) */}
+          <div className="max-w-2xl space-y-6">
+            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-[#C99A1C]/40 font-mono-tech text-[11px] text-[#E8C868]">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              F-10 Studio Open · Next Bay Slot Today · Nationwide Verified COD
+              F-10 STUDIO ISLAMABAD · NATIONWIDE VERIFIED COD
             </div>
 
-            <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-[58px] tracking-[-0.03em] leading-[1.05]">
+            <h1 className="font-display font-bold text-4xl sm:text-6xl lg:text-[64px] tracking-[-0.035em] leading-[1.03]">
               Precision Upgrades. <br />
-              <span className="text-[#E8C868]">Zero Factory Compromise.</span>
+              <span className="text-[#E8C868]">Zero Compromise.</span>
             </h1>
 
-            <p className="text-sm sm:text-base text-white/85 max-w-xl leading-relaxed">
-              Verified 2K QLED Android systems, Snapdragon CarPlay AI boxes, and laser-scanned TPE armor engineered for Pakistan&apos;s modern NEVs, SUVs, and sedans—installed without cutting a single factory wire.
+            <p className="text-sm sm:text-lg text-white/85 max-w-xl leading-relaxed">
+              2K QLED Android systems, Snapdragon CarPlay AI boxes, and laser-scanned TPE armor engineered for Pakistan&apos;s NEVs, SUVs, and sedans—installed without cutting a single factory wire.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
-                onClick={onOpenGarage}
-                className="px-6 py-3.5 rounded-full bg-[#C99A1C] hover:bg-[#d8a724] text-[#07080A] font-display font-bold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer shadow-lg"
+                onClick={() => onNavigate('shop', 'all')}
+                className="px-7 py-3.5 rounded-full bg-[#C99A1C] hover:bg-[#d8a724] text-[#07080A] font-display font-bold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer shadow-lg"
               >
-                <Car className="w-4 h-4" />
-                {garage ? `Shop for ${garage.make} ${garage.model}` : 'Select Your Car'}
+                Explore Studio Catalog
                 <ArrowRight className="w-4 h-4" />
               </button>
 
               <button
                 onClick={() => onNavigate('studio')}
-                className="px-6 py-3.5 rounded-full bg-black/55 hover:bg-black/75 border border-white/25 text-white font-semibold text-sm inline-flex items-center gap-2 backdrop-blur-md transition-colors cursor-pointer"
+                className="px-7 py-3.5 rounded-full bg-black/50 hover:bg-black/75 border border-white/25 text-white font-semibold text-sm inline-flex items-center gap-2 backdrop-blur-md transition-colors cursor-pointer"
               >
                 <Wrench className="w-4 h-4 text-[#E8C868]" />
-                Book F-10 Studio Bay
+                Book F-10 Bay
               </button>
             </div>
           </div>
 
-          {/* Right: Titanium Glass Fitment Console */}
-          <div className="lg:col-span-5">
-            <div className="p-6 rounded-3xl bg-white/95 backdrop-blur-xl text-[#141416] shadow-2xl border border-white/50 space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8F6A05]">
-                    Instant Fitment Engine
-                  </div>
-                  <h2 className="font-display font-bold text-lg text-[#141416]">
-                    Find Verified Parts for Your Car
-                  </h2>
-                </div>
-                <div className="w-10 h-10 rounded-2xl bg-[#F5F5F7] flex items-center justify-center">
-                  <Car className="w-5 h-5 text-[#8F6A05]" />
-                </div>
+          {/* Sleek Horizontal Frosted Obsidian Vehicle Fitment Dock */}
+          <div className="p-3 sm:p-4 rounded-2xl sm:rounded-full bg-black/65 backdrop-blur-xl border border-white/15 shadow-2xl grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 items-center">
+            <div className="sm:col-span-3 px-2 flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-full bg-[#C99A1C]/15 border border-[#C99A1C]/40 flex items-center justify-center shrink-0">
+                <Car className="w-4 h-4 text-[#E8C868]" />
               </div>
-
-              <div className="space-y-3">
-                <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73] mb-1">
-                    1. Vehicle Make
-                  </label>
-                  <select
-                    value={heroMake}
-                    onChange={(e) => handleHeroMakeChange(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-[#E5E5EA] text-sm font-medium text-[#141416]"
-                  >
-                    {VEHICLE_MAKES.map((m) => (
-                      <option key={m} value={m}>
-                        {m}
-                      </option>
-                    ))}
-                  </select>
+              <div className="leading-tight">
+                <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[#E8C868]">
+                  My Garage
                 </div>
-
-                <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73] mb-1">
-                    2. Model &amp; Generation
-                  </label>
-                  <select
-                    value={heroVehicleId}
-                    onChange={(e) => setHeroVehicleId(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-[#E5E5EA] text-sm font-medium text-[#141416]"
-                  >
-                    {modelsForHeroMake.map((v) => (
-                      <option key={v.id} value={v.id}>
-                        {v.model} — {v.generation}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <div className="text-xs font-semibold text-white">Filter Exact Fitment</div>
               </div>
+            </div>
 
+            <div className="sm:col-span-3">
+              <select
+                aria-label="Vehicle Make"
+                value={heroMake}
+                onChange={(e) => handleHeroMakeChange(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-xl sm:rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm font-medium text-white focus:outline-none focus:border-[#E8C868]"
+              >
+                {VEHICLE_MAKES.map((m) => (
+                  <option key={m} value={m} className="text-[#141416]">
+                    {m}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="sm:col-span-4">
+              <select
+                aria-label="Vehicle Model and Generation"
+                value={heroVehicleId}
+                onChange={(e) => setHeroVehicleId(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-xl sm:rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm font-medium text-white focus:outline-none focus:border-[#E8C868]"
+              >
+                {modelsForHeroMake.map((v) => (
+                  <option key={v.id} value={v.id} className="text-[#141416]">
+                    {v.model} — {v.generation}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="sm:col-span-2">
               <button
                 onClick={handleHeroLockVehicle}
-                className="w-full py-3.5 px-5 rounded-full bg-[#141416] hover:bg-[#8F6A05] text-white font-display font-semibold text-sm transition-colors cursor-pointer flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-4 rounded-xl sm:rounded-full bg-white hover:bg-[#E8C868] text-[#07080A] font-display font-bold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap"
               >
-                Show Exact-Fit Upgrades
-                <ArrowRight className="w-4 h-4" />
+                Show Fit →
               </button>
-
-              <div className="flex items-center justify-between text-[11px] text-[#6E6E73] pt-1 border-t border-[#E5E5EA]">
-                <span>BYD · Deepal · Haval · Tank · Toyota</span>
-                <span className="text-[#0F766E] font-semibold">100% Fit Guarantee</span>
-              </div>
             </div>
           </div>
         </div>
 
         {/* Interactive Vehicle Marque Strip */}
-        <div className="relative border-t border-white/10 bg-black/50 backdrop-blur-md">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center gap-3 overflow-x-auto no-scrollbar">
-            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/50 shrink-0">
-              Vehicle Studios:
+        <div className="relative border-t border-white/10 bg-black/55 backdrop-blur-md">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center gap-2.5 overflow-x-auto no-scrollbar">
+            <span className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-white/50 shrink-0">
+              Studios:
             </span>
             {FEATURED_MARQUES.map((m) => (
               <button
@@ -303,7 +323,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8F6A05]">
+            <span className="font-mono-tech text-xs font-semibold uppercase tracking-[0.16em] text-[#8F6A05]">
               Curated Architecture
             </span>
             <h2 className="font-display font-bold text-2xl sm:text-4xl text-[#141416] tracking-tight mt-1">
@@ -337,7 +357,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <span className="px-2.5 py-1 rounded-full bg-[#C99A1C] text-[#07080A] text-[10px] font-bold">
                   Zero-Splice OEM Harness
                 </span>
-                <span className="px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md text-[10px] font-medium">
+                <span className="px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md font-mono-tech text-[10px] font-medium">
                   8-Core QLED · CarPlay AI Boxes
                 </span>
               </div>
@@ -365,7 +385,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#07080A]/88 via-[#07080A]/25 to-transparent" />
               <div className="relative p-6 text-white space-y-1">
-                <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-[10px] font-semibold">
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md font-mono-tech text-[10px] font-semibold">
                   Odorless in 45°C Heat
                 </span>
                 <h3 className="font-display font-bold text-xl">
@@ -390,7 +410,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#07080A]/90 via-[#07080A]/30 to-transparent" />
               <div className="relative p-6 text-white space-y-1">
-                <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#C99A1C]/90 text-[#07080A] text-[10px] font-bold">
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#C99A1C]/90 text-[#07080A] font-mono-tech text-[10px] font-bold">
                   Shark 6 · JAC T9 · Revo · LC200
                 </span>
                 <h3 className="font-display font-bold text-xl">
@@ -408,11 +428,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* 4. INTERACTIVE BEFORE / AFTER ENGINEERING SLIDER */}
       <BeforeAfterSlider onExplore={() => onNavigate('shop', 'audio-tech')} />
 
-      {/* 5. FEATURED PRECISION UPGRADES (Unique Image Per Card, Zero Badge Overlap) */}
+      {/* 5. PORSCHE-STYLE INTERACTIVE CABIN & SOUNDSTAGE CONFIGURATOR */}
+      <CabinConfigurator
+        onAddConfigured={onAddConfiguredBuild}
+        onBookStudio={() => onNavigate('studio')}
+      />
+
+      {/* 6. FEATURED PRECISION UPGRADES (Unique Image Per Card, Zero Badge Overlap) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0F766E]">
+            <span className="font-mono-tech text-xs font-semibold uppercase tracking-[0.16em] text-[#0F766E]">
               {garage
                 ? `Curated for ${garage.make} ${garage.model}`
                 : 'Studio Flagship Selection'}
@@ -448,11 +474,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
       </section>
 
-      {/* 6. DAY-ONE DELIVERY BUNDLES (Zero Vertical Gray Gaps, Clean Pack Savings) */}
+      {/* 7. DAY-ONE DELIVERY BUNDLES */}
       <section className="bg-[#F5F5F7] border-y border-[#E5E5EA] py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="max-w-2xl mb-10">
-            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8F6A05]">
+            <span className="font-mono-tech text-xs font-semibold uppercase tracking-[0.16em] text-[#8F6A05]">
               Day-One Delivery Packs
             </span>
             <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#141416] tracking-tight mt-1">
@@ -528,56 +554,82 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
       </section>
 
-      {/* 7. F-10 INSTALLATION STUDIO LAB BANNER */}
-      <section className="bg-[#07080A] text-white py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 rounded-3xl overflow-hidden border border-white/15">
-            <StudioImage
-              src="/images/studio-f10-bay.webp"
-              alt="Sound Master F-10 Markaz Studio"
-              width={900}
-              height={600}
-              className="w-full h-72 sm:h-96 object-cover"
-            />
-          </div>
-          <div className="lg:col-span-6 space-y-5">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#E8C868]">
-              <MapPin className="w-3.5 h-3.5" />
-              2H Capital Business Center · F-10 Markaz, Islamabad
-            </span>
-            <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-tight">
-              The Anti-Roadside Installation Studio.
-            </h2>
-            <p className="text-sm sm:text-base text-white/75 leading-relaxed">
-              In Twin Cities? Don&apos;t risk your Rs. 15M dashboard with pry-bar guesswork. Reserve a private bay at Sound Master F-10—our uniformed technicians pre-stage your OEM couplers, torque-check fittings, and test every steering &amp; 360° camera feature before handover.
-            </p>
-            <div className="flex flex-wrap gap-3 pt-2">
-              <button
-                onClick={() => onNavigate('studio')}
-                className="px-6 py-3.5 rounded-full bg-[#C99A1C] hover:bg-[#d8a724] text-[#07080A] font-display font-bold text-sm cursor-pointer"
-              >
-                Reserve Today&apos;s Bay Slot
-              </button>
-              <button
-                onClick={() => onNavigate('about')}
-                className="px-6 py-3.5 rounded-full border border-white/25 hover:bg-white/10 text-white text-sm font-semibold cursor-pointer"
-              >
-                Our Zero-Splice Standard
-              </button>
+      {/* 8. F-10 INSTALLATION ATELIER + 4-STEP PRECISION PROTOCOL */}
+      <section className="bg-[#07080A] bg-studio-grid text-white py-16 lg:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-6 rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
+              <StudioImage
+                src="/images/studio-f10-bay.webp"
+                alt="Sound Master F-10 Markaz Studio"
+                width={900}
+                height={600}
+                className="w-full h-72 sm:h-96 object-cover"
+              />
             </div>
+            <div className="lg:col-span-6 space-y-5">
+              <span className="inline-flex items-center gap-1.5 font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#E8C868]">
+                <MapPin className="w-3.5 h-3.5" />
+                2H Capital Business Center · F-10 Markaz, Islamabad
+              </span>
+              <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-tight">
+                The Anti-Roadside Installation Studio.
+              </h2>
+              <p className="text-sm sm:text-base text-white/75 leading-relaxed">
+                In Twin Cities? Don&apos;t risk your Rs. 15M dashboard with pry-bar guesswork. Reserve a private bay at Sound Master F-10—our uniformed technicians pre-stage your OEM couplers, torque-check fittings, and test every steering &amp; 360° camera feature before handover.
+              </p>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <button
+                  onClick={() => onNavigate('studio')}
+                  className="px-6 py-3.5 rounded-full bg-[#C99A1C] hover:bg-[#d8a724] text-[#07080A] font-display font-bold text-sm cursor-pointer"
+                >
+                  Reserve Today&apos;s Bay Slot
+                </button>
+                <button
+                  onClick={() => onNavigate('about')}
+                  className="px-6 py-3.5 rounded-full border border-white/25 hover:bg-white/10 text-white text-sm font-semibold cursor-pointer"
+                >
+                  Our Zero-Splice Standard
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* 4-Step Studio Protocol */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-white/10">
+            {WORKSHOP_STEPS.map((s) => (
+              <div
+                key={s.step}
+                className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2"
+              >
+                <div className="font-mono-tech text-xs font-bold text-[#E8C868]">
+                  STEP {s.step}
+                </div>
+                <h3 className="font-display font-bold text-sm text-white">{s.title}</h3>
+                <p className="text-xs text-white/65 leading-relaxed">{s.desc}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 8. VERIFIED CUSTOMER BUILDS & REVIEWS */}
+      {/* 9. VERIFIED CUSTOMER BUILDS & REVIEWS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
-        <div className="mb-8">
-          <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8F6A05]">
-            Verified Drivers Across Pakistan
-          </span>
-          <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#141416] tracking-tight mt-1">
-            Real Builds. Zero Fake Urgency.
-          </h2>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <span className="font-mono-tech text-xs font-semibold uppercase tracking-[0.16em] text-[#8F6A05]">
+              Verified Drivers Across Pakistan
+            </span>
+            <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#141416] tracking-tight mt-1">
+              Real Builds. Zero Fake Urgency.
+            </h2>
+          </div>
+          <button
+            onClick={onOpenGarage}
+            className="text-xs font-semibold text-[#0F766E] hover:underline cursor-pointer self-start sm:self-auto"
+          >
+            Select Your Car to Match Builds →
+          </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
