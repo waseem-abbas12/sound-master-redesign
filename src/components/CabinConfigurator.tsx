@@ -252,12 +252,12 @@ export const CabinConfigurator: React.FC<CabinConfiguratorProps> = ({
                     <div className="text-[11px] text-white/60">{dspPreset.desc}</div>
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 shrink-0">
                   {DSP_PRESETS.map((preset) => (
                     <button
                       key={preset.id}
                       onClick={() => setDspPresetId(preset.id)}
-                      className={`px-2.5 py-1 rounded-full text-[10px] font-semibold cursor-pointer transition-colors ${
+                      className={`px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                         dspPresetId === preset.id
                           ? 'bg-[#C99A1C] text-[#07080A]'
                           : 'bg-white/10 text-white/75 hover:bg-white/20'
