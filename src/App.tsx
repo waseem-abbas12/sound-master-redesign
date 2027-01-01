@@ -1,0 +1,335 @@
+import { useEffect, useState } from 'react';
+import { CheckCircle2, MessageCircle } from 'lucide-react';
+import { CartDrawer } from './components/CartDrawer';
+import { CodBookingModal } from './components/CodBookingModal';
+import { Footer } from './components/Footer';
+import { GarageModal } from './components/GarageModal';
+import { Header } from './components/Header';
+import { HomeView } from './components/HomeView';
+import { ProductDetailView } from './components/ProductDetailView';
+import { SearchModal } from './components/SearchModal';
+import { ShopCatalogView } from './components/ShopCatalogView';
+import { AboutContactPage, F10StudioPage, TrackOrderPage } from './components/SubPages';
+import { PRODUCTS } from './data/catalog';
+import { VEHICLES } from './data/vehicles';
+import {
+  BundlePack,
+  CartItem,
+  GarageSelection,
+  PageView,
+  PillarId,
+  Product,
+  ProductVariant,
+} from './types';
+
+export function App() {
+  const [activeView, setActiveView] = useState<PageView>('home');
+  const [activePillar, setActivePillar] = useState<PillarId>('all');
+  const [selectedProduct, setSelectedProduct] = useState<Product>(PRODUCTS[0]);
+
+  const [garage, setGarage] = useState<GarageSelection | null>(() => {
+    try {
+      const saved = localStorage.getItem('sm_garage_v1');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const [cart, setCart] = useState<CartItem[]>(() => {
+    try {
+      const saved = localStorage.getItem('sm_cart_v1');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [fulfillmentMode, setFulfillmentMode] = useState<'cod' | 'f10-install'>('cod');
+  const [garageModalOpen, setGarageModalOpen] = useState(false);
+  const [searchModalOpen, setSearchModalOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [codModalOpen, setCodModalOpen] = useState(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      if (garage) localStorage.setItem('sm_garage_v1', JSON.stringify(garage));
+      else localStorage.removeItem('sm_garage_v1');
+    } catch {
+      // ignore storage errors
+    }
+  }, [garage]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('sm_cart_v1', JSON.stringify(cart));
+    } catch {
+      // ignore storage errors
+    }
+  }, [cart]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchModalOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    window.setTimeout(() => setToastMsg(null), 2600);
+  };
+
+  const handleNavigate = (view: PageView, pillar: PillarId = 'all') => {
+    setActiveView(view);
+    setActivePillar(pillar);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSelectProduct = (product: Product) => {
+    setSelectedProduct(product);
+    setActiveView('product');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleAddToCart = (
+    product: Product,
+    variant: ProductVariant,
+    mode: 'cod' | 'f10-install' = fulfillmentMode,
+    audioTrim?: string
+  ) => {
+    setFulfillmentMode(mode);
+    const cartItemId = `${product.id}-${variant.id}-${audioTrim || 'std'}`;
+    setCart((prev) => {
+      const existing = prev.find((i) => i.cartItemId === cartItemId);
+      if (existing) {
+        return prev.map((i) => (i.cartItemId === cartItemId ? { ...i, qty: i.qty + 1 } : i));
+      }
+      return [
+        ...prev,
+        {
+          cartItemId,
+          productId: product.id,
+          variantId: variant.id,
+          title: product.title,
+          variantLabel: variant.label,
+          price: variant.price,
+          image: product.image,
+          qty: 1,
+          fulfillment: mode,
+          audioTrim,
+        },
+      ];
+    });
+    setCartOpen(true);
+  };
+
+  const handleQuickAdd = (product: Product) => {
+    handleAddToCart(product, product.variants[0], fulfillmentMode);
+  };
+
+  const handleAddBundle = (bundle: BundlePack) => {
+    const cartItemId = `${bundle.id}`;
+    setCart((prev) => {
+      const existing = prev.find((i) => i.cartItemId === cartItemId);
+      if (existing) {
+        return prev.map((i) => (i.cartItemId === cartItemId ? { ...i, qty: i.qty + 1 } : i));
+      }
+      return [
+        ...prev,
+        {
+          cartItemId,
+          productId: bundle.id,
+          variantId: 'pack',
+          title: bundle.name,
+          variantLabel: bundle.vehicleTag,
+          price: bundle.bundlePrice,
+          image: bundle.image,
+          qty: 1,
+          fulfillment: fulfillmentMode,
+        },
+      ];
+    });
+    setCartOpen(true);
+  };
+
+  const handleUpdateQty = (cartItemId: string, delta: number) => {
+    setCart((prev) =>
+      prev
+        .map((item) =>
+          item.cartItemId === cartItemId ? { ...item, qty: item.qty + delta } : item
+        )
+        .filter((item) => item.qty > 0)
+    );
+  };
+
+  const handleRemoveItem = (cartItemId: string) => {
+    setCart((prev) => prev.filter((item) => item.cartItemId !== cartItemId));
+  };
+
+  const handleSelectVehicleById = (vehicleId: string) => {
+    const found = VEHICLES.find((v) => v.id === vehicleId);
+    if (!found) return;
+    setGarage({
+      vehicleId: found.id,
+      make: found.make,
+      model: found.model,
+      generation: found.generation,
+      trim: found.trims[0],
+    });
+    setActiveView('shop');
+    setActivePillar('all');
+    showToast(`Locked fitment: ${found.make} ${found.model}`);
+  };
+
+  const anyModalOrDrawerOpen = garageModalOpen || searchModalOpen || cartOpen || codModalOpen;
+  const cartCount = cart.reduce((acc, item) => acc + item.qty, 0);
+
+  return (
+    <div className="min-h-screen flex flex-col bg-white text-[#161618]">
+      <Header
+        activeView={activeView}
+        activePillar={activePillar}
+        garage={garage}
+        cartCount={cartCount}
+        onNavigate={handleNavigate}
+        onOpenGarage={() => setGarageModalOpen(true)}
+        onOpenSearch={() => setSearchModalOpen(true)}
+        onOpenCart={() => setCartOpen(true)}
+      />
+
+      <main className="flex-1">
+        {activeView === 'home' && (
+          <HomeView
+            garage={garage}
+            onSelectGarage={(g) => {
+              setGarage(g);
+              showToast(`Locked fitment: ${g.make} ${g.model}`);
+            }}
+            onNavigate={handleNavigate}
+            onOpenGarage={() => setGarageModalOpen(true)}
+            onSelectProduct={handleSelectProduct}
+            onQuickAdd={handleQuickAdd}
+            onAddBundle={handleAddBundle}
+          />
+        )}
+
+        {activeView === 'shop' && (
+          <ShopCatalogView
+            activePillar={activePillar}
+            garage={garage}
+            onChangePillar={setActivePillar}
+            onOpenGarage={() => setGarageModalOpen(true)}
+            onSelectProduct={handleSelectProduct}
+            onQuickAdd={handleQuickAdd}
+          />
+        )}
+
+        {activeView === 'product' && (
+          <ProductDetailView
+            product={selectedProduct}
+            garage={garage}
+            onBack={() => handleNavigate('shop', selectedProduct.pillar)}
+            onOpenGarage={() => setGarageModalOpen(true)}
+            onAddToCart={handleAddToCart}
+            onSelectProduct={handleSelectProduct}
+            onQuickAdd={handleQuickAdd}
+          />
+        )}
+
+        {activeView === 'studio' && (
+          <F10StudioPage
+            garage={garage}
+            onBookSlot={() => handleNavigate('shop', 'audio-tech')}
+          />
+        )}
+
+        {activeView === 'track' && <TrackOrderPage />}
+
+        {(activeView === 'about' || activeView === 'contact') && (
+          <AboutContactPage mode={activeView} />
+        )}
+      </main>
+
+      <Footer onNavigate={handleNavigate} />
+
+      {/* Modals & Drawers */}
+      <GarageModal
+        open={garageModalOpen}
+        currentGarage={garage}
+        onClose={() => setGarageModalOpen(false)}
+        onSelectGarage={(g) => {
+          setGarage(g);
+          if (g) showToast(`Fitment locked: ${g.make} ${g.model}`);
+        }}
+      />
+
+      <SearchModal
+        open={searchModalOpen}
+        garage={garage}
+        onClose={() => setSearchModalOpen(false)}
+        onSelectProduct={handleSelectProduct}
+        onSelectVehicle={handleSelectVehicleById}
+      />
+
+      <CartDrawer
+        open={cartOpen}
+        items={cart}
+        garage={garage}
+        fulfillmentMode={fulfillmentMode}
+        onChangeFulfillment={setFulfillmentMode}
+        onUpdateQty={handleUpdateQty}
+        onRemoveItem={handleRemoveItem}
+        onClose={() => setCartOpen(false)}
+        onOpenGarage={() => setGarageModalOpen(true)}
+        onProceedCheckout={() => {
+          setCartOpen(false);
+          setCodModalOpen(true);
+        }}
+      />
+
+      <CodBookingModal
+        open={codModalOpen}
+        items={cart}
+        garage={garage}
+        fulfillmentMode={fulfillmentMode}
+        onClose={() => setCodModalOpen(false)}
+        onOrderConfirmed={() => {
+          setCart([]);
+        }}
+      />
+
+      {/* Non-Overlapping Smart WhatsApp Pill (Hidden automatically whenever drawers/modals open!) */}
+      {!anyModalOrDrawerOpen && (
+        <a
+          href={`https://wa.me/923444555572?text=${encodeURIComponent(
+            garage
+              ? `Assalam-o-Alaikum Sound Master F-10! I need fitment help for my ${garage.make} ${garage.model} (${garage.generation}).`
+              : 'Assalam-o-Alaikum Sound Master! I need fitment advice for my car.'
+          )}`}
+          target="_blank"
+          rel="noreferrer"
+          className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0F766E] hover:bg-[#0d645d] text-white text-xs font-semibold shadow-lg transition-transform hover:scale-105"
+        >
+          <MessageCircle className="w-4 h-4" />
+          <span className="hidden sm:inline">F-10 Tech Help</span>
+        </a>
+      )}
+
+      {/* Subtle Toast Notification */}
+      {toastMsg && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#161618] text-white text-xs font-semibold shadow-xl inline-flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-[#E8C868]" />
+          {toastMsg}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default App;
