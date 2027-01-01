@@ -97,7 +97,7 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
           </div>
 
           {/* Pillar Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto pt-2 pb-1">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-2 pb-1">
             <button
               onClick={() => onChangePillar('all')}
               className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${

@@ -52,7 +52,7 @@ export const F10StudioPage: React.FC<{
           <div className="lg:col-span-6">
             <div className="rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
               <img
-                src="/images/studio-f10-bay.jpg"
+                src="/images/studio-f10-bay.webp"
                 alt="Sound Master F-10 Markaz Installation Studio"
                 className="w-full h-72 sm:h-96 object-cover"
               />
@@ -326,7 +326,7 @@ export const AboutContactPage: React.FC<{ mode: 'about' | 'contact' }> = ({ mode
 
         <div className="lg:col-span-6">
           <img
-            src="/images/studio-f10-bay.jpg"
+            src="/images/studio-f10-bay.webp"
             alt="Sound Master Studio F-10 Islamabad"
             className="w-full h-80 object-cover rounded-3xl border border-[#E5E5EA]"
           />

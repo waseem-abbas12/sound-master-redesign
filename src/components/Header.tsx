@@ -72,6 +72,14 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="hidden md:inline text-[#E8C868] font-medium whitespace-nowrap">
                 Free Priority Shipping Over Rs. 7,500
               </span>
+              <a
+                href="https://wa.me/923444555572"
+                target="_blank"
+                rel="noreferrer"
+                className="hidden sm:inline text-emerald-400 hover:text-emerald-300 font-semibold whitespace-nowrap"
+              >
+                WhatsApp: 0344-4555572
+              </a>
               <button
                 onClick={() => handleNav('track')}
                 className="hover:text-white underline underline-offset-2 transition-colors cursor-pointer whitespace-nowrap"

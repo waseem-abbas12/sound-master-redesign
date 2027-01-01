@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, MessageCircle } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { CartDrawer } from './components/CartDrawer';
 import { CodBookingModal } from './components/CodBookingModal';
 import { Footer } from './components/Footer';
@@ -187,11 +187,10 @@ export function App() {
     showToast(`Locked fitment: ${found.make} ${found.model}`);
   };
 
-  const anyModalOrDrawerOpen = garageModalOpen || searchModalOpen || cartOpen || codModalOpen;
   const cartCount = cart.reduce((acc, item) => acc + item.qty, 0);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#161618]">
+    <div className="min-h-screen flex flex-col bg-white text-[#141416]">
       <Header
         activeView={activeView}
         activePillar={activePillar}
@@ -304,26 +303,9 @@ export function App() {
         }}
       />
 
-      {/* Non-Overlapping Smart WhatsApp Pill (Hidden automatically whenever drawers/modals open!) */}
-      {!anyModalOrDrawerOpen && (
-        <a
-          href={`https://wa.me/923444555572?text=${encodeURIComponent(
-            garage
-              ? `Assalam-o-Alaikum Sound Master F-10! I need fitment help for my ${garage.make} ${garage.model} (${garage.generation}).`
-              : 'Assalam-o-Alaikum Sound Master! I need fitment advice for my car.'
-          )}`}
-          target="_blank"
-          rel="noreferrer"
-          className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0F766E] hover:bg-[#0d645d] text-white text-xs font-semibold shadow-lg transition-transform hover:scale-105"
-        >
-          <MessageCircle className="w-4 h-4" />
-          <span className="hidden sm:inline">F-10 Tech Help</span>
-        </a>
-      )}
-
       {/* Subtle Toast Notification */}
       {toastMsg && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#161618] text-white text-xs font-semibold shadow-xl inline-flex items-center gap-2">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#141416] text-white text-xs font-semibold shadow-xl inline-flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-[#E8C868]" />
           {toastMsg}
         </div>
