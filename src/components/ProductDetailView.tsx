@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   Box,
@@ -43,10 +43,17 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
   onSelectProduct,
   onQuickAdd,
 }) => {
-  const [selectedVariantId, setSelectedVariantId] = useState(product.variants[0].id);
+  const [selectedVariantId, setSelectedVariantId] = useState(product.variants[0]?.id || '');
   const [activeImage, setActiveImage] = useState(product.gallery[0] || product.image);
   const [fulfillment, setFulfillment] = useState<'cod' | 'f10-install'>('cod');
   const [audioTrim, setAudioTrim] = useState<string>('Standard Audio');
+
+  // Reset selected variant, image & trim whenever user switches product via cross-sell or search
+  useEffect(() => {
+    setSelectedVariantId(product.variants[0]?.id || '');
+    setActiveImage(product.gallery[0] || product.image);
+    setAudioTrim('Standard Audio');
+  }, [product.id, product.image, product.gallery, product.variants]);
 
   const selectedVariant = useMemo(
     () => product.variants.find((v) => v.id === selectedVariantId) || product.variants[0],
@@ -72,13 +79,12 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
 
   const compatibleModelsText = useMemo(() => {
     if (product.compatibleVehicles === 'universal') return 'All Modern Vehicles (Universal Fit)';
-    return product.compatibleVehicles
-      .map((id) => {
-        const v = vehicles.find((veh) => veh.id === id);
-        return v ? `${v.make} ${v.model} (${v.years})` : id;
-      })
-      .slice(0, 4)
-      .join(' · ');
+    const labels = product.compatibleVehicles.map((id) => {
+      const v = vehicles.find((veh) => veh.id === id);
+      return v ? `${v.make} ${v.model} (${v.years})` : id;
+    });
+    if (labels.length <= 4) return labels.join(' · ');
+    return `${labels.slice(0, 4).join(' · ')} +${labels.length - 4} more`;
   }, [product.compatibleVehicles, vehicles]);
 
   // Strict Vehicle + Price Guardrail Cross-Sells (never show Rs.185k screens on Cultus mats!)

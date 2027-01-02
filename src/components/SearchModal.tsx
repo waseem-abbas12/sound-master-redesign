@@ -1,21 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Car, CheckCircle2, ExternalLink, MessageCircle, Search, X } from 'lucide-react';
-import originalArchiveRaw from '../data/originalArchive.json';
+import { ArchiveItem, loadOriginalArchive } from '../data/archiveLoader';
 import { VEHICLE_MAKES } from '../data/vehicles';
 import { GarageSelection, Product, VehicleOption } from '../types';
 import { formatPKR } from '../utils/format';
-
-interface ArchiveItem {
-  h: string;
-  t: string;
-  i: string;
-  p: string;
-  s: string;
-  m: string;
-  pr?: number;
-}
-
-const ARCHIVE_ITEMS = (originalArchiveRaw as { items: ArchiveItem[] }).items;
 
 interface SearchModalProps {
   open: boolean;
@@ -39,6 +27,18 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   onSelectBrand,
 }) => {
   const [query, setQuery] = useState('');
+  const [archiveItems, setArchiveItems] = useState<ArchiveItem[]>([]);
+
+  useEffect(() => {
+    if (!open || archiveItems.length > 0) return;
+    let active = true;
+    loadOriginalArchive().then((d) => {
+      if (active) setArchiveItems(d.items);
+    });
+    return () => {
+      active = false;
+    };
+  }, [open, archiveItems.length]);
 
   const { matchedVehicles, matchedProducts, matchedArchive } = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -71,11 +71,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     const pricedHandles = new Set(prods.map((p) => p.handle));
     const archMatches =
       q.length >= 2
-        ? ARCHIVE_ITEMS.filter(
-            (item) =>
-              !pricedHandles.has(item.h) &&
-              `${item.t} ${item.m} ${item.s}`.toLowerCase().includes(q)
-          ).slice(0, 6)
+        ? archiveItems
+            .filter(
+              (item) =>
+                !pricedHandles.has(item.h) &&
+                `${item.t} ${item.m} ${item.s}`.toLowerCase().includes(q)
+            )
+            .slice(0, 6)
         : [];
 
     return {
@@ -83,7 +85,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       matchedProducts: prods.slice(0, 6),
       matchedArchive: archMatches,
     };
-  }, [query, garage, products, vehicles]);
+  }, [query, garage, products, vehicles, archiveItems]);
 
   if (!open) return null;
 
@@ -91,7 +93,6 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 p-4">
       <div className="fixed inset-0 bg-black/55 backdrop-blur-xs" onClick={onClose} />
       <div className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-[#E5E5EA] overflow-hidden">
-        {/* Search Input */}
         <div className="px-5 py-4 border-b border-[#E5E5EA] flex items-center gap-3">
           <Search className="w-5 h-5 text-[#6E6E73] shrink-0" />
           <input
@@ -99,7 +100,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search across ${products.length} priced & ${ARCHIVE_ITEMS.length} total SoundMasterISB.pk SKUs...`}
+            placeholder={`Search across ${products.length} priced & ${archiveItems.length || 706} total SoundMasterISB.pk SKUs...`}
             className="w-full text-sm sm:text-base text-[#161618] placeholder-[#6E6E73]/70 focus:outline-none"
           />
           <button
@@ -110,7 +111,6 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           </button>
         </div>
 
-        {/* Split Results: Vehicles Left + Products & Archive Right */}
         <div className="grid grid-cols-1 md:grid-cols-12 max-h-[70vh] overflow-y-auto">
           <div className="md:col-span-5 p-5 bg-[#F5F5F7]/60 border-b md:border-b-0 md:border-r border-[#E5E5EA]">
             {onSelectBrand &&
@@ -226,7 +226,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             {matchedArchive.length > 0 && (
               <div className="pt-3 border-t border-[#E5E5EA]">
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8F6A05] mb-2.5">
-                  Original SoundMasterISB.pk Directory ({ARCHIVE_ITEMS.length} SKUs)
+                  Original SoundMasterISB.pk Directory ({archiveItems.length} SKUs)
                 </div>
                 <div className="space-y-2">
                   {matchedArchive.map((item) => (

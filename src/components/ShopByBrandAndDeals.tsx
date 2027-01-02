@@ -31,6 +31,8 @@ const SHOP_BY_BRANDS = [
   { make: 'Deepal', sub: 'S07 · S05 REEV', tag: 'Next-Gen EV', group: 'ev' },
   { make: 'GWM', sub: 'Tank 500 PHEV · Poer', tag: 'Luxury 4x4', group: 'ev' },
   { make: 'Chery', sub: 'Tiggo 8 Pro · Tiggo 4', tag: '7-Seater SUV', group: 'ev' },
+  { make: 'JAC', sub: 'T9 Hunter 4x4 Pickup', tag: 'Overland 4x4', group: 'popular' },
+  { make: 'Jetour', sub: 'Jetour T2 i-DM · Dashing', tag: 'Lifestyle 4x4', group: 'ev' },
 ] as const;
 
 const CATEGORY_TILES: {
@@ -225,8 +227,8 @@ export const ShopByBrandSection: React.FC<{
 
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
             {[
-              { id: 'all', label: 'All 16 Marques' },
-              { id: 'popular', label: 'Toyota · Honda · Suzuki' },
+              { id: 'all', label: 'All 18 Marques' },
+              { id: 'popular', label: 'Toyota · Honda · 4x4' },
               { id: 'ev', label: 'BYD · Haval · Deepal · EV' },
               { id: 'luxury', label: 'Audi · Mercedes · BMW' },
             ].map((t) => (
@@ -245,7 +247,7 @@ export const ShopByBrandSection: React.FC<{
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {visibleBrands.map((b) => (
             <button
               key={b.make}

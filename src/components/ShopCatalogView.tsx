@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Archive,
   Car,
@@ -10,35 +10,17 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
-import originalArchiveRaw from '../data/originalArchive.json';
+import {
+  ArchiveCollection,
+  ArchiveItem,
+  loadOriginalArchive,
+} from '../data/archiveLoader';
 import { PILLARS } from '../data/catalog';
 import { VEHICLE_MAKES } from '../data/vehicles';
 import { GarageSelection, PillarId, Product, VehicleOption } from '../types';
+import { ArchiveQuickModal } from './ArchiveQuickModal';
 import { ProductCard } from './ProductCard';
 import { StudioImage } from './StudioImage';
-
-interface ArchiveItem {
-  h: string;
-  t: string;
-  i: string;
-  p: string;
-  s: string;
-  m: string;
-  pr?: number;
-}
-
-interface ArchiveCollection {
-  h: string;
-  t: string;
-  c: number;
-}
-
-const ARCHIVE_DATA = originalArchiveRaw as {
-  collections: ArchiveCollection[];
-  items: ArchiveItem[];
-};
-
-const ARCHIVE_MAKES = Array.from(new Set(ARCHIVE_DATA.items.map((x) => x.m))).sort();
 
 interface ShopCatalogViewProps {
   activePillar: PillarId;
@@ -53,6 +35,17 @@ interface ShopCatalogViewProps {
   onOpenGarage: () => void;
   onSelectProduct: (product: Product) => void;
   onQuickAdd: (product: Product) => void;
+  onBookStudio?: () => void;
+}
+
+function collectionMatchesItem(col: ArchiveCollection, item: ArchiveItem): boolean {
+  const words = col.h
+    .replace(/[^a-z0-9]+/g, ' ')
+    .split(' ')
+    .filter((w) => w.length > 2 && !['car', 'for', 'and', 'premium', 'upgrades', 'accessories', 'collection'].includes(w));
+  if (words.length === 0) return true;
+  const hay = `${item.t} ${item.s} ${item.m} ${item.h}`.toLowerCase();
+  return words.some((w) => hay.includes(w));
 }
 
 export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
@@ -68,6 +61,7 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
   onOpenGarage,
   onSelectProduct,
   onQuickAdd,
+  onBookStudio = () => {},
 }) => {
   const [catalogMode, setCatalogMode] = useState<'priced' | 'archive'>('priced');
   const [onlyFitMyCar, setOnlyFitMyCar] = useState(Boolean(garage));
@@ -76,6 +70,28 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
   const [maxPrice, setMaxPrice] = useState<number>(250000);
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc'>('featured');
   const [archivePage, setArchivePage] = useState(1);
+
+  const [archiveData, setArchiveData] = useState<{
+    items: ArchiveItem[];
+    collections: ArchiveCollection[];
+  }>({ items: [], collections: [] });
+  const [selectedCollectionSlug, setSelectedCollectionSlug] = useState<string>('all');
+  const [previewArchiveItem, setPreviewArchiveItem] = useState<ArchiveItem | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    loadOriginalArchive().then((d) => {
+      if (active) setArchiveData(d);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const archiveMakes = useMemo(
+    () => Array.from(new Set(archiveData.items.map((x) => x.m))).sort(),
+    [archiveData.items]
+  );
 
   const activePillarMeta = PILLARS.find((p) => p.id === activePillar);
 
@@ -130,10 +146,17 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
     sortBy,
   ]);
 
+  const selectedCollectionObj = archiveData.collections.find(
+    (c) => c.h === selectedCollectionSlug
+  );
+
   const filteredArchive = useMemo(() => {
-    let list = ARCHIVE_DATA.items;
+    let list = archiveData.items;
     if (activePillar !== 'all') {
       list = list.filter((item) => item.p === activePillar);
+    }
+    if (selectedCollectionObj) {
+      list = list.filter((item) => collectionMatchesItem(selectedCollectionObj, item));
     }
     if (garage && onlyFitMyCar) {
       const mk = garage.make.toLowerCase();
@@ -152,7 +175,16 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
       );
     }
     return list;
-  }, [activePillar, garage, onlyFitMyCar, includeUniversal, makeFilter, searchQuery]);
+  }, [
+    archiveData.items,
+    activePillar,
+    selectedCollectionObj,
+    garage,
+    onlyFitMyCar,
+    includeUniversal,
+    makeFilter,
+    searchQuery,
+  ]);
 
   const pageSize = 36;
   const totalArchivePages = Math.max(1, Math.ceil(filteredArchive.length / pageSize));
@@ -164,11 +196,12 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
     setMakeFilter('All');
     setMaxPrice(250000);
     setOnlyFitMyCar(false);
+    setSelectedCollectionSlug('all');
     setArchivePage(1);
   };
 
   return (
-    <div className="bg-white min-h-[75vh]">
+    <div className="bg-white min-h-[75vh] pb-20">
       {/* Clean Collection Header */}
       <section className="bg-[#F5F5F7] border-b border-[#E5E5EA] py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-4">
@@ -179,7 +212,7 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
                   ? activePillarMeta
                     ? activePillarMeta.countLabel
                     : `${products.length} Priced Online SKUs · Instant Checkout`
-                  : `${ARCHIVE_DATA.items.length} Original SoundMasterISB.pk SKUs · ${ARCHIVE_DATA.collections.length} Collections`}
+                  : `${archiveData.items.length || 706} Original SoundMasterISB.pk SKUs · ${archiveData.collections.length || 53} Collections`}
               </div>
               <h1 className="font-display font-bold text-2xl sm:text-4xl text-[#161618] tracking-tight mt-1">
                 {activePillarMeta ? activePillarMeta.name : 'Complete Sound Master Catalog'}
@@ -187,12 +220,11 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
               <p className="text-sm text-[#6E6E73] mt-1.5 max-w-2xl">
                 {activePillarMeta
                   ? activePillarMeta.description
-                  : 'Shop instant-checkout studio flagships & 53 verified homepage deals, or browse the complete 706-SKU SoundMasterISB.pk inventory.'}
+                  : 'Shop instant-checkout studio flagships & verified deals, or explore all 53 collections (706 original SoundMasterISB.pk SKUs).'}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              {/* Toggle between 75 Instant-Checkout SKUs vs 706 Full Original Directory */}
               <div className="inline-flex p-1 rounded-full bg-white border border-[#E5E5EA] shadow-xs">
                 <button
                   onClick={() => setCatalogMode('priced')}
@@ -216,7 +248,7 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
                   }`}
                 >
                   <Archive className="w-3.5 h-3.5" />
-                  All {ARCHIVE_DATA.items.length} Original SKUs
+                  All {archiveData.items.length || 706} Original SKUs
                 </button>
               </div>
 
@@ -268,6 +300,46 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
               </button>
             ))}
           </div>
+
+          {/* 53 Real Collections Quick Ribbon when Archive Mode is Active */}
+          {catalogMode === 'archive' && archiveData.collections.length > 0 && (
+            <div className="pt-2 border-t border-[#E5E5EA]/80">
+              <div className="text-[10px] font-mono-tech uppercase tracking-wider text-[#8F6A05] mb-2">
+                53 Original SoundMasterISB.pk Collections:
+              </div>
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                <button
+                  onClick={() => {
+                    setSelectedCollectionSlug('all');
+                    setArchivePage(1);
+                  }}
+                  className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap cursor-pointer border ${
+                    selectedCollectionSlug === 'all'
+                      ? 'bg-[#141416] text-white border-[#141416]'
+                      : 'bg-white text-[#6E6E73] border-[#E5E5EA]'
+                  }`}
+                >
+                  All Collections
+                </button>
+                {archiveData.collections.slice(0, 24).map((col) => (
+                  <button
+                    key={col.h}
+                    onClick={() => {
+                      setSelectedCollectionSlug(col.h);
+                      setArchivePage(1);
+                    }}
+                    className={`px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer border ${
+                      selectedCollectionSlug === col.h
+                        ? 'bg-[#C99A1C] text-[#07080A] border-[#C99A1C] font-bold'
+                        : 'bg-white text-[#161618] border-[#E5E5EA] hover:border-[#161618]'
+                    }`}
+                  >
+                    {col.t} ({col.c})
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -337,13 +409,36 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
                 className="w-full px-3 py-2 rounded-xl bg-white border border-[#E5E5EA] text-xs font-medium text-[#161618]"
               >
                 <option value="All">All Vehicle Makes</option>
-                {(catalogMode === 'archive' ? ARCHIVE_MAKES : VEHICLE_MAKES).map((m) => (
+                {(catalogMode === 'archive' ? archiveMakes : VEHICLE_MAKES).map((m) => (
                   <option key={m} value={m}>
                     {m}
                   </option>
                 ))}
               </select>
             </div>
+
+            {catalogMode === 'archive' && archiveData.collections.length > 0 && (
+              <div>
+                <label className="block text-xs font-semibold text-[#161618] mb-2">
+                  All 53 Original Collections
+                </label>
+                <select
+                  value={selectedCollectionSlug}
+                  onChange={(e) => {
+                    setSelectedCollectionSlug(e.target.value);
+                    setArchivePage(1);
+                  }}
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#E5E5EA] text-xs font-medium text-[#161618]"
+                >
+                  <option value="all">All 53 Collections</option>
+                  {archiveData.collections.map((c) => (
+                    <option key={c.h} value={c.h}>
+                      {c.t} ({c.c})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {catalogMode === 'priced' && (
               <>
@@ -388,10 +483,10 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
 
             <div className="p-3.5 rounded-2xl bg-[#07080A] text-white space-y-2">
               <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[#E8C868]">
-                706-SKU Original Archive
+                {archiveData.items.length || 706}-SKU Original Archive
               </div>
               <p className="text-[11px] text-white/75 leading-relaxed">
-                Can&apos;t find a niche trim part in instant checkout? Switch to the 706 Original SKUs tab to browse every SoundMasterISB.pk item.
+                Click any item in the 706 Archive to view specs, fitment &amp; direct F-10 Studio quote.
               </p>
               <button
                 onClick={() => {
@@ -401,7 +496,7 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
                 className="w-full py-2 rounded-full bg-[#C99A1C] text-[#07080A] text-xs font-bold cursor-pointer"
               >
                 {catalogMode === 'priced'
-                  ? `Switch to ${ARCHIVE_DATA.items.length} Original SKUs`
+                  ? `Switch to ${archiveData.items.length || 706} Original SKUs`
                   : `Back to ${products.length} Priced SKUs`}
               </button>
             </div>
@@ -445,7 +540,7 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
                   No priced store match — {filteredArchive.length} items found in Original 706 Archive
                 </div>
                 <p className="text-xs text-[#6E6E73]">
-                  Switch to All {ARCHIVE_DATA.items.length} Original SKUs or reset filters.
+                  Switch to All {archiveData.items.length || 706} Original SKUs or reset filters.
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   {filteredArchive.length > 0 && (
@@ -487,7 +582,8 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
                   return (
                     <div
                       key={item.h}
-                      className="group bg-white rounded-2xl border border-[#E5E5EA] hover:border-[#C99A1C] hover:shadow-lg transition-all overflow-hidden flex flex-col justify-between"
+                      onClick={() => setPreviewArchiveItem(item)}
+                      className="group bg-white rounded-2xl border border-[#E5E5EA] hover:border-[#C99A1C] hover:shadow-lg transition-all overflow-hidden flex flex-col justify-between cursor-pointer"
                     >
                       <div className="relative aspect-[4/3] bg-[#F5F5F7] overflow-hidden">
                         <StudioImage
@@ -512,12 +608,15 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
                           <div className="text-[10px] font-mono-tech uppercase text-[#8F6A05] truncate">
                             {item.s}
                           </div>
-                          <h3 className="font-display font-bold text-xs sm:text-sm text-[#161618] line-clamp-2 mt-0.5">
+                          <h3 className="font-display font-bold text-xs sm:text-sm text-[#161618] group-hover:text-[#8F6A05] line-clamp-2 mt-0.5">
                             {item.t}
                           </h3>
                         </div>
 
-                        <div className="pt-2.5 border-t border-[#E5E5EA] flex items-center gap-1.5">
+                        <div
+                          className="pt-2.5 border-t border-[#E5E5EA] flex items-center gap-1.5"
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           <a
                             href={`https://wa.me/923444555572?text=${encodeURIComponent(waText)}`}
                             target="_blank"
@@ -574,6 +673,12 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
           )}
         </div>
       </section>
+
+      <ArchiveQuickModal
+        item={previewArchiveItem}
+        onClose={() => setPreviewArchiveItem(null)}
+        onBookStudio={onBookStudio}
+      />
     </div>
   );
 };

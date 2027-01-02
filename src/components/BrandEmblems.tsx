@@ -169,6 +169,43 @@ export const BrandEmblem: React.FC<{ make: string; className?: string }> = ({
           <path d="M19 29L32 10L45 29M24 22H40" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
+    case 'JAC':
+      return (
+        <svg viewBox="0 0 68 42" className={className} fill="none" stroke="currentColor" strokeWidth="2.2">
+          <ellipse cx="34" cy="21" rx="29" ry="15" />
+          <text
+            x="34"
+            y="25.5"
+            textAnchor="middle"
+            fontSize="13.5"
+            fontWeight="800"
+            fill="currentColor"
+            stroke="none"
+            letterSpacing="2"
+          >
+            JAC
+          </text>
+        </svg>
+      );
+    case 'Jetour':
+      return (
+        <svg viewBox="0 0 76 42" className={className} fill="none" stroke="currentColor" strokeWidth="2.2">
+          <rect x="6" y="7" width="64" height="28" rx="6" />
+          <path d="M16 14L23 28M23 14L16 28" strokeLinecap="round" opacity="0.55" />
+          <text
+            x="43"
+            y="24.5"
+            textAnchor="middle"
+            fontSize="9"
+            fontWeight="800"
+            fill="currentColor"
+            stroke="none"
+            letterSpacing="1.2"
+          >
+            JETOUR
+          </text>
+        </svg>
+      );
     default:
       return (
         <svg viewBox="0 0 48 48" className={className} fill="none" stroke="currentColor" strokeWidth="2.2">

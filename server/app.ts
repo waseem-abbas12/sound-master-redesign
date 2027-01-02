@@ -155,6 +155,36 @@ app.use('/orders', async (c, next) => {
   await next();
 });
 
+app.use('/bookings', async (c, next) => {
+  if (c.req.method === 'POST') {
+    const ip = c.req.header('x-forwarded-for') || 'local';
+    if (!checkRateLimit(`bookings:${ip}`, 15, 60_000)) {
+      return c.json({ error: 'Too many booking attempts. Please wait a minute.' }, 429);
+    }
+  }
+  await next();
+});
+
+app.use('/inquiries', async (c, next) => {
+  if (c.req.method === 'POST') {
+    const ip = c.req.header('x-forwarded-for') || 'local';
+    if (!checkRateLimit(`inquiries:${ip}`, 15, 60_000)) {
+      return c.json({ error: 'Too many inquiries submitted. Please wait a minute.' }, 429);
+    }
+  }
+  await next();
+});
+
+app.use('/reviews', async (c, next) => {
+  if (c.req.method === 'POST') {
+    const ip = c.req.header('x-forwarded-for') || 'local';
+    if (!checkRateLimit(`reviews:${ip}`, 10, 60_000)) {
+      return c.json({ error: 'Please wait a minute before posting another review.' }, 429);
+    }
+  }
+  await next();
+});
+
 app.use('/admin/login', async (c, next) => {
   if (c.req.method === 'POST') {
     const ip = c.req.header('x-forwarded-for') || 'local';
@@ -415,6 +445,18 @@ app.post('/orders', async (c) => {
       [reqItem.productId]
     );
     if (!pRow) return c.json({ error: `Product not found: ${reqItem.productId}` }, 400);
+    const currentStock = Number(pRow.stock_qty ?? 0);
+    if (currentStock < reqItem.qty) {
+      return c.json(
+        {
+          error:
+            currentStock <= 0
+              ? `"${String(pRow.title)}" is currently out of stock at F-10 Studio.`
+              : `Only ${currentStock} units of "${String(pRow.title)}" left in stock.`,
+        },
+        409
+      );
+    }
     const variants: ProductVariant[] = JSON.parse(String(pRow.variants_json));
     const variant = variants.find((v) => v.id === reqItem.variantId) || variants[0];
     if (!variant || variant.price <= 0) {
@@ -431,11 +473,16 @@ app.post('/orders', async (c) => {
       audioTrim: reqItem.audioTrim,
       image: String(pRow.image),
     });
+  }
 
-    await db.run(
-      'UPDATE products SET stock_qty = CASE WHEN stock_qty >= $1 THEN stock_qty - $1 ELSE 0 END WHERE id = $2',
-      [reqItem.qty, String(pRow.id)]
-    );
+  // Deduct stock after all line items are verified valid
+  for (const item of resolvedItems) {
+    if (!item.productId.startsWith('bundle-')) {
+      await db.run(
+        'UPDATE products SET stock_qty = CASE WHEN stock_qty >= $1 THEN stock_qty - $1 ELSE 0 END WHERE id = $2',
+        [item.qty, item.productId]
+      );
+    }
   }
 
   const subtotal = resolvedItems.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);

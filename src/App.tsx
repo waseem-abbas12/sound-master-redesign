@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Scale } from 'lucide-react';
 import { CheckCircle2 } from 'lucide-react';
 import {
@@ -7,21 +7,45 @@ import {
   fetchReviews,
   fetchVehicles,
 } from './api/client';
-import { AdminDashboard } from './components/AdminDashboard';
-import { BrandShowroomPage } from './components/BrandShowroomPage';
 import { CartDrawer } from './components/CartDrawer';
-import { CodBookingModal } from './components/CodBookingModal';
-import { CompareModal } from './components/CompareModal';
 import { ConciergeWidget } from './components/ConciergeWidget';
 import { Footer } from './components/Footer';
 import { GarageModal } from './components/GarageModal';
 import { Header } from './components/Header';
 import { HomeView } from './components/HomeView';
-import { ProductDetailView } from './components/ProductDetailView';
 import { SearchModal } from './components/SearchModal';
-import { ShopCatalogView } from './components/ShopCatalogView';
-import { InvoiceData, StudioInvoiceModal } from './components/StudioInvoiceModal';
-import { AboutContactPage, F10StudioPage, TrackOrderPage } from './components/SubPages';
+import type { InvoiceData } from './components/StudioInvoiceModal';
+
+const AdminDashboard = lazy(() =>
+  import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
+);
+const BrandShowroomPage = lazy(() =>
+  import('./components/BrandShowroomPage').then((m) => ({ default: m.BrandShowroomPage }))
+);
+const ShopCatalogView = lazy(() =>
+  import('./components/ShopCatalogView').then((m) => ({ default: m.ShopCatalogView }))
+);
+const ProductDetailView = lazy(() =>
+  import('./components/ProductDetailView').then((m) => ({ default: m.ProductDetailView }))
+);
+const F10StudioPage = lazy(() =>
+  import('./components/SubPages').then((m) => ({ default: m.F10StudioPage }))
+);
+const TrackOrderPage = lazy(() =>
+  import('./components/SubPages').then((m) => ({ default: m.TrackOrderPage }))
+);
+const AboutContactPage = lazy(() =>
+  import('./components/SubPages').then((m) => ({ default: m.AboutContactPage }))
+);
+const CodBookingModal = lazy(() =>
+  import('./components/CodBookingModal').then((m) => ({ default: m.CodBookingModal }))
+);
+const CompareModal = lazy(() =>
+  import('./components/CompareModal').then((m) => ({ default: m.CompareModal }))
+);
+const StudioInvoiceModal = lazy(() =>
+  import('./components/StudioInvoiceModal').then((m) => ({ default: m.StudioInvoiceModal }))
+);
 import { BUNDLE_PACKS, PILLARS, PRODUCTS, STUDIO_TESTIMONIALS } from './data/catalog';
 import { VEHICLE_MAKES, VEHICLES } from './data/vehicles';
 import {
@@ -460,89 +484,99 @@ export function App() {
           />
         )}
 
-        {activeView === 'brand' && (
-          <BrandShowroomPage
-            make={activeBrand}
-            products={products}
-            bundles={bundles}
-            vehicles={vehicles}
-            garage={garage}
-            compareIds={compareIds}
-            onToggleCompare={handleToggleCompare}
-            onSelectBrand={handleSelectMakeFromBrandGrid}
-            onSelectVehicleModel={(v) => {
-              setGarage({
-                vehicleId: v.id,
-                make: v.make,
-                model: v.model,
-                generation: v.generation,
-                trim: v.trims[0],
-              });
-              showToast(`Locked fitment: ${v.make} ${v.model}`);
-            }}
-            onSelectProduct={handleSelectProduct}
-            onQuickAdd={handleQuickAdd}
-            onAddBundle={handleAddBundle}
-            onBookStudio={() => handleNavigate('studio')}
-            onBackHome={() => handleNavigate('home')}
-          />
-        )}
+        <Suspense
+          fallback={
+            <div className="max-w-7xl mx-auto px-6 py-24 text-center text-xs font-mono-tech uppercase tracking-widest text-[#6E6E73]">
+              Loading Sound Master Studio Module...
+            </div>
+          }
+        >
+          {activeView === 'brand' && (
+            <BrandShowroomPage
+              make={activeBrand}
+              products={products}
+              bundles={bundles}
+              vehicles={vehicles}
+              garage={garage}
+              compareIds={compareIds}
+              onToggleCompare={handleToggleCompare}
+              onSelectBrand={handleSelectMakeFromBrandGrid}
+              onSelectVehicleModel={(v) => {
+                setGarage({
+                  vehicleId: v.id,
+                  make: v.make,
+                  model: v.model,
+                  generation: v.generation,
+                  trim: v.trims[0],
+                });
+                showToast(`Locked fitment: ${v.make} ${v.model}`);
+              }}
+              onSelectProduct={handleSelectProduct}
+              onQuickAdd={handleQuickAdd}
+              onAddBundle={handleAddBundle}
+              onBookStudio={() => handleNavigate('studio')}
+              onBackHome={() => handleNavigate('home')}
+            />
+          )}
 
-        {activeView === 'shop' && (
-          <ShopCatalogView
-            activePillar={activePillar}
-            garage={garage}
-            products={products}
-            vehicles={vehicles}
-            compareIds={compareIds}
-            onToggleCompare={handleToggleCompare}
-            searchQuery={searchQuery}
-            onClearSearch={() => setSearchQuery('')}
-            onChangePillar={(pillar) => handleNavigate('shop', pillar)}
-            onOpenGarage={() => setGarageModalOpen(true)}
-            onSelectProduct={handleSelectProduct}
-            onQuickAdd={handleQuickAdd}
-          />
-        )}
+          {activeView === 'shop' && (
+            <ShopCatalogView
+              activePillar={activePillar}
+              garage={garage}
+              products={products}
+              vehicles={vehicles}
+              compareIds={compareIds}
+              onToggleCompare={handleToggleCompare}
+              searchQuery={searchQuery}
+              onClearSearch={() => setSearchQuery('')}
+              onChangePillar={(pillar) => handleNavigate('shop', pillar)}
+              onOpenGarage={() => setGarageModalOpen(true)}
+              onSelectProduct={handleSelectProduct}
+              onQuickAdd={handleQuickAdd}
+              onBookStudio={() => handleNavigate('studio')}
+            />
+          )}
 
-        {activeView === 'product' && (
-          <ProductDetailView
-            product={selectedProduct}
-            products={products}
-            vehicles={vehicles}
-            garage={garage}
-            onBack={() => handleNavigate('shop', selectedProduct.pillar)}
-            onOpenGarage={() => setGarageModalOpen(true)}
-            onAddToCart={handleAddToCart}
-            onSelectProduct={handleSelectProduct}
-            onQuickAdd={handleQuickAdd}
-          />
-        )}
+          {activeView === 'product' && (
+            <ProductDetailView
+              key={selectedProduct.id}
+              product={selectedProduct}
+              products={products}
+              vehicles={vehicles}
+              garage={garage}
+              onBack={() => handleNavigate('shop', selectedProduct.pillar)}
+              onOpenGarage={() => setGarageModalOpen(true)}
+              onAddToCart={handleAddToCart}
+              onSelectProduct={handleSelectProduct}
+              onQuickAdd={handleQuickAdd}
+            />
+          )}
 
-        {activeView === 'studio' && (
-          <F10StudioPage
-            garage={garage}
-            onBookSlot={() => handleNavigate('shop', 'audio-tech')}
-          />
-        )}
+          {activeView === 'studio' && (
+            <F10StudioPage
+              garage={garage}
+              onBookSlot={() => handleNavigate('shop', 'audio-tech')}
+            />
+          )}
 
-        {activeView === 'track' && (
-          <TrackOrderPage
-            initialOrderNo={trackOrderSeed}
-            onOpenInvoice={setActiveInvoice}
-          />
-        )}
+          {activeView === 'track' && (
+            <TrackOrderPage
+              initialOrderNo={trackOrderSeed}
+              onOpenInvoice={setActiveInvoice}
+            />
+          )}
 
-        {(activeView === 'about' || activeView === 'contact') && (
-          <AboutContactPage mode={activeView} />
-        )}
+          {(activeView === 'about' || activeView === 'contact') && (
+            <AboutContactPage mode={activeView} />
+          )}
 
-        {activeView === 'admin' && (
-          <AdminDashboard
-            onCatalogMutated={refreshStoreData}
-            onOpenInvoice={setActiveInvoice}
-          />
-        )}
+          {activeView === 'admin' && (
+            <AdminDashboard
+              onCatalogMutated={refreshStoreData}
+              onOpenInvoice={setActiveInvoice}
+            />
+          )}
+        </Suspense>
       </main>
 
       <Footer
@@ -589,35 +623,37 @@ export function App() {
         }}
       />
 
-      <CodBookingModal
-        open={codModalOpen}
-        items={cart}
-        garage={garage}
-        fulfillmentMode={fulfillmentMode}
-        onClose={() => setCodModalOpen(false)}
-        onOrderConfirmed={() => {
-          setCart([]);
-          refreshStoreData();
-        }}
-        onTrackCreatedOrder={(ord) => {
-          setTrackOrderSeed(ord);
-          handleNavigate('track');
-        }}
-        onOpenInvoice={setActiveInvoice}
-      />
+      <Suspense fallback={null}>
+        <CodBookingModal
+          open={codModalOpen}
+          items={cart}
+          garage={garage}
+          fulfillmentMode={fulfillmentMode}
+          onClose={() => setCodModalOpen(false)}
+          onOrderConfirmed={() => {
+            setCart([]);
+            refreshStoreData();
+          }}
+          onTrackCreatedOrder={(ord) => {
+            setTrackOrderSeed(ord);
+            handleNavigate('track');
+          }}
+          onOpenInvoice={setActiveInvoice}
+        />
 
-      <CompareModal
-        open={compareModalOpen}
-        products={comparedProducts}
-        onRemove={(id) => setCompareIds((prev) => prev.filter((x) => x !== id))}
-        onSelectProduct={handleSelectProduct}
-        onClose={() => setCompareModalOpen(false)}
-      />
+        <CompareModal
+          open={compareModalOpen}
+          products={comparedProducts}
+          onRemove={(id) => setCompareIds((prev) => prev.filter((x) => x !== id))}
+          onSelectProduct={handleSelectProduct}
+          onClose={() => setCompareModalOpen(false)}
+        />
 
-      <StudioInvoiceModal
-        invoice={activeInvoice}
-        onClose={() => setActiveInvoice(null)}
-      />
+        <StudioInvoiceModal
+          invoice={activeInvoice}
+          onClose={() => setActiveInvoice(null)}
+        />
+      </Suspense>
 
       {/* Non-Blocking Luxury Studio & WhatsApp Concierge Pill */}
       <ConciergeWidget

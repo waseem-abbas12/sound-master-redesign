@@ -13,7 +13,7 @@ import {
   Sparkles,
   Wrench,
 } from 'lucide-react';
-import originalArchiveRaw from '../data/originalArchive.json';
+import { ArchiveItem, loadOriginalArchive } from '../data/archiveLoader';
 import { PILLARS } from '../data/catalog';
 import { VEHICLE_MAKES } from '../data/vehicles';
 import {
@@ -24,21 +24,10 @@ import {
   VehicleOption,
 } from '../types';
 import { formatPKR } from '../utils/format';
+import { ArchiveQuickModal } from './ArchiveQuickModal';
 import { BrandEmblem } from './BrandEmblems';
 import { ProductCard } from './ProductCard';
 import { StudioImage } from './StudioImage';
-
-interface ArchiveItem {
-  h: string;
-  t: string;
-  i: string;
-  p: string;
-  s: string;
-  m: string;
-  pr?: number;
-}
-
-const ARCHIVE_ITEMS = (originalArchiveRaw as { items: ArchiveItem[] }).items;
 
 const BRAND_DESCRIPTIONS: Record<string, string> = {
   Toyota:
@@ -116,6 +105,18 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
   const [activePillar, setActivePillar] = useState<PillarId>('all');
   const [viewMode, setViewMode] = useState<'store' | 'archive'>('store');
   const [includeUniversal, setIncludeUniversal] = useState<boolean>(true);
+  const [archiveItems, setArchiveItems] = useState<ArchiveItem[]>([]);
+  const [previewArchiveItem, setPreviewArchiveItem] = useState<ArchiveItem | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    loadOriginalArchive().then((d) => {
+      if (active) setArchiveItems(d.items);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     setSelectedModelId('all');
@@ -190,7 +191,7 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
 
   const brandArchiveItems = useMemo(() => {
     const selectedVeh = brandVehicles.find((v) => v.id === selectedModelId);
-    return ARCHIVE_ITEMS.filter((item) => {
+    return archiveItems.filter((item) => {
       if (activePillar !== 'all' && item.p !== activePillar) return false;
       const tLow = item.t.toLowerCase();
       const matchesMake =
@@ -201,7 +202,7 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
       }
       return true;
     });
-  }, [makeLower, activePillar, selectedModelId, brandVehicles]);
+  }, [archiveItems, makeLower, activePillar, selectedModelId, brandVehicles]);
 
   const brandBundles = useMemo(() => {
     return bundles.filter(
@@ -580,7 +581,8 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
                   return (
                     <div
                       key={item.h}
-                      className="group bg-white rounded-2xl border border-[#E5E5EA] hover:border-[#C99A1C] hover:shadow-lg transition-all overflow-hidden flex flex-col justify-between"
+                      onClick={() => setPreviewArchiveItem(item)}
+                      className="group bg-white rounded-2xl border border-[#E5E5EA] hover:border-[#C99A1C] hover:shadow-lg transition-all overflow-hidden flex flex-col justify-between cursor-pointer"
                     >
                       <div className="relative aspect-[4/3] bg-[#F5F5F7] overflow-hidden">
                         <StudioImage
@@ -602,11 +604,11 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
                           <div className="text-[10px] font-mono-tech uppercase text-[#8F6A05] truncate">
                             {item.s}
                           </div>
-                          <h3 className="font-display font-bold text-xs sm:text-sm text-[#161618] line-clamp-2 mt-0.5">
+                          <h3 className="font-display font-bold text-xs sm:text-sm text-[#161618] group-hover:text-[#8F6A05] line-clamp-2 mt-0.5">
                             {item.t}
                           </h3>
                         </div>
-                        <div className="pt-2.5 border-t border-[#E5E5EA] flex items-center gap-1.5">
+                        <div className="pt-2.5 border-t border-[#E5E5EA] flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                           <a
                             href={`https://wa.me/923444555572?text=${encodeURIComponent(waText)}`}
                             target="_blank"
@@ -695,6 +697,12 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
           </div>
         </div>
       </section>
+
+      <ArchiveQuickModal
+        item={previewArchiveItem}
+        onClose={() => setPreviewArchiveItem(null)}
+        onBookStudio={onBookStudio}
+      />
     </div>
   );
 };

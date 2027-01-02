@@ -231,64 +231,92 @@ async function ensureSchemaAndSeed(db: DbAdapter): Promise<void> {
     );
   `);
 
-  const vCount = await db.get<{ cnt: number | string }>('SELECT COUNT(*) as cnt FROM vehicles');
-  if (Number(vCount?.cnt ?? 0) === 0) {
-    for (const v of SEED_VEHICLES) {
-      await db.run(
-        `INSERT INTO vehicles (id, make, model, generation, years, segment, trims_json, popular)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-        [v.id, v.make, v.model, v.generation, v.years, v.segment, JSON.stringify(v.trims), v.popular ? 1 : 0]
-      );
-    }
+  // Upsert vehicles & prune stale duplicate SKUs if upgrading existing DB
+  const existingVehicles = await db.all<{ id: string }>('SELECT id FROM vehicles');
+  const existingVehicleIds = new Set(existingVehicles.map((r) => r.id));
+  for (const v of SEED_VEHICLES) {
+    if (existingVehicleIds.has(v.id)) continue;
+    await db.run(
+      `INSERT INTO vehicles (id, make, model, generation, years, segment, trims_json, popular)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      [v.id, v.make, v.model, v.generation, v.years, v.segment, JSON.stringify(v.trims), v.popular ? 1 : 0]
+    );
   }
 
+  const activeProductIds = new Set(SEED_PRODUCTS.map((p) => p.id));
   const existingProducts = await db.all<{ id: string }>('SELECT id FROM products');
+  for (const r of existingProducts) {
+    if (r.id.startsWith('orig-') && !activeProductIds.has(r.id)) {
+      await db.run('DELETE FROM products WHERE id = $1', [r.id]);
+    }
+  }
   const existingProductIds = new Set(existingProducts.map((r) => r.id));
   const now = new Date().toISOString();
-  for (const p of SEED_PRODUCTS) {
-    if (existingProductIds.has(p.id)) continue;
-    await db.run(
-      `INSERT INTO products (
-        id, handle, title, micro_spec, pillar, sub_category, pdp_type, brand, price, compare_at,
-        image, gallery_json, compatible_vehicles_json, spec_tier, in_stock_f10, stock_qty, is_featured,
-        badge, summary, highlights_json, specs_json, in_the_box_json, variants_json,
-        has_audio_trim_check, warranty_label, install_time, updated_at
-      ) VALUES (
-        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
-        $11, $12, $13, $14, $15, $16, $17,
-        $18, $19, $20, $21, $22, $23,
-        $24, $25, $26, $27
-      )`,
-      [
-        p.id,
-        p.handle,
-        p.title,
-        p.microSpec,
-        p.pillar,
-        p.subCategory,
-        p.pdpType,
-        p.brand,
-        p.price,
-        p.compareAt ?? null,
-        p.image,
-        JSON.stringify(p.gallery),
-        JSON.stringify(p.compatibleVehicles),
-        p.specTier,
-        p.inStockF10 ? 1 : 0,
-        p.stockQty ?? 18,
-        p.isFeatured ? 1 : 0,
-        p.badge ?? null,
-        p.summary,
-        JSON.stringify(p.highlights),
-        JSON.stringify(p.specs),
-        JSON.stringify(p.inTheBox),
-        JSON.stringify(p.variants),
-        p.hasAudioTrimCheck ? 1 : 0,
-        p.warrantyLabel,
-        p.installTime ?? null,
-        now,
-      ]
-    );
+  if (db.engine === 'sqlite') {
+    await db.exec('BEGIN');
+  }
+  try {
+    for (const p of SEED_PRODUCTS) {
+      if (existingProductIds.has(p.id)) {
+        if (p.id.startsWith('orig-')) {
+          await db.run(
+            `UPDATE products SET title = $1, compatible_vehicles_json = $2, micro_spec = $3 WHERE id = $4`,
+            [p.title, JSON.stringify(p.compatibleVehicles), p.microSpec, p.id]
+          );
+        }
+        continue;
+      }
+      await db.run(
+        `INSERT INTO products (
+          id, handle, title, micro_spec, pillar, sub_category, pdp_type, brand, price, compare_at,
+          image, gallery_json, compatible_vehicles_json, spec_tier, in_stock_f10, stock_qty, is_featured,
+          badge, summary, highlights_json, specs_json, in_the_box_json, variants_json,
+          has_audio_trim_check, warranty_label, install_time, updated_at
+        ) VALUES (
+          $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
+          $11, $12, $13, $14, $15, $16, $17,
+          $18, $19, $20, $21, $22, $23,
+          $24, $25, $26, $27
+        )`,
+        [
+          p.id,
+          p.handle,
+          p.title,
+          p.microSpec,
+          p.pillar,
+          p.subCategory,
+          p.pdpType,
+          p.brand,
+          p.price,
+          p.compareAt ?? null,
+          p.image,
+          JSON.stringify(p.gallery),
+          JSON.stringify(p.compatibleVehicles),
+          p.specTier,
+          p.inStockF10 ? 1 : 0,
+          p.stockQty ?? 18,
+          p.isFeatured ? 1 : 0,
+          p.badge ?? null,
+          p.summary,
+          JSON.stringify(p.highlights),
+          JSON.stringify(p.specs),
+          JSON.stringify(p.inTheBox),
+          JSON.stringify(p.variants),
+          p.hasAudioTrimCheck ? 1 : 0,
+          p.warrantyLabel,
+          p.installTime ?? null,
+          now,
+        ]
+      );
+    }
+    if (db.engine === 'sqlite') {
+      await db.exec('COMMIT');
+    }
+  } catch (err) {
+    if (db.engine === 'sqlite') {
+      await db.exec('ROLLBACK');
+    }
+    throw err;
   }
 
   const existingBundles = await db.all<{ id: string }>('SELECT id FROM bundles');

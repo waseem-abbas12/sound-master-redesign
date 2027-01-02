@@ -164,6 +164,15 @@ export const VEHICLES: VehicleOption[] = [
     trims: ['V / Rocco', 'GR-S'],
   },
   {
+    id: 'toyota-prado-10-22',
+    make: 'Toyota',
+    model: 'Prado / Raize / Mark X',
+    generation: 'Prado TX/TZ · Raize · Mark X JDM',
+    years: '2003–2024',
+    segment: '4x4 / Pickup',
+    trims: ['Prado TX / TZ-G', 'Mark X / Raize JDM'],
+  },
+  {
     id: 'toyota-corolla-15-26',
     make: 'Toyota',
     model: 'Corolla',
@@ -230,6 +239,15 @@ export const VEHICLES: VehicleOption[] = [
     trims: ['GL / GL CVT', 'GLX CVT'],
   },
   {
+    id: 'suzuki-jimny-20-26',
+    make: 'Suzuki',
+    model: 'Jimny',
+    generation: 'Sierra 4x4 (2019–2026)',
+    years: '2019–2026',
+    segment: '4x4 / Pickup',
+    trims: ['GLX 4x4 AllGrip'],
+  },
+  {
     id: 'changan-oshan-x7-22-26',
     make: 'Changan',
     model: 'Oshan X7',
@@ -266,6 +284,15 @@ export const VEHICLES: VehicleOption[] = [
     trims: ['Alpha / FWD', 'AWD / Black Limited'],
   },
   {
+    id: 'kia-carnival-18-25',
+    make: 'Kia',
+    model: 'Carnival / Stonic',
+    generation: 'Grand Carnival YP / KA4 & Stonic',
+    years: '2018–2026',
+    segment: 'Hybrid SUV',
+    trims: ['Grand Carnival 7/8-Seater', 'Stonic EX+'],
+  },
+  {
     id: 'hyundai-tucson-20-26',
     make: 'Hyundai',
     model: 'Tucson',
@@ -273,6 +300,15 @@ export const VEHICLES: VehicleOption[] = [
     years: '2020–2026',
     segment: 'Hybrid SUV',
     trims: ['GLS Sport', 'AWD Ultimate'],
+  },
+  {
+    id: 'hyundai-sedans-20-26',
+    make: 'Hyundai',
+    model: 'Elantra / Sonata',
+    generation: 'GLS / N-Line (2020–2026)',
+    years: '2020–2026',
+    segment: 'Sedan',
+    trims: ['Elantra GLS 2.0', 'Sonata 2.0 / 2.5'],
   },
   {
     id: 'chery-tiggo-8-22-26',

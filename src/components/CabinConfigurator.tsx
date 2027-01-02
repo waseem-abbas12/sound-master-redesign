@@ -91,6 +91,7 @@ export const CabinConfigurator: React.FC<CabinConfiguratorProps> = ({
 }) => {
   const [platformId, setPlatformId] = useState('haval-h6');
   const [includeInfotainment, setIncludeInfotainment] = useState(true);
+  const [includeAudioDsp, setIncludeAudioDsp] = useState(true);
   const [includeDashcam, setIncludeDashcam] = useState(true);
   const [includeArmor, setIncludeArmor] = useState(true);
   const [includeAmbient, setIncludeAmbient] = useState(false);
@@ -108,9 +109,14 @@ export const CabinConfigurator: React.FC<CabinConfiguratorProps> = ({
       const v = p.variants[p.variants.length - 1];
       list.push({ key: 'infotainment', label: 'Smart Cabin Interface', product: p, variant: v, mins: 35 });
     }
+    if (includeAudioDsp) {
+      const p = PRODUCTS.find((x) => x.id === 'sm-dsp-amp-8ch') || PRODUCTS[0];
+      const v = p.variants[0];
+      list.push({ key: 'audio-dsp', label: 'A8 Pro 8-Ch DSP Amp', product: p, variant: v, mins: 60 });
+    }
     if (includeDashcam) {
-      const p = PRODUCTS.find((x) => x.id === 'sm-onkyo-4k-dashcam')!;
-      const v = p.variants[1];
+      const p = PRODUCTS.find((x) => x.id === 'sm-onkyo-4k-dashcam') || PRODUCTS[0];
+      const v = p.variants[1] || p.variants[0];
       list.push({ key: 'dashcam', label: '4K Non-Cut OBD Dashcam', product: p, variant: v, mins: 25 });
     }
     if (includeArmor) {
@@ -119,13 +125,13 @@ export const CabinConfigurator: React.FC<CabinConfiguratorProps> = ({
       list.push({ key: 'armor', label: 'Precision Protection', product: p, variant: v, mins: 10 });
     }
     if (includeAmbient) {
-      const p = PRODUCTS.find((x) => x.id === 'sm-fiber-ambient-kit')!;
+      const p = PRODUCTS.find((x) => x.id === 'sm-ambient-symphony-18') || PRODUCTS.find((x) => x.id === 'sm-fiber-ambient-kit') || PRODUCTS[0];
       const v = p.variants[0];
       list.push({ key: 'ambient', label: '18-in-1 Acrylic Ambient', product: p, variant: v, mins: 60 });
     }
 
     return list;
-  }, [platform, includeInfotainment, includeDashcam, includeArmor, includeAmbient]);
+  }, [platform, includeInfotainment, includeAudioDsp, includeDashcam, includeArmor, includeAmbient]);
 
   const totalPrice = selectedModules.reduce((acc, m) => acc + m.variant.price, 0);
   const totalMins = selectedModules.reduce((acc, m) => acc + m.mins, 0);
@@ -140,12 +146,20 @@ export const CabinConfigurator: React.FC<CabinConfiguratorProps> = ({
       price: (PRODUCTS.find((x) => x.id === platform.panelId) || PRODUCTS[1]).variants.slice(-1)[0].price,
     },
     {
+      id: 'audio-dsp',
+      active: includeAudioDsp,
+      toggle: () => setIncludeAudioDsp((v) => !v),
+      title: 'Sound Master A8 Pro 8-Ch DSP Amp',
+      spec: '31-Band RTA calibrated · Pin-to-pin T-harness',
+      price: (PRODUCTS.find((x) => x.id === 'sm-dsp-amp-8ch') || PRODUCTS[0]).variants[0].price,
+    },
+    {
       id: 'dashcam',
       active: includeDashcam,
       toggle: () => setIncludeDashcam((v) => !v),
       title: 'Onkyo 4K Dual Dashcam + OBD Kit',
       spec: 'Supercapacitor · 24H Parking Mode',
-      price: PRODUCTS.find((x) => x.id === 'sm-onkyo-4k-dashcam')!.variants[1].price,
+      price: (PRODUCTS.find((x) => x.id === 'sm-onkyo-4k-dashcam') || PRODUCTS[0]).variants.slice(-1)[0].price,
     },
     {
       id: 'armor',
@@ -161,7 +175,7 @@ export const CabinConfigurator: React.FC<CabinConfiguratorProps> = ({
       toggle: () => setIncludeAmbient((v) => !v),
       title: '18-in-1 Symphony Acrylic Ambient',
       spec: 'Fuse-tap safe · 64-color app sync',
-      price: PRODUCTS.find((x) => x.id === 'sm-fiber-ambient-kit')!.variants[0].price,
+      price: (PRODUCTS.find((x) => x.id === 'sm-ambient-symphony-18') || PRODUCTS[0]).variants[0].price,
     },
   ];
 
