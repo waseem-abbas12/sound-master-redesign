@@ -3,7 +3,6 @@ import * as THREE from 'three';
 
 export interface Hero3DStageProps {
   ambientColor: 'gold' | 'cyan' | 'emerald';
-  biledOn: boolean;
   audioWaveOn: boolean;
 }
 
@@ -13,16 +12,19 @@ const AMBIENT_HEX: Record<Hero3DStageProps['ambientColor'], number> = {
   emerald: 0x10b981,
 };
 
+/**
+ * Interactive Apple/Teenage-Engineering-inspired 3D Floating QLED Smart Cabin Hardware +
+ * 48-Band Acoustic Wave Field. Zero boxy toy geometry — pure precision industrial craft.
+ */
 export const Hero3DStage: React.FC<Hero3DStageProps> = ({
   ambientColor,
-  biledOn,
   audioWaveOn,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [webglError, setWebglError] = useState(false);
 
-  const stateRef = useRef({ ambientColor, biledOn, audioWaveOn });
-  stateRef.current = { ambientColor, biledOn, audioWaveOn };
+  const stateRef = useRef({ ambientColor, audioWaveOn });
+  stateRef.current = { ambientColor, audioWaveOn };
 
   useEffect(() => {
     const container = containerRef.current;
@@ -30,206 +32,172 @@ export const Hero3DStage: React.FC<Hero3DStageProps> = ({
 
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance',
+      });
     } catch {
       setWebglError(true);
       return;
     }
 
-    const width = container.clientWidth || 600;
-    const height = container.clientHeight || 420;
+    const width = container.clientWidth || 720;
+    const height = container.clientHeight || 480;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.25;
+    renderer.toneMappingExposure = 1.2;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-    camera.position.set(4.4, 2.25, 5.2);
-    camera.lookAt(0, 0.45, 0);
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+    camera.position.set(0, 0.6, 5.4);
+    camera.lookAt(0, 0, 0);
 
     // Studio Lighting
-    const ambLight = new THREE.AmbientLight(0xffffff, 0.65);
-    scene.add(ambLight);
-
-    const keyLight = new THREE.DirectionalLight(0xfff4d6, 2.4);
-    keyLight.position.set(5, 8, 5);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+    const keyLight = new THREE.DirectionalLight(0xfff4d6, 2.2);
+    keyLight.position.set(4, 6, 5);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xe8c868, 1.8);
-    rimLight.position.set(-6, 4, -5);
+    const rimLight = new THREE.DirectionalLight(0xe8c868, 1.9);
+    rimLight.position.set(-5, 3, -4);
     scene.add(rimLight);
 
-    const fillLight = new THREE.PointLight(0x38bdf8, 1.2, 16);
-    fillLight.position.set(-4, 2, 4);
-    scene.add(fillLight);
+    // 1. Floating Sleek 12.3" QLED Display Hardware Rig
+    const rigGroup = new THREE.Group();
+    scene.add(rigGroup);
 
-    // Turntable Platform & Acoustic Rings
-    const platformGroup = new THREE.Group();
-    scene.add(platformGroup);
-
-    const discMat = new THREE.MeshStandardMaterial({
-      color: 0x0c0e12,
-      metalness: 0.7,
-      roughness: 0.25,
+    // Brushed Titanium Chassis
+    const chassisMat = new THREE.MeshPhysicalMaterial({
+      color: 0x16181f,
+      metalness: 0.85,
+      roughness: 0.22,
+      clearcoat: 0.8,
     });
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(2.85, 3.0, 0.1, 64), discMat);
-    disc.position.y = -0.05;
-    platformGroup.add(disc);
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.55, 0.12), chassisMat);
+    rigGroup.add(chassis);
 
-    const ringMat = new THREE.MeshBasicMaterial({
+    // Brushed Gold Chamfered Bezel Frame
+    const goldMat = new THREE.MeshStandardMaterial({
       color: AMBIENT_HEX[stateRef.current.ambientColor],
-      transparent: true,
-      opacity: 0.85,
+      metalness: 0.92,
+      roughness: 0.18,
     });
-    const outerRing = new THREE.Mesh(new THREE.RingGeometry(2.82, 2.88, 72), ringMat);
-    outerRing.rotation.x = -Math.PI / 2;
-    outerRing.position.y = 0.01;
-    platformGroup.add(outerRing);
+    const bezel = new THREE.Mesh(new THREE.BoxGeometry(3.46, 1.61, 0.06), goldMat);
+    bezel.position.z = -0.04;
+    rigGroup.add(bezel);
+
+    // Dynamic Canvas Texture for Crisp QLED Infotainment Screen
+    const screenCanvas = document.createElement('canvas');
+    screenCanvas.width = 1024;
+    screenCanvas.height = 460;
+    const ctx = screenCanvas.getContext('2d');
+    if (ctx) {
+      const grad = ctx.createLinearGradient(0, 0, 1024, 460);
+      grad.addColorStop(0, '#0B0F19');
+      grad.addColorStop(1, '#151924');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1024, 460);
+
+      // Left Map Card
+      ctx.fillStyle = 'rgba(255,255,255,0.05)';
+      ctx.fillRect(28, 28, 560, 404);
+      ctx.strokeStyle = '#E8C868';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(70, 360);
+      ctx.bezierCurveTo(220, 260, 340, 220, 540, 90);
+      ctx.stroke();
+
+      ctx.fillStyle = '#10B981';
+      ctx.beginPath();
+      ctx.arc(320, 225, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#E8C868';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText('WIRELESS CARPLAY · F-10 STUDIO', 56, 76);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText('Margalla Rd → 14 min', 56, 122);
+
+      // Right DSP & Audio Card
+      ctx.fillStyle = 'rgba(255,255,255,0.05)';
+      ctx.fillRect(616, 28, 380, 404);
+      ctx.fillStyle = '#E8C868';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.fillText('48-BAND STUDIO DSP', 648, 76);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText('8GB / 128GB QLED', 648, 118);
+
+      // Equalizer Bars on Screen
+      for (let i = 0; i < 12; i++) {
+        const bh = 60 + Math.sin(i * 0.8) * 55 + 45;
+        ctx.fillStyle = i % 2 === 0 ? '#E8C868' : '#38BDF8';
+        ctx.fillRect(648 + i * 26, 370 - bh, 16, bh);
+      }
+    }
+
+    const screenTex = new THREE.CanvasTexture(screenCanvas);
+    const screenMat = new THREE.MeshBasicMaterial({ map: screenTex });
+    const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.22, 1.38), screenMat);
+    screenMesh.position.z = 0.065;
+    rigGroup.add(screenMesh);
+
+    // Subtle Rear CAN-Bus Module & Pins
+    const moduleBox = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 0.18), chassisMat);
+    moduleBox.position.set(0, -0.1, -0.16);
+    rigGroup.add(moduleBox);
+
+    // 2. Orbiting Acoustic Wave Field Rings (Honoring "Sound Master")
+    const waveGroup = new THREE.Group();
+    waveGroup.rotation.x = Math.PI / 2.3;
+    waveGroup.position.y = -0.95;
+    scene.add(waveGroup);
 
     const waveRings: THREE.Mesh[] = [];
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 4; i++) {
       const wMat = new THREE.MeshBasicMaterial({
         color: AMBIENT_HEX[stateRef.current.ambientColor],
         transparent: true,
         opacity: 0.35,
         side: THREE.DoubleSide,
       });
-      const wRing = new THREE.Mesh(new THREE.RingGeometry(2.9, 2.94, 72), wMat);
-      wRing.rotation.x = -Math.PI / 2;
-      wRing.position.y = 0.005;
-      wRing.userData = { phase: i * 0.33 };
-      platformGroup.add(wRing);
-      waveRings.push(wRing);
+      const ring = new THREE.Mesh(new THREE.RingGeometry(1.8 + i * 0.35, 1.83 + i * 0.35, 72), wMat);
+      ring.userData = { phase: i * 0.25 };
+      waveGroup.add(ring);
+      waveRings.push(ring);
     }
 
-    // Sculpted Modern SUV / Crossover Vehicle Group
-    const carGroup = new THREE.Group();
-    scene.add(carGroup);
-
-    const bodyPaint = new THREE.MeshPhysicalMaterial({
-      color: 0x1a1d24,
-      metalness: 0.75,
-      roughness: 0.2,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.1,
-    });
-
-    const glassMat = new THREE.MeshPhysicalMaterial({
-      color: 0x090b10,
-      metalness: 0.2,
-      roughness: 0.05,
-      transparent: true,
-      opacity: 0.78,
-      clearcoat: 1.0,
-    });
-
-    const trimGoldMat = new THREE.MeshStandardMaterial({
-      color: 0xe8c868,
-      metalness: 0.9,
-      roughness: 0.22,
-    });
-
-    // Lower chassis
-    const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.52, 1.62), bodyPaint);
-    lowerBody.position.set(0, 0.55, 0);
-    carGroup.add(lowerBody);
-
-    // Sculpted Hood & Rear slope
-    const hood = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.26, 1.54), bodyPaint);
-    hood.position.set(1.12, 0.76, 0);
-    hood.rotation.z = -0.14;
-    carGroup.add(hood);
-
-    // Cabin Greenhouse
-    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.52, 1.38), glassMat);
-    cabin.position.set(-0.22, 1.03, 0);
-    carGroup.add(cabin);
-
-    // Sleek Roofline Cap
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.08, 1.34), bodyPaint);
-    roof.position.set(-0.28, 1.3, 0);
-    carGroup.add(roof);
-
-    // Glowing 12.3" QLED Screen inside Cabin
-    const qledMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-    const qledScreen = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.22, 0.48), qledMat);
-    qledScreen.position.set(0.45, 0.96, 0.14);
-    qledScreen.rotation.y = -0.2;
-    carGroup.add(qledScreen);
-
-    // Ambient Underglow / Rocker Strip
-    const ambientGlowMat = new THREE.MeshBasicMaterial({
+    // Floating Acoustic Particle Dots
+    const particleCount = 90;
+    const positions = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i++) {
+      const angle = (i / particleCount) * Math.PI * 2;
+      const radius = 2.4 + (i % 5) * 0.35;
+      positions[i * 3] = Math.cos(angle) * radius;
+      positions[i * 3 + 1] = ((i % 7) - 3) * 0.28;
+      positions[i * 3 + 2] = Math.sin(angle) * radius;
+    }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const pMat = new THREE.PointsMaterial({
       color: AMBIENT_HEX[stateRef.current.ambientColor],
+      size: 0.045,
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.65,
     });
-    const underGlow = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 1.52), ambientGlowMat);
-    underGlow.rotation.x = -Math.PI / 2;
-    underGlow.position.set(0, 0.025, 0);
-    carGroup.add(underGlow);
+    const particles = new THREE.Points(pGeo, pMat);
+    scene.add(particles);
 
-    // Bi-LED Headlights & Light Cones
-    const headlightMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    const beamMat = new THREE.MeshBasicMaterial({
-      color: 0xe6f4ff,
-      transparent: true,
-      opacity: 0.2,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    });
-
-    const beamCones: THREE.Mesh[] = [];
-    [-0.56, 0.56].forEach((zPos) => {
-      const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 0.34), headlightMat);
-      lamp.position.set(1.77, 0.64, zPos);
-      carGroup.add(lamp);
-
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.55, 2.3, 24, 1, true), beamMat);
-      cone.rotation.z = Math.PI / 2;
-      cone.position.set(2.9, 0.58, zPos);
-      carGroup.add(cone);
-      beamCones.push(cone);
-    });
-
-    // Rear Sequential Light Bar
-    const tailMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
-    const tailBar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 1.48), tailMat);
-    tailBar.position.set(-1.78, 0.74, 0);
-    carGroup.add(tailBar);
-
-    // 4 Precision Alloy Wheels + Brake Calipers
-    const tireMat = new THREE.MeshStandardMaterial({ color: 0x0b0c0e, roughness: 0.7 });
-    const wheelMeshes: THREE.Group[] = [];
-    const wheelCoords: [number, number][] = [
-      [1.1, 0.82],
-      [1.1, -0.82],
-      [-1.1, 0.82],
-      [-1.1, -0.82],
-    ];
-
-    wheelCoords.forEach(([x, z]) => {
-      const wGroup = new THREE.Group();
-      wGroup.position.set(x, 0.34, z);
-      const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 28), tireMat);
-      tire.rotation.x = Math.PI / 2;
-      wGroup.add(tire);
-
-      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.25, 16), trimGoldMat);
-      rim.rotation.x = Math.PI / 2;
-      wGroup.add(rim);
-
-      carGroup.add(wGroup);
-      wheelMeshes.push(wGroup);
-    });
-
-    // Interactive Pointer / Touch Drag Orbit
-    let targetRotY = -0.65;
-    let targetRotX = 0.06;
-    let currentRotY = -0.65;
-    let currentRotX = 0.06;
+    // Smooth Pointer / Touch Drag Tilt & Orbit
+    let targetRotY = -0.25;
+    let targetRotX = 0.05;
+    let currentRotY = -0.25;
+    let currentRotX = 0.05;
     let dragging = false;
     let lastX = 0;
     let lastY = 0;
@@ -246,12 +214,10 @@ export const Hero3DStage: React.FC<Hero3DStageProps> = ({
     };
     const onPointerMove = (e: PointerEvent) => {
       if (!dragging) return;
-      const dx = e.clientX - lastX;
-      const dy = e.clientY - lastY;
+      targetRotY += (e.clientX - lastX) * 0.008;
+      targetRotX = Math.max(-0.35, Math.min(0.35, targetRotX + (e.clientY - lastY) * 0.006));
       lastX = e.clientX;
       lastY = e.clientY;
-      targetRotY += dx * 0.009;
-      targetRotX = Math.max(-0.12, Math.min(0.32, targetRotX + dy * 0.004));
     };
     const onPointerUp = () => {
       dragging = false;
@@ -264,8 +230,8 @@ export const Hero3DStage: React.FC<Hero3DStageProps> = ({
 
     const resizeObserver = new ResizeObserver(() => {
       if (!container) return;
-      const w = container.clientWidth || 600;
-      const h = container.clientHeight || 420;
+      const w = container.clientWidth || 720;
+      const h = container.clientHeight || 480;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -277,45 +243,36 @@ export const Hero3DStage: React.FC<Hero3DStageProps> = ({
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
-      const dt = clock.getDelta();
       const elapsed = clock.getElapsedTime();
 
       if (!dragging) {
-        targetRotY += dt * 0.28;
+        targetRotY = Math.sin(elapsed * 0.55) * 0.34;
+        targetRotX = Math.cos(elapsed * 0.4) * 0.08;
       }
-      currentRotY += (targetRotY - currentRotY) * 0.08;
-      currentRotX += (targetRotX - currentRotX) * 0.08;
+      currentRotY += (targetRotY - currentRotY) * 0.07;
+      currentRotX += (targetRotX - currentRotX) * 0.07;
 
-      carGroup.rotation.y = currentRotY;
-      carGroup.rotation.x = currentRotX;
-      platformGroup.rotation.y = currentRotY;
+      rigGroup.rotation.y = currentRotY;
+      rigGroup.rotation.x = currentRotX;
+      rigGroup.position.y = Math.sin(elapsed * 1.4) * 0.06;
 
-      // Sync dynamic colors & toggles
-      const { ambientColor: amb, biledOn: led, audioWaveOn: wave } = stateRef.current;
-      const targetHex = AMBIENT_HEX[amb];
-      ringMat.color.setHex(targetHex);
-      ambientGlowMat.color.setHex(targetHex);
-      qledMat.color.setHex(targetHex);
+      particles.rotation.y = elapsed * 0.12;
 
-      beamCones.forEach((cone) => {
-        cone.visible = led;
-      });
-      headlightMat.color.setHex(led ? 0xffffff : 0x555555);
+      const { ambientColor: amb, audioWaveOn: wave } = stateRef.current;
+      const hex = AMBIENT_HEX[amb];
+      goldMat.color.setHex(hex);
+      pMat.color.setHex(hex);
 
       waveRings.forEach((wr) => {
         wr.visible = wave;
         if (wave) {
-          const t = (elapsed * 0.45 + wr.userData.phase) % 1;
-          const scale = 1 + t * 0.32;
-          wr.scale.set(scale, scale, 1);
+          const t = (elapsed * 0.4 + wr.userData.phase) % 1;
+          const sc = 0.85 + t * 0.45;
+          wr.scale.set(sc, sc, 1);
           const mat = wr.material as THREE.MeshBasicMaterial;
-          mat.color.setHex(targetHex);
+          mat.color.setHex(hex);
           mat.opacity = (1 - t) * 0.45;
         }
-      });
-
-      wheelMeshes.forEach((w) => {
-        w.rotation.z -= dt * 0.8;
       });
 
       renderer.render(scene, camera);
@@ -329,6 +286,7 @@ export const Hero3DStage: React.FC<Hero3DStageProps> = ({
       canvas.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
+      screenTex.dispose();
       renderer.dispose();
       if (canvas.parentElement === container) {
         container.removeChild(canvas);
@@ -340,7 +298,7 @@ export const Hero3DStage: React.FC<Hero3DStageProps> = ({
     return (
       <img
         src="/images/hero-cabin.webp"
-        alt="Sound Master Studio 3D Showcase"
+        alt="Sound Master Studio Showcase"
         className="w-full h-full object-cover"
       />
     );

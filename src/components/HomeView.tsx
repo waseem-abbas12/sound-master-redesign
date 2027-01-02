@@ -2,17 +2,17 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
   Car,
-  CheckCircle2,
   Cpu,
   MapPin,
   Package,
   ShieldCheck,
+  Sliders,
   Sparkles,
   Star,
   Wrench,
 } from 'lucide-react';
 import { submitReview } from '../api/client';
-import { PILLARS } from '../data/catalog';
+import { BUNDLE_PACKS } from '../data/catalog';
 import { VEHICLE_MAKES } from '../data/vehicles';
 import {
   BundlePack,
@@ -28,13 +28,8 @@ import { formatPKR } from '../utils/format';
 import { BeforeAfterSlider } from './BeforeAfterSlider';
 import { CabinConfigurator } from './CabinConfigurator';
 import { CockpitSimulator } from './CockpitSimulator';
-import { HeroMediaStage } from './HeroMediaStage';
-import { ProductCard } from './ProductCard';
-import {
-  HotDealsSection,
-  ShopByBrandSection,
-  ShopByCategoryStrip,
-} from './ShopByBrandAndDeals';
+import { HeroBackgroundMedia, HeroMode, HeroModeControls } from './HeroMediaStage';
+import { HotDealsSection, ShopByBrandSection } from './ShopByBrandAndDeals';
 import { StudioImage } from './StudioImage';
 
 interface HomeViewProps {
@@ -57,29 +52,6 @@ interface HomeViewProps {
     items: { product: Product; variant: ProductVariant; mode: 'cod' | 'f10-install' }[]
   ) => void;
 }
-
-const WORKSHOP_STEPS = [
-  {
-    step: '01',
-    title: 'Pin-to-Pin Coupler Staging',
-    desc: 'Before your car enters our F-10 bay, we pre-match the exact CAN-bus decoder and OEM harness for your trim.',
-  },
-  {
-    step: '02',
-    title: 'Trim-Safe Non-Marring Tools',
-    desc: 'Soft nylon wedges and protective fender covers only—never a metal screwdriver near piano-black or leather trims.',
-  },
-  {
-    step: '03',
-    title: '48-Band DSP & Camera Check',
-    desc: 'Steering buttons, climate UI, LaneWatch, and 360° cameras are tested live alongside audio frequency calibration.',
-  },
-  {
-    step: '04',
-    title: 'Spec-Truth Invoice Handover',
-    desc: 'Leave with real chipset/RAM specs and a 1-year studio warranty—100% reversible back to factory stock anytime.',
-  },
-];
 
 function getStudioStatusPKT(): { open: boolean; label: string } {
   try {
@@ -110,13 +82,10 @@ function getStudioStatusPKT(): { open: boolean; label: string } {
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({
-  garage,
   products,
   bundles,
   reviews,
   vehicles,
-  compareIds,
-  onToggleCompare,
   onReviewCreated,
   onSelectGarage,
   onSelectMake,
@@ -128,8 +97,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onAddConfiguredBuild,
 }) => {
   const studioStatus = getStudioStatusPKT();
+  const [heroMode, setHeroMode] = useState<HeroMode>('photo');
+  const [ambientColor, setAmbientColor] = useState<'gold' | 'cyan' | 'emerald'>('gold');
+  const [audioWaveOn, setAudioWaveOn] = useState(true);
+  const [reelPlaying, setReelPlaying] = useState(true);
+  const [sceneIdx, setSceneIdx] = useState(0);
+
   const [heroMake, setHeroMake] = useState('Haval');
   const [heroVehicleId, setHeroVehicleId] = useState('haval-h6-25-27');
+
+  // Unified Studio Lab Tab (Eliminates 3 Giant Stacked Interactive Slabs!)
+  const [labTab, setLabTab] = useState<'cockpit' | 'optics' | 'configurator'>('cockpit');
+
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [revName, setRevName] = useState('');
   const [revCity, setRevCity] = useState('Islamabad');
@@ -142,19 +121,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
     () => vehicles.filter((v) => v.make === heroMake),
     [heroMake, vehicles]
   );
-
-  const featuredProducts = useMemo(() => {
-    if (garage) {
-      const matched = products.filter(
-        (p) =>
-          p.compatibleVehicles !== 'universal' &&
-          p.compatibleVehicles.includes(garage.vehicleId)
-      );
-      const rest = products.filter((p) => !matched.includes(p));
-      return [...matched, ...rest].slice(0, 8);
-    }
-    return products.filter((p) => p.isFeatured).slice(0, 8);
-  }, [garage, products]);
 
   const handleHeroMakeChange = (make: string) => {
     setHeroMake(make);
@@ -199,183 +165,151 @@ export const HomeView: React.FC<HomeViewProps> = ({
     }
   };
 
+  const activeBundles = bundles.length > 0 ? bundles : BUNDLE_PACKS;
+
   return (
     <div className="bg-white">
-      {/* 1. PORSCHE / APPLE ATELIER HERO — Full-Bleed Photography + Horizontal Obsidian Dock */}
-      <section className="relative bg-[#07080A] text-white overflow-hidden">
+      {/* 1. FULL-BLEED CINEMA HERO (Photo · Motion Reel · Interactive 3D QLED Stage) */}
+      <section className="relative bg-[#07080A] text-white overflow-hidden min-h-[540px] lg:min-h-[600px] flex flex-col justify-between">
         <div className="absolute inset-0">
-          <StudioImage
-            src="/images/hero-cabin.webp"
-            alt="Luxury SUV Smart Cabin Upgrade by Sound Master Islamabad"
-            eager
-            width={1440}
-            height={810}
-            className="w-full h-full object-cover object-center"
+          <HeroBackgroundMedia
+            mode={heroMode}
+            ambientColor={ambientColor}
+            audioWaveOn={audioWaveOn}
+            reelPlaying={reelPlaying}
+            sceneIdx={sceneIdx}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#07080A]/90 via-[#07080A]/45 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#07080A] via-transparent to-[#07080A]/30" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#07080A]/92 via-[#07080A]/55 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#07080A] via-transparent to-[#07080A]/25 pointer-events-none" />
         </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 lg:pt-20 pb-10 sm:pb-14 space-y-10 lg:space-y-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Left 6 Cols: Editorial Headline & Studio CTAs */}
-            <div className="lg:col-span-6 space-y-5">
-              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-[#C99A1C]/40 font-mono-tech text-[11px] text-[#E8C868]">
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    studioStatus.open ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
-                  }`}
-                />
-                {studioStatus.label}
-              </div>
-
-              <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-[56px] tracking-[-0.035em] leading-[1.04]">
-                Precision Upgrades. <br />
-                <span className="text-[#E8C868]">Zero Compromise.</span>
-              </h1>
-
-              <p className="text-sm sm:text-base text-white/85 max-w-xl leading-relaxed">
-                2K QLED Android systems, Snapdragon CarPlay AI boxes, and laser-scanned TPE armor engineered for Pakistan&apos;s NEVs, SUVs, and sedans—installed without cutting a single factory wire.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button
-                  onClick={() => onNavigate('shop', 'all')}
-                  className="px-7 py-3.5 rounded-full bg-[#C99A1C] hover:bg-[#d8a724] text-[#07080A] font-display font-bold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer shadow-lg"
-                >
-                  Explore Studio Catalog
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-
-                <button
-                  onClick={() => onNavigate('studio')}
-                  className="px-7 py-3.5 rounded-full bg-black/50 hover:bg-black/75 border border-white/25 text-white font-semibold text-sm inline-flex items-center gap-2 backdrop-blur-md transition-colors cursor-pointer"
-                >
-                  <Wrench className="w-4 h-4 text-[#E8C868]" />
-                  Book F-10 Bay
-                </button>
-              </div>
+        <div className="relative max-w-7xl mx-auto w-full px-4 sm:px-6 pt-14 sm:pt-20 pb-8 space-y-10">
+          {/* Editorial Headline (Clean Contrast, Zero Box Obstruction) */}
+          <div className="max-w-xl space-y-5">
+            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-[#C99A1C]/40 font-mono-tech text-[11px] text-[#E8C868]">
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  studioStatus.open ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
+                }`}
+              />
+              {studioStatus.label}
             </div>
 
-            {/* Right 6 Cols: Interactive 3D WebGL · Motion Reel · Studio Photo Stage */}
-            <div className="lg:col-span-6">
-              <HeroMediaStage />
-            </div>
-          </div>
+            <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-[60px] tracking-[-0.035em] leading-[1.03]">
+              Precision Upgrades. <br />
+              <span className="text-[#E8C868]">Zero Compromise.</span>
+            </h1>
 
-          {/* Sleek Horizontal Frosted Obsidian Vehicle Fitment Dock */}
-          <div className="p-3 sm:p-4 rounded-2xl sm:rounded-full bg-black/65 backdrop-blur-xl border border-white/15 shadow-2xl grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 items-center">
-            <div className="sm:col-span-3 px-2 flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-full bg-[#C99A1C]/15 border border-[#C99A1C]/40 flex items-center justify-center shrink-0">
-                <Car className="w-4 h-4 text-[#E8C868]" />
-              </div>
-              <div className="leading-tight">
-                <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[#E8C868]">
-                  My Garage
-                </div>
-                <div className="text-xs font-semibold text-white">Filter Exact Fitment</div>
-              </div>
-            </div>
+            <p className="text-sm sm:text-base text-white/85 leading-relaxed">
+              2K QLED Android panels, CarPlay AI boxes, and laser-scanned TPE armor engineered for Pakistan&apos;s NEVs, SUVs, and sedans—installed without cutting a single factory wire.
+            </p>
 
-            <div className="sm:col-span-3">
-              <select
-                aria-label="Vehicle Make"
-                value={heroMake}
-                onChange={(e) => handleHeroMakeChange(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl sm:rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm font-medium text-white focus:outline-none focus:border-[#E8C868]"
-              >
-                {VEHICLE_MAKES.map((m) => (
-                  <option key={m} value={m} className="text-[#141416]">
-                    {m}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="sm:col-span-4">
-              <select
-                aria-label="Vehicle Model and Generation"
-                value={heroVehicleId}
-                onChange={(e) => setHeroVehicleId(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl sm:rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm font-medium text-white focus:outline-none focus:border-[#E8C868]"
-              >
-                {modelsForHeroMake.map((v) => (
-                  <option key={v.id} value={v.id} className="text-[#141416]">
-                    {v.model} — {v.generation}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="sm:col-span-2">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
-                onClick={handleHeroLockVehicle}
-                className="w-full py-2.5 px-4 rounded-xl sm:rounded-full bg-white hover:bg-[#E8C868] text-[#07080A] font-display font-bold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap"
+                onClick={() => onNavigate('shop', 'all')}
+                className="px-7 py-3.5 rounded-full bg-[#C99A1C] hover:bg-[#d8a724] text-[#07080A] font-display font-bold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer shadow-lg"
               >
-                Show Fit →
+                Explore Studio Catalog
+                <ArrowRight className="w-4 h-4" />
+              </button>
+
+              <button
+                onClick={() => onNavigate('studio')}
+                className="px-7 py-3.5 rounded-full bg-black/55 hover:bg-black/80 border border-white/25 text-white font-semibold text-sm inline-flex items-center gap-2 backdrop-blur-md transition-colors cursor-pointer"
+              >
+                <Wrench className="w-4 h-4 text-[#E8C868]" />
+                Book F-10 Bay
               </button>
             </div>
           </div>
-        </div>
 
-        {/* Architectural Studio Promise Marquee Ticker */}
-        <div className="relative border-t border-white/10 bg-black/65 backdrop-blur-md">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4 overflow-x-auto no-scrollbar font-mono-tech text-[10px] tracking-[0.16em] text-[#E8C868]/90 uppercase">
-            <span className="shrink-0">● ZERO WIRES CUT</span>
-            <span className="text-white/25 shrink-0">|</span>
-            <span className="shrink-0">PIN-TO-PIN OEM COUPLERS</span>
-            <span className="text-white/25 shrink-0">|</span>
-            <span className="shrink-0">1-YEAR F-10 STUDIO WARRANTY</span>
-            <span className="text-white/25 shrink-0">|</span>
-            <span className="shrink-0">PRE-DISPATCH BENCH TEST VIDEO</span>
-            <span className="text-white/25 shrink-0">|</span>
-            <span className="shrink-0">NATIONWIDE VERIFIED COD</span>
+          {/* Bottom Row: Media Mode Switcher + Frosted Vehicle Fitment Dock */}
+          <div className="space-y-4">
+            <HeroModeControls
+              mode={heroMode}
+              onChangeMode={setHeroMode}
+              ambientColor={ambientColor}
+              onChangeAmbient={setAmbientColor}
+              audioWaveOn={audioWaveOn}
+              onToggleAudioWave={() => setAudioWaveOn((v) => !v)}
+              reelPlaying={reelPlaying}
+              onToggleReel={() => setReelPlaying((v) => !v)}
+              sceneIdx={sceneIdx}
+              onSelectScene={setSceneIdx}
+            />
+
+            <div className="p-3 sm:p-3.5 rounded-2xl sm:rounded-full bg-black/70 backdrop-blur-xl border border-white/15 shadow-2xl grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+              <div className="sm:col-span-3 px-2 flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full bg-[#C99A1C]/15 border border-[#C99A1C]/40 flex items-center justify-center shrink-0">
+                  <Car className="w-4 h-4 text-[#E8C868]" />
+                </div>
+                <div className="leading-tight">
+                  <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[#E8C868]">
+                    My Garage
+                  </div>
+                  <div className="text-xs font-semibold text-white">Filter Exact Fitment</div>
+                </div>
+              </div>
+
+              <div className="sm:col-span-3">
+                <select
+                  aria-label="Vehicle Make"
+                  value={heroMake}
+                  onChange={(e) => handleHeroMakeChange(e.target.value)}
+                  className="w-full px-4 py-2 rounded-xl sm:rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm font-medium text-white focus:outline-none focus:border-[#E8C868]"
+                >
+                  {VEHICLE_MAKES.map((m) => (
+                    <option key={m} value={m} className="text-[#141416]">
+                      {m}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="sm:col-span-4">
+                <select
+                  aria-label="Vehicle Model and Generation"
+                  value={heroVehicleId}
+                  onChange={(e) => setHeroVehicleId(e.target.value)}
+                  className="w-full px-4 py-2 rounded-xl sm:rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm font-medium text-white focus:outline-none focus:border-[#E8C868]"
+                >
+                  {modelsForHeroMake.map((v) => (
+                    <option key={v.id} value={v.id} className="text-[#141416]">
+                      {v.model} — {v.generation}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="sm:col-span-2">
+                <button
+                  onClick={handleHeroLockVehicle}
+                  className="w-full py-2 px-4 rounded-xl sm:rounded-full bg-white hover:bg-[#E8C868] text-[#07080A] font-display font-bold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Show Fit →
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 2. THE 4 NON-NEGOTIABLE TRUST PILLARS */}
+      {/* 2. TRUST PILLARS BAR */}
       <section className="border-b border-[#E5E5EA] bg-[#F5F5F7]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            {
-              icon: ShieldCheck,
-              color: 'text-[#0F766E]',
-              title: 'Factory-Coupler Guarantee',
-              desc: 'Pin-to-pin OEM harnesses. Zero wire cutting—3S & EV warranties stay intact.',
-            },
-            {
-              icon: Cpu,
-              color: 'text-[#8F6A05]',
-              title: 'Spec-Truth Standard',
-              desc: 'Verified LPDDR4 RAM, QLED panels & real chipsets stated clearly on your invoice.',
-            },
-            {
-              icon: Package,
-              color: 'text-[#141416]',
-              title: 'Pre-Dispatch Bench Video',
-              desc: 'High-ticket electronics receive a 15s WhatsApp test video before courier pickup.',
-            },
-            {
-              icon: Sparkles,
-              color: 'text-[#8F6A05]',
-              title: '7-Day Fitment Guarantee',
-              desc: '60-second WhatsApp car trim check + free swap if our fitment guide misses.',
-            },
+            { icon: ShieldCheck, color: 'text-[#0F766E]', title: 'Factory-Coupler Guarantee', desc: 'Zero wire cutting — EV & 3S warranty safe.' },
+            { icon: Cpu, color: 'text-[#8F6A05]', title: 'Spec-Truth Standard', desc: 'Real chipset & LPDDR4 RAM on your invoice.' },
+            { icon: Package, color: 'text-[#141416]', title: 'Pre-Dispatch Bench Video', desc: '15s WhatsApp test clip before courier pickup.' },
+            { icon: Sparkles, color: 'text-[#8F6A05]', title: '7-Day Fitment Guarantee', desc: 'Free swap if our fitment guide ever misses.' },
           ].map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.title} className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-xl bg-white border border-[#E5E5EA] flex items-center justify-center shrink-0">
-                  <Icon className={`w-4 h-4 ${item.color}`} />
-                </div>
+              <div key={item.title} className="flex items-start gap-2.5">
+                <Icon className={`w-4 h-4 ${item.color} shrink-0 mt-0.5`} />
                 <div>
-                  <h3 className="font-display font-bold text-xs sm:text-sm text-[#141416]">
-                    {item.title}
-                  </h3>
-                  <p className="text-[11px] sm:text-xs text-[#6E6E73] mt-0.5 leading-snug">
-                    {item.desc}
-                  </p>
+                  <div className="font-display font-bold text-xs text-[#141416]">{item.title}</div>
+                  <div className="text-[11px] text-[#6E6E73] leading-snug">{item.desc}</div>
                 </div>
               </div>
             );
@@ -383,10 +317,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
       </section>
 
-      {/* 2B. SHOP BY BRAND (All 16+ Sound Master Brands Grid) */}
+      {/* 3. SHOP BY BRAND (16 Authentic Vector Automaker Logos) */}
       <ShopByBrandSection onSelectMake={onSelectMake} />
 
-      {/* 2C. HOT DEALS (Genuine Studio Offers + Real Stock + PKT Cutoff) */}
+      {/* 4. HOT DEALS (Focused 4-Card Luxury Row + Live PKT Cutoff) */}
       <HotDealsSection
         products={products}
         onSelectProduct={onSelectProduct}
@@ -394,15 +328,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
         onViewAllDeals={() => onNavigate('shop', 'all')}
       />
 
-      {/* 2D. SHOP BY CATEGORY (8 Visual Tiles) */}
-      <ShopByCategoryStrip onSelectPillar={(pillar) => onNavigate('shop', pillar)} />
-
-      {/* 3. ASYMMETRIC APPLE KEYNOTE BENTO — THREE WORLDS OF PRECISION */}
+      {/* 5. THREE WORLDS BENTO (Clean Curated Upgrade Pillars) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <span className="font-mono-tech text-xs font-semibold uppercase tracking-[0.16em] text-[#8F6A05]">
-              Curated Architecture
+              03 / CURATED ARCHITECTURE
             </span>
             <h2 className="font-display font-bold text-2xl sm:text-4xl text-[#141416] tracking-tight mt-1">
               Three Worlds of Precision Upgrade
@@ -412,15 +343,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
             onClick={() => onNavigate('shop', 'all')}
             className="text-xs sm:text-sm font-semibold text-[#141416] hover:text-[#8F6A05] inline-flex items-center gap-1 cursor-pointer"
           >
-            Explore All 5 Pillars <ArrowRight className="w-4 h-4" />
+            Browse All 14+ Flagships <ArrowRight className="w-4 h-4" />
           </button>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          {/* Primary Bento Tile (7 Cols) */}
           <div
             onClick={() => onNavigate('shop', 'audio-tech')}
-            className="lg:col-span-7 group relative rounded-3xl overflow-hidden bg-[#111317] border border-[#E5E5EA] min-h-[360px] sm:min-h-[440px] cursor-pointer flex flex-col justify-end"
+            className="lg:col-span-7 group relative rounded-3xl overflow-hidden bg-[#111317] border border-[#E5E5EA] min-h-[340px] sm:min-h-[410px] cursor-pointer flex flex-col justify-end"
           >
             <StudioImage
               src="/images/product-panel-kit.webp"
@@ -429,30 +359,24 @@ export const HomeView: React.FC<HomeViewProps> = ({
               height={675}
               className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#07080A]/90 via-[#07080A]/30 to-transparent" />
-            <div className="relative p-6 sm:p-8 text-white space-y-2.5">
-              <div className="flex flex-wrap gap-2">
-                <span className="px-2.5 py-1 rounded-full bg-[#C99A1C] text-[#07080A] text-[10px] font-bold">
-                  Zero-Splice OEM Harness
-                </span>
-                <span className="px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md font-mono-tech text-[10px] font-medium">
-                  8-Core QLED · CarPlay AI Boxes
-                </span>
-              </div>
-              <h3 className="font-display font-bold text-2xl sm:text-3xl tracking-tight">
+            <div className="absolute inset-0 bg-gradient-to-t from-[#07080A]/90 via-[#07080A]/25 to-transparent" />
+            <div className="relative p-6 sm:p-8 text-white space-y-2">
+              <span className="inline-block px-2.5 py-1 rounded-full bg-[#C99A1C] text-[#07080A] text-[10px] font-bold">
+                Zero-Splice OEM Harness
+              </span>
+              <h3 className="font-display font-bold text-2xl sm:text-3xl">
                 Smart Cabin &amp; Infotainment
               </h3>
               <p className="text-xs sm:text-sm text-white/80 max-w-md">
-                Flush floating Android panels, Snapdragon Wireless CarPlay AI boxes, and 4K supercapacitor dashcams built for modern Pakistani dashboards.
+                2K QLED Android panels, Snapdragon Wireless CarPlay AI boxes &amp; 4K supercapacitor dashcams.
               </p>
             </div>
           </div>
 
-          {/* Right Stacked Bento Tiles (5 Cols) */}
           <div className="lg:col-span-5 grid grid-cols-1 gap-5">
             <div
               onClick={() => onNavigate('shop', 'interior-protection')}
-              className="group relative rounded-3xl overflow-hidden bg-[#F5F5F7] border border-[#E5E5EA] min-h-[210px] cursor-pointer flex flex-col justify-end"
+              className="group relative rounded-3xl overflow-hidden bg-[#F5F5F7] border border-[#E5E5EA] min-h-[195px] cursor-pointer flex flex-col justify-end"
             >
               <StudioImage
                 src="/images/product-tpe-mats.webp"
@@ -461,23 +385,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 height={525}
                 className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#07080A]/88 via-[#07080A]/25 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#07080A]/88 via-[#07080A]/20 to-transparent" />
               <div className="relative p-6 text-white space-y-1">
-                <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md font-mono-tech text-[10px] font-semibold">
-                  Odorless in 45°C Heat
-                </span>
-                <h3 className="font-display font-bold text-xl">
-                  Precision Fit &amp; Cabin Armor
-                </h3>
+                <h3 className="font-display font-bold text-xl">Precision Fit &amp; Cabin Armor</h3>
                 <p className="text-xs text-white/80">
-                  Laser-scanned 3D TPE floor mats, 9D stitched liners &amp; trunk cargo trays.
+                  Laser-scanned 3D TPE floor mats, 9D stitched liners &amp; trunk trays.
                 </p>
               </div>
             </div>
 
             <div
               onClick={() => onNavigate('shop', 'exterior-4x4')}
-              className="group relative rounded-3xl overflow-hidden bg-[#111317] border border-[#E5E5EA] min-h-[210px] cursor-pointer flex flex-col justify-end"
+              className="group relative rounded-3xl overflow-hidden bg-[#111317] border border-[#E5E5EA] min-h-[195px] cursor-pointer flex flex-col justify-end"
             >
               <StudioImage
                 src="/images/product-roller-shutter.webp"
@@ -486,16 +405,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 height={525}
                 className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#07080A]/90 via-[#07080A]/30 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#07080A]/90 via-[#07080A]/25 to-transparent" />
               <div className="relative p-6 text-white space-y-1">
-                <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#C99A1C]/90 text-[#07080A] font-mono-tech text-[10px] font-bold">
-                  Shark 6 · JAC T9 · Revo · LC200
-                </span>
-                <h3 className="font-display font-bold text-xl">
-                  4x4 Overland &amp; Laser Optics
-                </h3>
+                <h3 className="font-display font-bold text-xl">4x4 Overland &amp; Laser Optics</h3>
                 <p className="text-xs text-white/80">
-                  No-drill aluminum roller shutters, Bi-LED projectors &amp; Legender conversions.
+                  Aluminum pickup roller shutters, Bi-LED projectors &amp; Legender kits.
                 </p>
               </div>
             </div>
@@ -503,84 +417,84 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
       </section>
 
-      {/* 4. INTERACTIVE BEFORE / AFTER ENGINEERING SLIDER */}
-      <BeforeAfterSlider onExplore={() => onNavigate('shop', 'audio-tech')} />
-
-      {/* 4B. INTERACTIVE 12.3" QLED COCKPIT & SOUNDSTAGE SIMULATOR */}
-      <CockpitSimulator onShopTech={() => onNavigate('shop', 'audio-tech')} />
-
-      {/* 5. PORSCHE-STYLE INTERACTIVE CABIN & SOUNDSTAGE CONFIGURATOR */}
-      <CabinConfigurator
-        onAddConfigured={onAddConfiguredBuild}
-        onBookStudio={() => onNavigate('studio')}
-      />
-
-      {/* 6. FEATURED PRECISION UPGRADES (Unique Image Per Card, Zero Badge Overlap) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      {/* 6. UNIFIED INTERACTIVE STUDIO LAB (3 Experiences in 1 Clean Tabbed Section — Zero Bloat!) */}
+      <section className="bg-[#07080A] text-white border-y border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="font-mono-tech text-xs font-semibold uppercase tracking-[0.16em] text-[#0F766E]">
-              {garage
-                ? `Curated for ${garage.make} ${garage.model}`
-                : 'Studio Flagship Selection'}
+            <span className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#E8C868] inline-flex items-center gap-1.5">
+              <Sliders className="w-3.5 h-3.5" />
+              04 / INTERACTIVE STUDIO LAB
             </span>
-            <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#141416] tracking-tight mt-1">
-              {garage ? 'Verified Upgrades Ready to Fit' : 'Most Requested in Islamabad & Nationwide'}
+            <h2 className="font-display font-bold text-2xl sm:text-3xl tracking-tight mt-1">
+              Test Every System Before You Visit F-10
             </h2>
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-            {PILLARS.slice(0, 4).map((pil) => (
+          <div className="inline-flex p-1 rounded-full bg-white/10 border border-white/15 self-start sm:self-auto overflow-x-auto no-scrollbar max-w-full">
+            {[
+              { id: 'cockpit', label: '12.3" QLED Demo' },
+              { id: 'optics', label: 'Before / After Slider' },
+              { id: 'configurator', label: 'Build Configurator' },
+            ].map((t) => (
               <button
-                key={pil.id}
-                onClick={() => onNavigate('shop', pil.id)}
-                className="px-3.5 py-1.5 rounded-full bg-[#F5F5F7] hover:bg-[#141416] hover:text-white text-xs font-medium text-[#141416] transition-colors whitespace-nowrap cursor-pointer"
+                key={t.id}
+                onClick={() => setLabTab(t.id as typeof labTab)}
+                className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-all ${
+                  labTab === t.id
+                    ? 'bg-[#C99A1C] text-[#07080A]'
+                    : 'text-white/75 hover:text-white'
+                }`}
               >
-                {pil.shortName}
+                {t.label}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-          {featuredProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              garage={garage}
-              isCompared={compareIds.includes(product.id)}
-              onToggleCompare={onToggleCompare}
-              onSelect={onSelectProduct}
-              onQuickAdd={onQuickAdd}
-            />
-          ))}
-        </div>
+        {labTab === 'cockpit' && (
+          <CockpitSimulator onShopTech={() => onNavigate('shop', 'audio-tech')} />
+        )}
+        {labTab === 'optics' && (
+          <BeforeAfterSlider onExplore={() => onNavigate('shop', 'audio-tech')} />
+        )}
+        {labTab === 'configurator' && (
+          <CabinConfigurator
+            onAddConfigured={onAddConfiguredBuild}
+            onBookStudio={() => onNavigate('studio')}
+          />
+        )}
       </section>
 
-      {/* 7. DAY-ONE DELIVERY BUNDLES */}
-      <section className="bg-[#F5F5F7] border-y border-[#E5E5EA] py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="max-w-2xl mb-10">
-            <span className="font-mono-tech text-xs font-semibold uppercase tracking-[0.16em] text-[#8F6A05]">
-              Day-One Delivery Packs
-            </span>
-            <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#141416] tracking-tight mt-1">
-              Complete Vehicle Bundles. Transparent Pack Savings.
-            </h2>
-            <p className="text-sm text-[#6E6E73] mt-2">
-              Just took delivery of a BYD, Haval, Deepal, Civic, or 4x4 pickup? Skip piecemeal shopping with studio-matched packs.
-            </p>
+      {/* 7. DAY-ONE DELIVERY PACKS + F-10 ATELIER + REVIEWS */}
+      <section className="bg-[#F5F5F7] border-b border-[#E5E5EA] py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span className="font-mono-tech text-xs font-semibold uppercase tracking-[0.16em] text-[#8F6A05]">
+                05 / DAY-ONE DELIVERY PACKS
+              </span>
+              <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#141416] tracking-tight mt-1">
+                Complete Vehicle Bundles
+              </h2>
+            </div>
+            <button
+              onClick={() => onNavigate('studio')}
+              className="px-5 py-2.5 rounded-full bg-[#141416] text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer self-start sm:self-auto"
+            >
+              <MapPin className="w-3.5 h-3.5 text-[#E8C868]" />
+              Visit F-10 Markaz Studio
+            </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {bundles.map((bundle) => {
+            {activeBundles.map((bundle) => {
               const savings = bundle.individualPrice - bundle.bundlePrice;
               return (
                 <div
                   key={bundle.id}
                   className="bg-white rounded-3xl border border-[#E5E5EA] overflow-hidden flex flex-col sm:flex-row hover:shadow-lg transition-shadow"
                 >
-                  <div className="sm:w-52 aspect-[4/3] sm:aspect-auto bg-[#F5F5F7] overflow-hidden shrink-0">
+                  <div className="sm:w-48 aspect-[4/3] sm:aspect-auto bg-[#F5F5F7] overflow-hidden shrink-0">
                     <StudioImage
                       src={bundle.image}
                       alt={bundle.name}
@@ -589,8 +503,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
-                    <div className="space-y-2">
+                  <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+                    <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="px-2.5 py-0.5 rounded-full bg-[#F0FDFA] text-[#0F766E] text-[10px] font-bold">
                           {bundle.vehicleTag}
@@ -599,32 +513,24 @@ export const HomeView: React.FC<HomeViewProps> = ({
                           Save {formatPKR(savings)}
                         </span>
                       </div>
-                      <h3 className="font-display font-bold text-lg text-[#141416]">
+                      <h3 className="font-display font-bold text-base sm:text-lg text-[#141416]">
                         {bundle.name}
                       </h3>
-                      <p className="text-xs text-[#6E6E73]">{bundle.tagline}</p>
-                      <ul className="space-y-1 pt-1">
-                        {bundle.includedItems.map((item) => (
-                          <li key={item} className="flex items-center gap-1.5 text-xs text-[#141416]">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
+                      <p className="text-xs text-[#6E6E73] line-clamp-2">{bundle.tagline}</p>
                     </div>
 
                     <div className="pt-3 border-t border-[#E5E5EA] flex items-center justify-between gap-3">
                       <div>
-                        <div className="text-lg font-bold text-[#141416] tabular-nums whitespace-nowrap">
+                        <div className="text-base sm:text-lg font-bold text-[#141416] tabular-nums whitespace-nowrap">
                           {formatPKR(bundle.bundlePrice)}
                         </div>
                         <div className="text-[11px] text-[#6E6E73] line-through tabular-nums whitespace-nowrap">
-                          {formatPKR(bundle.individualPrice)} separately
+                          {formatPKR(bundle.individualPrice)}
                         </div>
                       </div>
                       <button
                         onClick={() => onAddBundle(bundle)}
-                        className="px-4 py-2.5 rounded-full bg-[#141416] hover:bg-[#8F6A05] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0"
+                        className="px-4 py-2 rounded-full bg-[#141416] hover:bg-[#8F6A05] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0"
                       >
                         Add Pack
                       </button>
@@ -637,71 +543,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
       </section>
 
-      {/* 8. F-10 INSTALLATION ATELIER + 4-STEP PRECISION PROTOCOL */}
-      <section className="bg-[#07080A] bg-studio-grid text-white py-16 lg:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-6 rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
-              <StudioImage
-                src="/images/studio-f10-bay.webp"
-                alt="Sound Master F-10 Markaz Studio"
-                width={900}
-                height={600}
-                className="w-full h-72 sm:h-96 object-cover"
-              />
-            </div>
-            <div className="lg:col-span-6 space-y-5">
-              <span className="inline-flex items-center gap-1.5 font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#E8C868]">
-                <MapPin className="w-3.5 h-3.5" />
-                2H Capital Business Center · F-10 Markaz, Islamabad
-              </span>
-              <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-tight">
-                The Anti-Roadside Installation Studio.
-              </h2>
-              <p className="text-sm sm:text-base text-white/75 leading-relaxed">
-                In Twin Cities? Don&apos;t risk your Rs. 15M dashboard with pry-bar guesswork. Reserve a private bay at Sound Master F-10—our uniformed technicians pre-stage your OEM couplers, torque-check fittings, and test every steering &amp; 360° camera feature before handover.
-              </p>
-              <div className="flex flex-wrap gap-3 pt-2">
-                <button
-                  onClick={() => onNavigate('studio')}
-                  className="px-6 py-3.5 rounded-full bg-[#C99A1C] hover:bg-[#d8a724] text-[#07080A] font-display font-bold text-sm cursor-pointer"
-                >
-                  Reserve Today&apos;s Bay Slot
-                </button>
-                <button
-                  onClick={() => onNavigate('about')}
-                  className="px-6 py-3.5 rounded-full border border-white/25 hover:bg-white/10 text-white text-sm font-semibold cursor-pointer"
-                >
-                  Our Zero-Splice Standard
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* 4-Step Studio Protocol */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-white/10">
-            {WORKSHOP_STEPS.map((s) => (
-              <div
-                key={s.step}
-                className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2"
-              >
-                <div className="font-mono-tech text-xs font-bold text-[#E8C868]">
-                  STEP {s.step}
-                </div>
-                <h3 className="font-display font-bold text-sm text-white">{s.title}</h3>
-                <p className="text-xs text-white/65 leading-relaxed">{s.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 9. VERIFIED CUSTOMER BUILDS & REVIEWS */}
+      {/* 8. VERIFIED DRIVER REVIEWS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <span className="font-mono-tech text-xs font-semibold uppercase tracking-[0.16em] text-[#8F6A05]">
-              Verified Drivers Across Pakistan
+              06 / VERIFIED DRIVERS ACROSS PAKISTAN
             </span>
             <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#141416] tracking-tight mt-1">
               Real Builds. Zero Fake Urgency.
@@ -718,7 +565,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               onClick={onOpenGarage}
               className="text-xs font-semibold text-[#0F766E] hover:underline cursor-pointer"
             >
-              Match Builds →
+              Select Your Car →
             </button>
           </div>
         </div>
@@ -775,7 +622,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {reviews.slice(0, 6).map((t) => (
+          {reviews.slice(0, 3).map((t) => (
             <div
               key={t.name}
               className="p-6 rounded-3xl bg-[#F5F5F7] border border-[#E5E5EA] flex flex-col justify-between space-y-5"
