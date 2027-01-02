@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Car, CheckCircle2, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { Car, CheckCircle2, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import { PILLARS, PRODUCTS } from '../data/catalog';
 import { VEHICLE_MAKES, VEHICLES } from '../data/vehicles';
 import { GarageSelection, PillarId, Product } from '../types';
@@ -8,6 +8,8 @@ import { ProductCard } from './ProductCard';
 interface ShopCatalogViewProps {
   activePillar: PillarId;
   garage: GarageSelection | null;
+  searchQuery: string;
+  onClearSearch: () => void;
   onChangePillar: (pillar: PillarId) => void;
   onOpenGarage: () => void;
   onSelectProduct: (product: Product) => void;
@@ -17,6 +19,8 @@ interface ShopCatalogViewProps {
 export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
   activePillar,
   garage,
+  searchQuery,
+  onClearSearch,
   onChangePillar,
   onOpenGarage,
   onSelectProduct,
@@ -55,11 +59,20 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
 
     list = list.filter((p) => p.price <= maxPrice);
 
+    const q = searchQuery.trim().toLowerCase();
+    if (q) {
+      list = list.filter((p) =>
+        `${p.title} ${p.microSpec} ${p.subCategory} ${p.brand} ${p.summary}`
+          .toLowerCase()
+          .includes(q)
+      );
+    }
+
     if (sortBy === 'price-asc') list.sort((a, b) => a.price - b.price);
     if (sortBy === 'price-desc') list.sort((a, b) => b.price - a.price);
 
     return list;
-  }, [activePillar, garage, onlyFitMyCar, includeUniversal, makeFilter, maxPrice, sortBy]);
+  }, [activePillar, garage, onlyFitMyCar, includeUniversal, makeFilter, maxPrice, searchQuery, sortBy]);
 
   return (
     <div className="bg-white min-h-[75vh]">
@@ -242,11 +255,21 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
 
         {/* Product Grid */}
         <div className="lg:col-span-9">
-          <div className="flex items-center justify-between mb-4 text-xs text-[#6E6E73]">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs text-[#6E6E73]">
             <span>
               Showing <strong className="text-[#161618]">{filteredProducts.length}</strong> verified upgrades
               {garage && onlyFitMyCar ? ` for ${garage.make} ${garage.model}` : ''}
             </span>
+            {searchQuery.trim() && (
+              <button
+                onClick={onClearSearch}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#141416] text-white text-xs font-medium cursor-pointer"
+              >
+                <Search className="w-3 h-3 text-[#E8C868]" />
+                Search: &ldquo;{searchQuery.trim()}&rdquo;
+                <X className="w-3.5 h-3.5 ml-0.5" />
+              </button>
+            )}
           </div>
 
           {filteredProducts.length === 0 ? (

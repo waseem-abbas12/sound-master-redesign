@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowRight,
   Car,
+  CheckCircle2,
   ChevronDown,
   MapPin,
   Menu,
@@ -8,32 +10,61 @@ import {
   ShoppingBag,
   Wrench,
   X,
-  CheckCircle2,
 } from 'lucide-react';
-import { GarageSelection, PageView, PillarId } from '../types';
+import { PRODUCTS } from '../data/catalog';
+import { VEHICLES } from '../data/vehicles';
+import { GarageSelection, PageView, PillarId, Product } from '../types';
+import { formatPKR } from '../utils/format';
 
 interface HeaderProps {
   activeView: PageView;
   activePillar: PillarId;
   garage: GarageSelection | null;
   cartCount: number;
+  searchQuery: string;
+  onSearchSubmit: (query: string) => void;
+  onSelectProduct: (product: Product) => void;
+  onSelectVehicleById: (vehicleId: string) => void;
   onNavigate: (view: PageView, pillar?: PillarId) => void;
   onOpenGarage: () => void;
   onOpenSearch: () => void;
   onOpenCart: () => void;
 }
 
+const QUICK_SEARCH_TAGS = ['BYD', 'Haval H6', 'QLED', 'TPE Mats', 'Dashcam', 'Bi-LED'];
+
 export const Header: React.FC<HeaderProps> = ({
   activeView,
   activePillar,
   garage,
   cartCount,
+  searchQuery,
+  onSearchSubmit,
+  onSelectProduct,
+  onSelectVehicleById,
   onNavigate,
   onOpenGarage,
   onOpenSearch,
   onOpenCart,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [localQuery, setLocalQuery] = useState(searchQuery);
+  const [searchFocused, setSearchFocused] = useState(false);
+  const searchWrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setLocalQuery(searchQuery);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target as Node)) {
+        setSearchFocused(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const navItems: { label: string; view: PageView; pillar?: PillarId; highlight?: boolean }[] = [
     { label: 'Audio & Tech', view: 'shop', pillar: 'audio-tech' },
@@ -49,10 +80,49 @@ export const Header: React.FC<HeaderProps> = ({
     setMobileMenuOpen(false);
   };
 
+  const { matchedVehicles, matchedProducts } = useMemo(() => {
+    const q = localQuery.trim().toLowerCase();
+    const vehicles = q
+      ? VEHICLES.filter((v) =>
+          `${v.make} ${v.model} ${v.generation}`.toLowerCase().includes(q)
+        ).slice(0, 4)
+      : VEHICLES.filter((v) => v.popular).slice(0, 4);
+
+    let prods = q
+      ? PRODUCTS.filter((p) =>
+          `${p.title} ${p.microSpec} ${p.subCategory} ${p.brand}`.toLowerCase().includes(q)
+        )
+      : PRODUCTS.slice(0, 4);
+
+    if (garage) {
+      prods = [...prods].sort((a, b) => {
+        const aFit =
+          a.compatibleVehicles !== 'universal' &&
+          a.compatibleVehicles.includes(garage.vehicleId)
+            ? 1
+            : 0;
+        const bFit =
+          b.compatibleVehicles !== 'universal' &&
+          b.compatibleVehicles.includes(garage.vehicleId)
+            ? 1
+            : 0;
+        return bFit - aFit;
+      });
+    }
+
+    return { matchedVehicles: vehicles, matchedProducts: prods.slice(0, 4) };
+  }, [localQuery, garage]);
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSearchFocused(false);
+    onSearchSubmit(localQuery.trim());
+  };
+
   return (
     <>
       <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-[#E5E5EA]">
-        {/* Studio Utility Top Strip (Single Truth — Clean Mobile & Desktop Truncation) */}
+        {/* Studio Utility Top Strip */}
         <div className="bg-[#0B0C0E] text-white/85 text-[11px] sm:text-xs">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 h-8 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
@@ -123,7 +193,7 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           </div>
 
-          {/* Center: Clean Single-Line Navigation (No Wrapping at Desktop Widths) */}
+          {/* Center: Clean Single-Line Navigation */}
           <nav className="hidden xl:flex items-center gap-0.5 shrink-0">
             <button
               onClick={() => handleNav('shop', 'all')}
@@ -158,7 +228,7 @@ export const Header: React.FC<HeaderProps> = ({
             })}
           </nav>
 
-          {/* Right: My Garage Pill + Instant Search + Bag */}
+          {/* Right: My Garage Pill + Quick Modal Trigger + Bag */}
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
             <button
               onClick={onOpenGarage}
@@ -188,9 +258,9 @@ export const Header: React.FC<HeaderProps> = ({
 
             <button
               onClick={onOpenSearch}
-              className="p-2 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA]/70 text-[#161618] transition-colors cursor-pointer shrink-0"
-              aria-label="Search products and vehicles"
-              title="Search (Ctrl+K)"
+              className="hidden sm:inline-flex p-2 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA]/70 text-[#161618] transition-colors cursor-pointer shrink-0"
+              aria-label="Open search overlay"
+              title="Search overlay (Ctrl+K)"
             >
               <Search className="w-4 h-4" />
             </button>
@@ -205,9 +275,204 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           </div>
         </div>
+
+        {/* Visible Inline Studio Search Bar Strip (Desktop & Mobile) */}
+        <div className="border-t border-[#E5E5EA]/80 bg-[#F5F5F7]/85">
+          <div
+            ref={searchWrapRef}
+            className="relative max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-3"
+          >
+            <form
+              onSubmit={handleFormSubmit}
+              className="relative flex-1 flex items-center bg-white rounded-full border border-[#E5E5EA] focus-within:border-[#141416] focus-within:ring-2 focus-within:ring-[#141416]/10 transition-all shadow-2xs"
+            >
+              <Search className="w-4 h-4 text-[#6E6E73] ml-3.5 sm:ml-4 shrink-0" />
+              <input
+                type="text"
+                value={localQuery}
+                onFocus={() => setSearchFocused(true)}
+                onChange={(e) => {
+                  setLocalQuery(e.target.value);
+                  setSearchFocused(true);
+                }}
+                placeholder='Search by car, product, or SKU — e.g. "Haval H6 mats", "BYD AI Box", "QLED"...'
+                aria-label="Search Sound Master products and vehicles"
+                className="w-full px-2.5 sm:px-3 py-2 text-xs sm:text-sm text-[#141416] placeholder-[#6E6E73]/75 bg-transparent focus:outline-none"
+              />
+              {localQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLocalQuery('');
+                    onSearchSubmit('');
+                  }}
+                  aria-label="Clear search"
+                  className="p-1.5 mr-1 rounded-full hover:bg-[#F5F5F7] text-[#6E6E73] cursor-pointer shrink-0"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+              <span className="hidden md:inline-flex items-center px-2 py-0.5 mr-2 rounded bg-[#F5F5F7] border border-[#E5E5EA] font-mono-tech text-[10px] text-[#6E6E73] shrink-0">
+                Ctrl K
+              </span>
+              <button
+                type="submit"
+                className="m-1 px-3.5 sm:px-4 py-1.5 rounded-full bg-[#141416] hover:bg-[#8F6A05] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0"
+              >
+                Search
+              </button>
+            </form>
+
+            {/* Desktop Quick-Filter Pills beside Search Bar */}
+            <div className="hidden lg:flex items-center gap-1.5 shrink-0">
+              {QUICK_SEARCH_TAGS.slice(0, 4).map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => {
+                    setLocalQuery(tag);
+                    setSearchFocused(false);
+                    onSearchSubmit(tag);
+                  }}
+                  className="px-2.5 py-1 rounded-full bg-white border border-[#E5E5EA] hover:border-[#141416] text-[11px] font-medium text-[#141416] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+
+            {/* Live Predictive Dropdown */}
+            {searchFocused && (
+              <div className="absolute left-3 right-3 sm:left-6 sm:right-6 top-full mt-1.5 bg-white rounded-3xl shadow-2xl border border-[#E5E5EA] overflow-hidden z-50">
+                <div className="grid grid-cols-1 md:grid-cols-12 max-h-[65vh] overflow-y-auto">
+                  {/* Left: Matching Vehicles */}
+                  <div className="md:col-span-4 p-4 bg-[#F5F5F7]/70 border-b md:border-b-0 md:border-r border-[#E5E5EA]">
+                    <div className="font-mono-tech text-[10px] font-bold uppercase tracking-wider text-[#6E6E73] mb-2.5">
+                      Matching Vehicles
+                    </div>
+                    {matchedVehicles.length === 0 ? (
+                      <p className="text-xs text-[#6E6E73]">No matching vehicle.</p>
+                    ) : (
+                      <div className="space-y-1.5">
+                        {matchedVehicles.map((v) => (
+                          <button
+                            key={v.id}
+                            type="button"
+                            onClick={() => {
+                              setSearchFocused(false);
+                              onSelectVehicleById(v.id);
+                            }}
+                            className="w-full p-2 rounded-xl bg-white border border-[#E5E5EA] hover:border-[#141416] text-left flex items-center justify-between gap-2 cursor-pointer"
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <Car className="w-3.5 h-3.5 text-[#8F6A05] shrink-0" />
+                              <div className="min-w-0">
+                                <div className="text-xs font-semibold text-[#141416] truncate">
+                                  {v.make} {v.model}
+                                </div>
+                                <div className="text-[10px] text-[#6E6E73] truncate">
+                                  {v.generation}
+                                </div>
+                              </div>
+                            </div>
+                            <ArrowRight className="w-3.5 h-3.5 text-[#6E6E73] shrink-0" />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Right: Matching Products */}
+                  <div className="md:col-span-8 p-4">
+                    <div className="font-mono-tech text-[10px] font-bold uppercase tracking-wider text-[#6E6E73] mb-2.5">
+                      Matching Studio Upgrades
+                    </div>
+                    {matchedProducts.length === 0 ? (
+                      <p className="text-xs text-[#6E6E73]">
+                        Try searching &ldquo;BYD&rdquo;, &ldquo;Haval&rdquo;, &ldquo;QLED&rdquo;, &ldquo;TPE&rdquo;, or &ldquo;Dashcam&rdquo;.
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {matchedProducts.map((p) => {
+                          const fits =
+                            garage &&
+                            (p.compatibleVehicles === 'universal' ||
+                              p.compatibleVehicles.includes(garage.vehicleId));
+                          return (
+                            <button
+                              key={p.id}
+                              type="button"
+                              onClick={() => {
+                                setSearchFocused(false);
+                                onSelectProduct(p);
+                              }}
+                              className="p-2 rounded-2xl hover:bg-[#F5F5F7] text-left flex items-center gap-3 cursor-pointer border border-transparent hover:border-[#E5E5EA]"
+                            >
+                              <img
+                                src={p.image}
+                                alt={p.title}
+                                className="w-12 h-12 rounded-xl object-cover bg-[#F5F5F7] shrink-0"
+                              />
+                              <div className="min-w-0 flex-1">
+                                <div className="text-xs font-semibold text-[#141416] line-clamp-1">
+                                  {p.title}
+                                </div>
+                                <div className="flex items-center gap-2 mt-0.5">
+                                  <span className="text-xs font-bold tabular-nums text-[#141416]">
+                                    {formatPKR(p.price)}
+                                  </span>
+                                  {fits && (
+                                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#0F766E]">
+                                      <CheckCircle2 className="w-3 h-3" />
+                                      Fits {garage?.model}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="px-4 py-2.5 bg-[#F5F5F7] border-t border-[#E5E5EA] flex items-center justify-between gap-3 text-xs">
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    <span className="text-[11px] text-[#6E6E73] shrink-0">Popular:</span>
+                    {QUICK_SEARCH_TAGS.map((tag) => (
+                      <button
+                        key={tag}
+                        type="button"
+                        onClick={() => {
+                          setLocalQuery(tag);
+                          setSearchFocused(false);
+                          onSearchSubmit(tag);
+                        }}
+                        className="px-2 py-0.5 rounded-full bg-white border border-[#E5E5EA] text-[11px] font-medium text-[#141416] cursor-pointer whitespace-nowrap"
+                      >
+                        {tag}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchFocused(false);
+                      onSearchSubmit(localQuery.trim());
+                    }}
+                    className="font-semibold text-[#8F6A05] hover:underline shrink-0 cursor-pointer"
+                  >
+                    View all results →
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
       </header>
 
-      {/* Mobile Slide-Over Navigation Drawer (Rendered OUTSIDE backdrop-blur header so full viewport renders cleanly) */}
+      {/* Mobile Slide-Over Navigation Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 xl:hidden flex">
           <div

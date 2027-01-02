@@ -25,6 +25,7 @@ import {
 export function App() {
   const [activeView, setActiveView] = useState<PageView>('home');
   const [activePillar, setActivePillar] = useState<PillarId>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [selectedProduct, setSelectedProduct] = useState<Product>(PRODUCTS[0]);
 
   const [garage, setGarage] = useState<GarageSelection | null>(() => {
@@ -218,6 +219,13 @@ export function App() {
     setCartOpen(true);
   };
 
+  const handleSearchSubmit = (query: string) => {
+    setSearchQuery(query);
+    setActiveView('shop');
+    setActivePillar('all');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const cartCount = cart.reduce((acc, item) => acc + item.qty, 0);
 
   return (
@@ -227,6 +235,10 @@ export function App() {
         activePillar={activePillar}
         garage={garage}
         cartCount={cartCount}
+        searchQuery={searchQuery}
+        onSearchSubmit={handleSearchSubmit}
+        onSelectProduct={handleSelectProduct}
+        onSelectVehicleById={handleSelectVehicleById}
         onNavigate={handleNavigate}
         onOpenGarage={() => setGarageModalOpen(true)}
         onOpenSearch={() => setSearchModalOpen(true)}
@@ -254,6 +266,8 @@ export function App() {
           <ShopCatalogView
             activePillar={activePillar}
             garage={garage}
+            searchQuery={searchQuery}
+            onClearSearch={() => setSearchQuery('')}
             onChangePillar={setActivePillar}
             onOpenGarage={() => setGarageModalOpen(true)}
             onSelectProduct={handleSelectProduct}
