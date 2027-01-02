@@ -1,15 +1,18 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   Calendar,
   CheckCircle2,
   Database,
+  Download,
   Lock,
   LogOut,
   Mail,
   Package,
   Plus,
+  Printer,
   RefreshCw,
+  Search,
   ShoppingBag,
   Wrench,
 } from 'lucide-react';
@@ -22,11 +25,13 @@ import {
   updateAdminOrder,
   updateAdminProduct,
 } from '../api/client';
-import { AdminOverview, OrderStatus, Product, StudioBookingRecord } from '../types';
+import { AdminOverview, OrderRecord, OrderStatus, Product, StudioBookingRecord } from '../types';
 import { formatPKR } from '../utils/format';
+import { InvoiceData } from './StudioInvoiceModal';
 
 interface AdminDashboardProps {
   onCatalogMutated: () => void;
+  onOpenInvoice: (invoice: InvoiceData) => void;
 }
 
 const ORDER_STATUSES: OrderStatus[] = [
@@ -40,7 +45,12 @@ const ORDER_STATUSES: OrderStatus[] = [
   'Cancelled',
 ];
 
-export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCatalogMutated }) => {
+const COURIERS: OrderRecord['courier'][] = ['PostEx', 'Trax', 'TCS', 'Leopards', 'F-10 Studio'];
+
+export const AdminDashboard: React.FC<AdminDashboardProps> = ({
+  onCatalogMutated,
+  onOpenInvoice,
+}) => {
   const [token, setToken] = useState<string>(() => {
     try {
       return sessionStorage.getItem('sm_admin_token') || '';
@@ -57,9 +67,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCatalogMutated
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<'orders' | 'bookings' | 'products' | 'inquiries'>('orders');
+  const [orderSearch, setOrderSearch] = useState('');
   const [actionMsg, setActionMsg] = useState<string | null>(null);
 
-  // Add New SKU Form
   const [showNewSku, setShowNewSku] = useState(false);
   const [newSku, setNewSku] = useState({
     title: '',
@@ -132,7 +142,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCatalogMutated
   ) => {
     try {
       await updateAdminOrder(token, orderNo, { status, courier, trackingCn });
-      notify(`Order ${orderNo} updated to "${status}"`);
+      notify(`Order ${orderNo} synced (${status}${trackingCn ? ` · ${trackingCn}` : ''})`);
       await loadData(token);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Order update failed');
@@ -201,6 +211,44 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCatalogMutated
       setError(err instanceof Error ? err.message : 'Failed to update inquiry');
     }
   };
+
+  const handleExportBackup = async () => {
+    try {
+      const res = await fetch('/api/admin/export', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error('Export failed');
+      const data = await res.json();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `soundmaster-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      notify('Full JSON database backup downloaded');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Export failed');
+    }
+  };
+
+  const filteredOrders = useMemo(() => {
+    if (!overview) return [];
+    const q = orderSearch.trim().toLowerCase();
+    if (!q) return overview.orders;
+    return overview.orders.filter((o) =>
+      `${o.orderNo} ${o.customerName} ${o.customerPhone} ${o.city} ${o.vehicleConfirm} ${o.trackingCn}`
+        .toLowerCase()
+        .includes(q)
+    );
+  }, [overview, orderSearch]);
+
+  const channelBreakdown = useMemo(() => {
+    if (!overview || overview.orders.length === 0) return { codPct: 50, f10Pct: 50 };
+    const codCount = overview.orders.filter((o) => o.fulfillmentMode === 'cod').length;
+    const codPct = Math.round((codCount / overview.orders.length) * 100);
+    return { codPct, f10Pct: 100 - codPct };
+  }, [overview]);
 
   if (!token) {
     return (
@@ -285,9 +333,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCatalogMutated
     <div className="bg-[#F5F5F7] min-h-[80vh] py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
         {/* Top Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-3xl border border-[#E5E5EA]">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-5 rounded-3xl border border-[#E5E5EA]">
           <div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="font-display font-bold text-xl sm:text-2xl text-[#141416]">
                 Sound Master Operations Hub
               </h1>
@@ -306,11 +354,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCatalogMutated
               )}
             </div>
             <p className="text-xs text-[#6E6E73] mt-0.5">
-              Real-time database control for COD orders, F-10 Markaz bay queue, inventory pricing &amp; inquiries.
+              Real-time database control for COD orders, courier CNs, F-10 bay queue, inventory &amp; inquiries.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={handleExportBackup}
+              className="px-3.5 py-2 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-xs font-semibold text-[#141416] inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Export JSON
+            </button>
             <button
               onClick={() => loadData(token)}
               disabled={loading}
@@ -329,6 +384,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCatalogMutated
           </div>
         </div>
 
+        {/* Cloud DB Persistence Banner when running ephemeral */}
+        {overview?.isEphemeral && (
+          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span>
+              <strong>Cloud Persistence Tip:</strong> Running on Vercel serverless SQLite (`/tmp`). Add a free Neon or Supabase <code className="font-mono-tech bg-white/80 px-1.5 py-0.5 rounded">DATABASE_URL</code> in Vercel Env Vars to automatically switch to permanent cloud PostgreSQL with zero code changes.
+            </span>
+          </div>
+        )}
+
         {actionMsg && (
           <div className="p-3.5 rounded-2xl bg-[#F0FDFA] border border-[#0F766E]/30 text-xs font-semibold text-[#0F766E] flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4" />
@@ -342,9 +406,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCatalogMutated
           </div>
         )}
 
-        {/* KPI Cards */}
+        {/* KPI Cards + Channel Split Bar */}
         {overview && (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
             <div className="p-5 rounded-3xl bg-white border border-[#E5E5EA]">
               <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">
                 Verified Revenue
@@ -363,7 +427,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCatalogMutated
             </div>
             <div className="p-5 rounded-3xl bg-white border border-[#E5E5EA]">
               <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">
-                Active F-10 Bay Slots
+                Active F-10 Bays
               </div>
               <div className="font-display font-bold text-2xl text-[#0F766E] tabular-nums mt-1">
                 {overview.stats.activeBookings}
@@ -371,10 +435,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCatalogMutated
             </div>
             <div className="p-5 rounded-3xl bg-white border border-[#E5E5EA]">
               <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">
-                Live SKUs / Open Tickets
+                SKUs / Open Tickets
               </div>
               <div className="font-display font-bold text-2xl text-[#8F6A05] tabular-nums mt-1">
                 {overview.stats.totalProducts} / {overview.stats.openInquiries}
+              </div>
+            </div>
+            <div className="col-span-2 lg:col-span-1 p-5 rounded-3xl bg-white border border-[#E5E5EA] flex flex-col justify-between">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+                COD vs F-10 Split
+              </div>
+              <div className="space-y-1.5 mt-2">
+                <div className="h-2 rounded-full bg-[#F5F5F7] overflow-hidden flex">
+                  <div className="bg-[#141416]" style={{ width: `${channelBreakdown.codPct}%` }} />
+                  <div className="bg-[#0F766E]" style={{ width: `${channelBreakdown.f10Pct}%` }} />
+                </div>
+                <div className="flex justify-between text-[10px] font-semibold">
+                  <span>{channelBreakdown.codPct}% COD</span>
+                  <span className="text-[#0F766E]">{channelBreakdown.f10Pct}% F-10</span>
+                </div>
               </div>
             </div>
           </div>
@@ -383,7 +462,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCatalogMutated
         {/* Section Tabs */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
           {[
-            { id: 'orders', label: 'Orders & Tracking', icon: ShoppingBag },
+            { id: 'orders', label: 'Orders & Dispatch', icon: ShoppingBag },
             { id: 'bookings', label: 'F-10 Bay Queue', icon: Calendar },
             { id: 'products', label: 'Catalog & Pricing', icon: Package },
             { id: 'inquiries', label: 'Inquiries', icon: Mail },
@@ -406,54 +485,43 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCatalogMutated
           })}
         </div>
 
-        {/* Tab 1: Orders */}
+        {/* Tab 1: Orders with Search + Inline Courier/CN Editor + Print Invoice */}
         {overview && tab === 'orders' && (
           <div className="space-y-3">
-            {overview.orders.map((order) => (
-              <div
-                key={order.orderNo}
-                className="p-5 rounded-3xl bg-white border border-[#E5E5EA] flex flex-col lg:flex-row lg:items-center justify-between gap-4"
-              >
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono-tech font-bold text-sm text-[#141416]">
-                      {order.orderNo}
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[11px] font-semibold text-[#141416]">
-                      {order.courier} · {order.trackingCn}
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#F0FDFA] text-[#0F766E] text-[11px] font-semibold">
-                      {order.status}
-                    </span>
-                  </div>
-                  <div className="text-xs text-[#141416] font-medium">
-                    {order.customerName} ({order.customerPhone}) — {order.city}
-                  </div>
-                  <div className="text-xs text-[#6E6E73]">
-                    Vehicle: <strong className="text-[#141416]">{order.vehicleConfirm}</strong> ·{' '}
-                    {order.items.map((i) => `${i.title} ×${i.qty}`).join(', ')}
-                  </div>
-                </div>
+            <div className="relative">
+              <Search className="w-4 h-4 text-[#6E6E73] absolute left-4 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={orderSearch}
+                onChange={(e) => setOrderSearch(e.target.value)}
+                placeholder="Filter orders by Order #, Customer Name, City, Vehicle, or Tracking CN..."
+                className="w-full pl-10 pr-4 py-3 rounded-2xl bg-white border border-[#E5E5EA] text-xs sm:text-sm focus:outline-none focus:border-[#141416]"
+              />
+            </div>
 
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <span className="font-bold text-sm tabular-nums mr-2">
-                    {formatPKR(order.total)}
-                  </span>
-                  <select
-                    value={order.status}
-                    onChange={(e) =>
-                      handleOrderUpdate(order.orderNo, e.target.value as OrderStatus)
-                    }
-                    className="px-3 py-2 rounded-xl border border-[#E5E5EA] bg-[#F5F5F7] text-xs font-semibold"
-                  >
-                    {ORDER_STATUSES.map((st) => (
-                      <option key={st} value={st}>
-                        {st}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
+            {filteredOrders.map((order) => (
+              <OrderRowEditor
+                key={order.orderNo}
+                order={order}
+                onUpdate={handleOrderUpdate}
+                onPrintInvoice={() =>
+                  onOpenInvoice({
+                    orderNo: order.orderNo,
+                    customerName: order.customerName,
+                    customerPhone: order.customerPhone,
+                    city: order.city,
+                    address: order.address,
+                    vehicleConfirm: order.vehicleConfirm,
+                    courier: order.courier,
+                    trackingCn: order.trackingCn,
+                    status: order.status,
+                    subtotal: order.subtotal,
+                    shippingFee: order.shippingFee,
+                    total: order.total,
+                    items: order.items,
+                  })
+                }
+              />
             ))}
           </div>
         )}
@@ -630,6 +698,87 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCatalogMutated
             )}
           </div>
         )}
+      </div>
+    </div>
+  );
+};
+
+const OrderRowEditor: React.FC<{
+  order: OrderRecord;
+  onUpdate: (orderNo: string, status: OrderStatus, courier?: string, trackingCn?: string) => void;
+  onPrintInvoice: () => void;
+}> = ({ order, onUpdate, onPrintInvoice }) => {
+  const [status, setStatus] = useState<OrderStatus>(order.status);
+  const [courier, setCourier] = useState<OrderRecord['courier']>(order.courier);
+  const [cn, setCn] = useState(order.trackingCn);
+
+  return (
+    <div className="p-5 rounded-3xl bg-white border border-[#E5E5EA] flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+      <div className="space-y-1.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-mono-tech font-bold text-sm text-[#141416]">{order.orderNo}</span>
+          <span className="px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[11px] font-semibold text-[#141416]">
+            {order.courier} · {order.trackingCn}
+          </span>
+          <span className="px-2.5 py-0.5 rounded-full bg-[#F0FDFA] text-[#0F766E] text-[11px] font-semibold">
+            {order.status}
+          </span>
+          <span className="font-bold text-xs tabular-nums text-[#141416]">
+            {formatPKR(order.total)}
+          </span>
+        </div>
+        <div className="text-xs text-[#141416] font-medium">
+          {order.customerName} ({order.customerPhone}) — {order.city}
+        </div>
+        <div className="text-xs text-[#6E6E73]">
+          Vehicle: <strong className="text-[#141416]">{order.vehicleConfirm}</strong> ·{' '}
+          {order.items.map((i) => `${i.title} ×${i.qty}`).join(', ')}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <select
+          value={courier}
+          onChange={(e) => setCourier(e.target.value as OrderRecord['courier'])}
+          className="px-2.5 py-2 rounded-xl border border-[#E5E5EA] bg-[#F5F5F7] text-xs font-medium"
+        >
+          {COURIERS.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+        <input
+          type="text"
+          value={cn}
+          onChange={(e) => setCn(e.target.value)}
+          placeholder="Tracking CN"
+          className="w-28 px-2.5 py-2 rounded-xl border border-[#E5E5EA] font-mono-tech text-xs"
+        />
+        <select
+          value={status}
+          onChange={(e) => setStatus(e.target.value as OrderStatus)}
+          className="px-2.5 py-2 rounded-xl border border-[#E5E5EA] bg-[#F5F5F7] text-xs font-semibold"
+        >
+          {ORDER_STATUSES.map((st) => (
+            <option key={st} value={st}>
+              {st}
+            </option>
+          ))}
+        </select>
+        <button
+          onClick={() => onUpdate(order.orderNo, status, courier, cn)}
+          className="px-3.5 py-2 rounded-full bg-[#141416] hover:bg-[#8F6A05] text-white text-xs font-semibold cursor-pointer"
+        >
+          Save
+        </button>
+        <button
+          onClick={onPrintInvoice}
+          title="Print Studio Invoice"
+          className="p-2 rounded-full border border-[#E5E5EA] hover:border-[#141416] text-[#141416] cursor-pointer"
+        >
+          <Printer className="w-4 h-4" />
+        </button>
       </div>
     </div>
   );

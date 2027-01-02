@@ -123,6 +123,48 @@ export const app = new Hono().basePath('/api');
 
 app.use('*', cors());
 
+// Security headers across all API responses
+app.use('*', async (c, next) => {
+  await next();
+  c.header('X-Content-Type-Options', 'nosniff');
+  c.header('X-Frame-Options', 'SAMEORIGIN');
+  c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
+});
+
+// Lightweight sliding-window rate limiter for write & auth endpoints
+const rateBucket = new Map<string, { count: number; resetAt: number }>();
+function checkRateLimit(key: string, maxRequests: number, windowMs: number): boolean {
+  const now = Date.now();
+  const entry = rateBucket.get(key);
+  if (!entry || entry.resetAt < now) {
+    rateBucket.set(key, { count: 1, resetAt: now + windowMs });
+    return true;
+  }
+  if (entry.count >= maxRequests) return false;
+  entry.count += 1;
+  return true;
+}
+
+app.use('/orders', async (c, next) => {
+  if (c.req.method === 'POST') {
+    const ip = c.req.header('x-forwarded-for') || 'local';
+    if (!checkRateLimit(`orders:${ip}`, 15, 60_000)) {
+      return c.json({ error: 'Too many order attempts. Please wait a minute.' }, 429);
+    }
+  }
+  await next();
+});
+
+app.use('/admin/login', async (c, next) => {
+  if (c.req.method === 'POST') {
+    const ip = c.req.header('x-forwarded-for') || 'local';
+    if (!checkRateLimit(`login:${ip}`, 20, 60_000)) {
+      return c.json({ error: 'Too many login attempts. Please wait 60 seconds.' }, 429);
+    }
+  }
+  await next();
+});
+
 app.onError((err, c) => {
   console.error('[API_ERROR]', err);
   return c.json({ error: err.message || 'Internal server error' }, 500);
@@ -945,4 +987,23 @@ app.patch('/admin/inquiries/:ticketNo', async (c) => {
   const db = await getDb();
   await db.run('UPDATE inquiries SET status = $1 WHERE ticket_no = $2', ['Resolved', ticketNo]);
   return c.json({ ok: true });
+});
+
+app.get('/admin/export', async (c) => {
+  if (!verifyAdminToken(c.req.header('Authorization'))) {
+    return c.json({ error: 'Unauthorized' }, 401);
+  }
+  const db = await getDb();
+  const orders = await fetchOrdersWithItems(db);
+  const bookings = await db.all('SELECT * FROM studio_bookings ORDER BY id DESC');
+  const inquiries = await db.all('SELECT * FROM inquiries ORDER BY id DESC');
+  const products = await db.all('SELECT id, handle, title, price, stock_qty FROM products');
+  return c.json({
+    exportedAt: new Date().toISOString(),
+    dbEngine: db.engine,
+    orders,
+    bookings,
+    inquiries,
+    products,
+  });
 });

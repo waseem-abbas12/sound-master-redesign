@@ -10,6 +10,7 @@ import {
   MessageCircle,
   Package,
   Phone,
+  Printer,
   ShieldCheck,
   Truck,
   Wrench,
@@ -23,6 +24,7 @@ import {
 } from '../api/client';
 import { GarageSelection, OrderRecord } from '../types';
 import { formatPKR } from '../utils/format';
+import { InvoiceData } from './StudioInvoiceModal';
 
 export const F10StudioPage: React.FC<{
   garage: GarageSelection | null;
@@ -341,7 +343,10 @@ export const F10StudioPage: React.FC<{
   );
 };
 
-export const TrackOrderPage: React.FC<{ initialOrderNo?: string }> = ({ initialOrderNo }) => {
+export const TrackOrderPage: React.FC<{
+  initialOrderNo?: string;
+  onOpenInvoice?: (invoice: InvoiceData) => void;
+}> = ({ initialOrderNo, onOpenInvoice }) => {
   const [trackingNo, setTrackingNo] = useState(initialOrderNo || '');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -522,8 +527,31 @@ export const TrackOrderPage: React.FC<{ initialOrderNo?: string }> = ({ initialO
               </div>
             </div>
 
-            <div className="text-xs text-[#6E6E73] flex items-center justify-between pt-2 border-t border-[#E5E5EA]">
-              <span>Need live rider contact or address update?</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E5E5EA] text-xs text-[#6E6E73]">
+              {onOpenInvoice && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onOpenInvoice({
+                      orderNo: order.orderNo,
+                      customerName: order.customerName,
+                      city: order.city,
+                      vehicleConfirm: order.vehicleConfirm,
+                      courier: order.courier,
+                      trackingCn: order.trackingCn,
+                      status: order.status,
+                      subtotal: order.subtotal,
+                      shippingFee: order.shippingFee,
+                      total: order.total,
+                      items: order.items,
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#141416] text-white font-semibold cursor-pointer"
+                >
+                  <Printer className="w-3.5 h-3.5 text-[#E8C868]" />
+                  Print Studio Invoice
+                </button>
+              )}
               <a
                 href={`https://wa.me/923444555572?text=${encodeURIComponent(
                   `Assalam-o-Alaikum Sound Master! Tracking update inquiry for ${order.orderNo} (${order.trackingCn})`

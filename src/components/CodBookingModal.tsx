@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   MapPin,
   MessageCircle,
+  Printer,
   ShieldCheck,
   Truck,
   Wrench,
@@ -14,6 +15,7 @@ import {
 import { createOrder } from '../api/client';
 import { CartItem, GarageSelection } from '../types';
 import { formatPKR } from '../utils/format';
+import { InvoiceData } from './StudioInvoiceModal';
 
 interface CodBookingModalProps {
   open: boolean;
@@ -23,6 +25,7 @@ interface CodBookingModalProps {
   onClose: () => void;
   onOrderConfirmed: () => void;
   onTrackCreatedOrder: (orderNo: string) => void;
+  onOpenInvoice: (invoice: InvoiceData) => void;
 }
 
 const PAKISTAN_CITIES = [
@@ -47,6 +50,7 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
   onClose,
   onOrderConfirmed,
   onTrackCreatedOrder,
+  onOpenInvoice,
 }) => {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -64,8 +68,12 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
     orderNo: string;
     courier: string;
     trackingCn: string;
+    status: string;
+    subtotal: number;
+    shippingFee: number;
     total: number;
     snapshotSummary: string;
+    snapshotItems: { title: string; variantLabel: string; unitPrice: number; qty: number }[];
   } | null>(null);
 
   useEffect(() => {
@@ -104,12 +112,22 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
         })),
       });
 
+      const snapshotItems = items.map((i) => ({
+        title: i.title,
+        variantLabel: i.variantLabel,
+        unitPrice: i.price,
+        qty: i.qty,
+      }));
       setConfirmedOrder({
         orderNo: res.order.orderNo,
         courier: res.order.courier,
         trackingCn: res.order.trackingCn,
+        status: res.order.status,
+        subtotal: res.order.subtotal,
+        shippingFee: res.order.shippingFee,
         total: res.order.total,
         snapshotSummary,
+        snapshotItems,
       });
       onOrderConfirmed();
     } catch (err) {
@@ -214,7 +232,7 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
               )}
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
               <button
                 onClick={() => {
                   const ord = confirmedOrder.orderNo;
@@ -222,19 +240,42 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
                   onClose();
                   onTrackCreatedOrder(ord);
                 }}
-                className="flex-1 py-3.5 px-5 rounded-full bg-[#141416] hover:bg-[#8F6A05] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="flex-1 py-3.5 px-4 rounded-full bg-[#141416] hover:bg-[#8F6A05] text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 Track Order Live
                 <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => {
+                  onOpenInvoice({
+                    orderNo: confirmedOrder.orderNo,
+                    customerName: name,
+                    customerPhone: phone,
+                    city: fulfillmentMode === 'f10-install' ? 'Islamabad (F-10 Studio)' : city,
+                    address: fulfillmentMode === 'f10-install' ? 'Shop 11-A, F-10 Markaz' : address,
+                    vehicleConfirm,
+                    courier: confirmedOrder.courier,
+                    trackingCn: confirmedOrder.trackingCn,
+                    status: confirmedOrder.status,
+                    subtotal: confirmedOrder.subtotal,
+                    shippingFee: confirmedOrder.shippingFee,
+                    total: confirmedOrder.total,
+                    items: confirmedOrder.snapshotItems,
+                  });
+                }}
+                className="py-3.5 px-4 rounded-full border border-[#E5E5EA] hover:border-[#141416] text-[#141416] font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Printer className="w-4 h-4" />
+                Invoice PDF
               </button>
               <a
                 href={whatsappSummaryHref}
                 target="_blank"
                 rel="noreferrer"
-                className="flex-1 py-3.5 px-5 rounded-full bg-[#0F766E] hover:bg-[#0d645d] text-white font-semibold text-sm inline-flex items-center justify-center gap-2"
+                className="flex-1 py-3.5 px-4 rounded-full bg-[#0F766E] hover:bg-[#0d645d] text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5"
               >
                 <MessageCircle className="w-4 h-4" />
-                Send to WhatsApp
+                WhatsApp
               </a>
             </div>
           </div>

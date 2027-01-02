@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, CheckCircle2, Layers, Plus } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Layers, Plus, Scale } from 'lucide-react';
 import { GarageSelection, Product } from '../types';
 import { calcDiscountPct, formatPKR } from '../utils/format';
 import { StudioImage } from './StudioImage';
@@ -7,6 +7,8 @@ import { StudioImage } from './StudioImage';
 interface ProductCardProps {
   product: Product;
   garage: GarageSelection | null;
+  isCompared?: boolean;
+  onToggleCompare?: (product: Product) => void;
   onSelect: (product: Product) => void;
   onQuickAdd: (product: Product) => void;
 }
@@ -14,6 +16,8 @@ interface ProductCardProps {
 export const ProductCard: React.FC<ProductCardProps> = ({
   product,
   garage,
+  isCompared = false,
+  onToggleCompare,
   onSelect,
   onQuickAdd,
 }) => {
@@ -29,7 +33,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   return (
     <div className="group bg-white rounded-2xl border border-[#E5E5EA] hover:border-[#141416]/40 hover:shadow-[0_14px_35px_-12px_rgba(0,0,0,0.12)] transition-all duration-300 flex flex-col overflow-hidden">
-      {/* Clean 4:3 Studio Stage (Zero Overlapping Badges on Mobile!) */}
+      {/* Clean 4:3 Studio Stage */}
       <div
         onClick={() => onSelect(product)}
         className="relative aspect-[4/3] bg-[#F5F5F7] overflow-hidden cursor-pointer"
@@ -43,9 +47,28 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         />
 
         {product.badge && (
-          <span className="absolute top-3 left-3 max-w-[82%] truncate px-2.5 py-1 rounded-full bg-[#07080A]/85 backdrop-blur-md text-[10px] font-semibold text-white tracking-wide">
+          <span className="absolute top-3 left-3 max-w-[66%] truncate px-2.5 py-1 rounded-full bg-[#07080A]/85 backdrop-blur-md text-[10px] font-semibold text-white tracking-wide">
             {product.badge}
           </span>
+        )}
+
+        {onToggleCompare && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleCompare(product);
+            }}
+            title="Compare specs"
+            className={`absolute top-3 right-3 px-2 py-1 rounded-full text-[10px] font-semibold inline-flex items-center gap-1 transition-all cursor-pointer ${
+              isCompared
+                ? 'bg-[#C99A1C] text-[#07080A] shadow-sm'
+                : 'bg-white/90 text-[#141416] hover:bg-[#141416] hover:text-white opacity-90'
+            }`}
+          >
+            <Scale className="w-3 h-3" />
+            <span className="hidden sm:inline">{isCompared ? 'Added' : 'Compare'}</span>
+          </button>
         )}
 
         <span className="hidden sm:inline-flex items-center gap-1 absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-md text-[10px] font-semibold text-[#141416] opacity-0 group-hover:opacity-100 transition-opacity shadow-xs">
@@ -57,17 +80,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       <div className="p-4 flex flex-col flex-1 justify-between gap-3">
         <div className="space-y-2">
           {/* Slot 1: Fixed-Height Fitment Pill */}
-          <div className="h-[22px] flex items-center">
+          <div className="h-[22px] flex items-center justify-between gap-2">
             {fitStatus === 'exact' && garage && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F0FDFA] border border-[#0F766E]/25 text-[#0F766E] text-[10px] font-semibold truncate">
                 <CheckCircle2 className="w-3 h-3 shrink-0" />
-                Fits your {garage.make} {garage.model}
+                Fits {garage.model}
               </span>
             )}
             {fitStatus === 'universal' && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F5F5F7] text-[#6E6E73] text-[10px] font-medium">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F5F5F7] text-[#6E6E73] text-[10px] font-medium truncate">
                 <Layers className="w-3 h-3 shrink-0" />
-                Universal Studio Fit
+                Universal Fit
               </span>
             )}
             {fitStatus === 'mismatch' && garage && (
@@ -79,6 +102,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             {fitStatus === 'neutral' && (
               <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#F5F5F7] text-[#6E6E73] text-[10px] font-medium truncate">
                 {product.subCategory}
+              </span>
+            )}
+
+            {typeof product.stockQty === 'number' && product.stockQty <= 5 && product.stockQty > 0 && (
+              <span className="text-[10px] font-semibold text-[#D92D20] shrink-0">
+                {product.stockQty} left
               </span>
             )}
           </div>

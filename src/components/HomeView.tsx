@@ -27,6 +27,7 @@ import {
 import { formatPKR } from '../utils/format';
 import { BeforeAfterSlider } from './BeforeAfterSlider';
 import { CabinConfigurator } from './CabinConfigurator';
+import { CockpitSimulator } from './CockpitSimulator';
 import { ProductCard } from './ProductCard';
 import { StudioImage } from './StudioImage';
 
@@ -36,6 +37,8 @@ interface HomeViewProps {
   bundles: BundlePack[];
   reviews: ReviewRecord[];
   vehicles: VehicleOption[];
+  compareIds: string[];
+  onToggleCompare: (product: Product) => void;
   onReviewCreated: () => void;
   onSelectGarage: (selection: GarageSelection) => void;
   onNavigate: (view: PageView, pillar?: PillarId) => void;
@@ -82,12 +85,42 @@ const WORKSHOP_STEPS = [
   },
 ];
 
+function getStudioStatusPKT(): { open: boolean; label: string } {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Karachi',
+      weekday: 'short',
+      hour: 'numeric',
+      minute: 'numeric',
+      hour12: false,
+    }).formatToParts(new Date());
+    const day = parts.find((p) => p.type === 'weekday')?.value || 'Mon';
+    const hour = Number(parts.find((p) => p.type === 'hour')?.value || 12);
+    const min = Number(parts.find((p) => p.type === 'minute')?.value || 0);
+    const mins = hour * 60 + min;
+
+    if (day === 'Sun') {
+      return { open: false, label: 'F-10 Studio Opens Mon 10:30 AM PKT · Online COD 24/7' };
+    }
+    const openMins = day === 'Fri' ? 14 * 60 : 10 * 60 + 30;
+    const closeMins = day === 'Fri' ? 21 * 60 : 20 * 60 + 30;
+    if (mins >= openMins && mins <= closeMins) {
+      return { open: true, label: 'F-10 STUDIO OPEN NOW · NATIONWIDE VERIFIED COD' };
+    }
+    return { open: false, label: 'F-10 STUDIO OPENS 10:30 AM PKT · CONCIERGE ONLINE' };
+  } catch {
+    return { open: true, label: 'F-10 STUDIO ISLAMABAD · NATIONWIDE VERIFIED COD' };
+  }
+}
+
 export const HomeView: React.FC<HomeViewProps> = ({
   garage,
   products,
   bundles,
   reviews,
   vehicles,
+  compareIds,
+  onToggleCompare,
   onReviewCreated,
   onSelectGarage,
   onNavigate,
@@ -97,6 +130,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onAddBundle,
   onAddConfiguredBuild,
 }) => {
+  const studioStatus = getStudioStatusPKT();
   const [heroMake, setHeroMake] = useState('Haval');
   const [heroVehicleId, setHeroVehicleId] = useState('haval-h6-25-27');
   const [showReviewForm, setShowReviewForm] = useState(false);
@@ -202,8 +236,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
           {/* Editorial Headline Block (Zero Bulky White Box Obscuring Cockpit!) */}
           <div className="max-w-2xl space-y-6">
             <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-[#C99A1C]/40 font-mono-tech text-[11px] text-[#E8C868]">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              F-10 STUDIO ISLAMABAD · NATIONWIDE VERIFIED COD
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  studioStatus.open ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
+                }`}
+              />
+              {studioStatus.label}
             </div>
 
             <h1 className="font-display font-bold text-4xl sm:text-6xl lg:text-[64px] tracking-[-0.035em] leading-[1.03]">
@@ -467,6 +505,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* 4. INTERACTIVE BEFORE / AFTER ENGINEERING SLIDER */}
       <BeforeAfterSlider onExplore={() => onNavigate('shop', 'audio-tech')} />
 
+      {/* 4B. INTERACTIVE 12.3" QLED COCKPIT & SOUNDSTAGE SIMULATOR */}
+      <CockpitSimulator onShopTech={() => onNavigate('shop', 'audio-tech')} />
+
       {/* 5. PORSCHE-STYLE INTERACTIVE CABIN & SOUNDSTAGE CONFIGURATOR */}
       <CabinConfigurator
         onAddConfigured={onAddConfiguredBuild}
@@ -506,6 +547,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
               key={product.id}
               product={product}
               garage={garage}
+              isCompared={compareIds.includes(product.id)}
+              onToggleCompare={onToggleCompare}
               onSelect={onSelectProduct}
               onQuickAdd={onQuickAdd}
             />

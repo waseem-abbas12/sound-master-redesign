@@ -10,6 +10,8 @@ interface ShopCatalogViewProps {
   garage: GarageSelection | null;
   products: Product[];
   vehicles: VehicleOption[];
+  compareIds: string[];
+  onToggleCompare: (product: Product) => void;
   searchQuery: string;
   onClearSearch: () => void;
   onChangePillar: (pillar: PillarId) => void;
@@ -23,6 +25,8 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
   garage,
   products,
   vehicles,
+  compareIds,
+  onToggleCompare,
   searchQuery,
   onClearSearch,
   onChangePillar,
@@ -303,6 +307,8 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
                   key={product.id}
                   product={product}
                   garage={garage}
+                  isCompared={compareIds.includes(product.id)}
+                  onToggleCompare={onToggleCompare}
                   onSelect={onSelectProduct}
                   onQuickAdd={onQuickAdd}
                 />

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Scale } from 'lucide-react';
 import { CheckCircle2 } from 'lucide-react';
 import {
   fetchBundles,
@@ -9,6 +10,7 @@ import {
 import { AdminDashboard } from './components/AdminDashboard';
 import { CartDrawer } from './components/CartDrawer';
 import { CodBookingModal } from './components/CodBookingModal';
+import { CompareModal } from './components/CompareModal';
 import { Footer } from './components/Footer';
 import { GarageModal } from './components/GarageModal';
 import { Header } from './components/Header';
@@ -16,6 +18,7 @@ import { HomeView } from './components/HomeView';
 import { ProductDetailView } from './components/ProductDetailView';
 import { SearchModal } from './components/SearchModal';
 import { ShopCatalogView } from './components/ShopCatalogView';
+import { InvoiceData, StudioInvoiceModal } from './components/StudioInvoiceModal';
 import { AboutContactPage, F10StudioPage, TrackOrderPage } from './components/SubPages';
 import { BUNDLE_PACKS, PRODUCTS, STUDIO_TESTIMONIALS } from './data/catalog';
 import { VEHICLES } from './data/vehicles';
@@ -102,6 +105,10 @@ export function App() {
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [codModalOpen, setCodModalOpen] = useState(false);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [compareModalOpen, setCompareModalOpen] = useState(false);
+  const [activeInvoice, setActiveInvoice] = useState<InvoiceData | null>(null);
+  const [scrollPct, setScrollPct] = useState(0);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const refreshStoreData = useCallback(async () => {
@@ -166,6 +173,16 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const h = document.documentElement;
+      const max = h.scrollHeight - h.clientHeight;
+      setScrollPct(max > 0 ? Math.min(100, Math.round((window.scrollY / max) * 100)) : 0);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   const pushPath = (path: string) => {
@@ -333,10 +350,30 @@ export function App() {
     setCartOpen(true);
   };
 
+  const handleToggleCompare = (product: Product) => {
+    setCompareIds((prev) => {
+      if (prev.includes(product.id)) return prev.filter((id) => id !== product.id);
+      if (prev.length >= 3) {
+        showToast('Maximum 3 upgrades can be compared side by side');
+        return prev;
+      }
+      showToast(`Added to compare (${prev.length + 1}/3)`);
+      return [...prev, product.id];
+    });
+  };
+
+  const comparedProducts = products.filter((p) => compareIds.includes(p.id));
   const cartCount = cart.reduce((acc, item) => acc + item.qty, 0);
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#141416]">
+      {/* Studio Scroll Progress Hairline */}
+      <div className="fixed top-0 left-0 right-0 h-[2px] z-50 pointer-events-none bg-transparent print:hidden">
+        <div
+          className="h-full bg-[#C99A1C] transition-[width] duration-150"
+          style={{ width: `${scrollPct}%` }}
+        />
+      </div>
       <Header
         activeView={activeView}
         activePillar={activePillar}
@@ -362,6 +399,8 @@ export function App() {
             bundles={bundles}
             reviews={reviews}
             vehicles={vehicles}
+            compareIds={compareIds}
+            onToggleCompare={handleToggleCompare}
             onReviewCreated={refreshStoreData}
             onSelectGarage={(g) => {
               setGarage(g);
@@ -382,6 +421,8 @@ export function App() {
             garage={garage}
             products={products}
             vehicles={vehicles}
+            compareIds={compareIds}
+            onToggleCompare={handleToggleCompare}
             searchQuery={searchQuery}
             onClearSearch={() => setSearchQuery('')}
             onChangePillar={setActivePillar}
@@ -412,14 +453,22 @@ export function App() {
           />
         )}
 
-        {activeView === 'track' && <TrackOrderPage initialOrderNo={trackOrderSeed} />}
+        {activeView === 'track' && (
+          <TrackOrderPage
+            initialOrderNo={trackOrderSeed}
+            onOpenInvoice={setActiveInvoice}
+          />
+        )}
 
         {(activeView === 'about' || activeView === 'contact') && (
           <AboutContactPage mode={activeView} />
         )}
 
         {activeView === 'admin' && (
-          <AdminDashboard onCatalogMutated={refreshStoreData} />
+          <AdminDashboard
+            onCatalogMutated={refreshStoreData}
+            onOpenInvoice={setActiveInvoice}
+          />
         )}
       </main>
 
@@ -477,7 +526,43 @@ export function App() {
           setTrackOrderSeed(ord);
           handleNavigate('track');
         }}
+        onOpenInvoice={setActiveInvoice}
       />
+
+      <CompareModal
+        open={compareModalOpen}
+        products={comparedProducts}
+        onRemove={(id) => setCompareIds((prev) => prev.filter((x) => x !== id))}
+        onSelectProduct={handleSelectProduct}
+        onClose={() => setCompareModalOpen(false)}
+      />
+
+      <StudioInvoiceModal
+        invoice={activeInvoice}
+        onClose={() => setActiveInvoice(null)}
+      />
+
+      {/* Slim Floating Compare Dock (Only visible when items added to Compare) */}
+      {compareIds.length > 0 && !compareModalOpen && !cartOpen && !codModalOpen && (
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-full bg-[#07080A] border border-[#C99A1C]/50 text-white shadow-2xl flex items-center gap-3 print:hidden">
+          <Scale className="w-4 h-4 text-[#E8C868]" />
+          <span className="text-xs font-semibold">
+            {compareIds.length} {compareIds.length === 1 ? 'item' : 'items'} selected
+          </span>
+          <button
+            onClick={() => setCompareModalOpen(true)}
+            className="px-3.5 py-1 rounded-full bg-[#C99A1C] text-[#07080A] text-xs font-bold cursor-pointer"
+          >
+            Compare Specs
+          </button>
+          <button
+            onClick={() => setCompareIds([])}
+            className="text-[11px] text-white/60 hover:text-white cursor-pointer"
+          >
+            Clear
+          </button>
+        </div>
+      )}
 
       {/* Subtle Toast Notification */}
       {toastMsg && (
