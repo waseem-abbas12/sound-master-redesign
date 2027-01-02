@@ -206,7 +206,7 @@ export const InteractiveBuildShowcase: React.FC<{
                 );
               })}
 
-              <div className="hidden sm:flex absolute inset-x-3 bottom-3 items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <div className="hidden sm:flex flex-wrap absolute inset-x-3 bottom-3 items-center gap-1.5">
                 {VEHICLE_HOTSPOTS.map((spot) => (
                   <button
                     key={spot.id}

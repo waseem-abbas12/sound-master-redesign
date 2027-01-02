@@ -24,12 +24,15 @@ import {
   calculateCartShipping,
 } from '../utils/shipping';
 import { InvoiceData } from './StudioInvoiceModal';
+import { StudioImage } from './StudioImage';
 
 interface CodBookingModalProps {
   open: boolean;
   items: CartItem[];
   garage: GarageSelection | null;
+  city: string;
   fulfillmentMode: 'cod' | 'f10-install';
+  onChangeCity: (city: string) => void;
   onClose: () => void;
   onOrderConfirmed: () => void;
   onTrackCreatedOrder: (orderNo: string) => void;
@@ -54,7 +57,9 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
   open,
   items,
   garage,
+  city,
   fulfillmentMode,
+  onChangeCity,
   onClose,
   onOrderConfirmed,
   onTrackCreatedOrder,
@@ -62,15 +67,14 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
 }) => {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [city, setCity] = useState('Islamabad');
   const [address, setAddress] = useState('');
   const [vehicleConfirm, setVehicleConfirm] = useState(
-    garage ? `${garage.make} ${garage.model} (${garage.generation})` : ''
+    garage ? `${garage.make} ${garage.model} · ${garage.generation}` : ''
   );
   const [slotWindow, setSlotWindow] = useState('Today · 2:00 PM – 5:00 PM');
   const [paymentMethod, setPaymentMethod] = useState<'cod' | 'advance_transfer'>('cod');
   const [paymentRef, setPaymentRef] = useState('');
-  const [agreedTerms, setAgreedTerms] = useState(true);
+  const [agreedTerms, setAgreedTerms] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -97,22 +101,46 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
   const codRestricted = fulfillmentMode === 'cod' && subtotal > ADVANCE_PAYMENT_THRESHOLD;
 
   useEffect(() => {
-    if (garage && !vehicleConfirm) {
-      setVehicleConfirm(`${garage.make} ${garage.model} (${garage.generation})`);
+    if (open && garage) {
+      setVehicleConfirm(`${garage.make} ${garage.model} · ${garage.generation}`);
     }
-  }, [garage, vehicleConfirm]);
+  }, [open, garage]);
 
   useEffect(() => {
+    if (!open) return;
+    setError(null);
     if (codRestricted) {
       setPaymentMethod('advance_transfer');
+    } else {
+      setPaymentMethod('cod');
     }
-  }, [codRestricted]);
+  }, [open, codRestricted]);
 
   if (!open) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting || items.length === 0) return;
+    if (name.trim().length < 2) {
+      setError('Please enter your full name.');
+      return;
+    }
+    if (phone.trim().length < 7) {
+      setError('Please enter a valid WhatsApp / mobile number (e.g. 0300-1234567).');
+      return;
+    }
+    if (vehicleConfirm.trim().length < 3) {
+      setError('Please confirm your car make, model, and year.');
+      return;
+    }
+    if (fulfillmentMode === 'cod' && address.trim().length < 4) {
+      setError('Please enter your complete street delivery address.');
+      return;
+    }
+    if (!agreedTerms) {
+      setError('Please tick the confirmation box to proceed with your order.');
+      return;
+    }
 
     setSubmitting(true);
     setError(null);
@@ -322,7 +350,7 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="p-5 sm:p-6 overflow-y-auto space-y-4">
+          <form noValidate onSubmit={handleSubmit} className="p-5 sm:p-6 overflow-y-auto space-y-4">
             {error && (
               <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-[#DC2626] flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
@@ -334,11 +362,16 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
             <div className="p-3.5 rounded-2xl bg-[#F5F7FA] border border-[#E5E7EB] space-y-2">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <img
-                    src={items[0]?.image}
-                    alt={items[0]?.title || 'Selected item'}
-                    className="w-12 h-12 rounded-xl bg-white object-cover border border-[#E5E7EB] shrink-0"
-                  />
+                  <div className="w-12 h-12 rounded-xl bg-white overflow-hidden border border-[#E5E7EB] shrink-0">
+                    <StudioImage
+                      src={items[0]?.image || ''}
+                      alt={items[0]?.title || 'Selected item'}
+                      eager
+                      width={96}
+                      height={96}
+                      className="w-full h-full object-contain p-1 block"
+                    />
+                  </div>
                   <div className="min-w-0">
                     <div className="text-xs font-bold text-[#111827] truncate">
                       {items.length === 1
@@ -414,7 +447,7 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
                     </label>
                     <select
                       value={city}
-                      onChange={(e) => setCity(e.target.value)}
+                      onChange={(e) => onChangeCity(e.target.value)}
                       className="w-full px-3 py-2.5 rounded-xl border border-[#E5E7EB] text-sm bg-white focus:outline-none focus:border-[#15803D]"
                     >
                       {PAKISTAN_CITIES.map((c) => (
@@ -453,13 +486,18 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
                       </div>
                     </div>
 
-                    <div className="p-3 rounded-xl bg-white border border-red-200/80 text-xs space-y-1 text-[#111827]">
+                    <div className="p-3 rounded-xl bg-white border border-red-200/80 text-xs space-y-1.5 text-[#111827]">
                       <div className="font-bold flex items-center gap-1.5 text-[#15803D]">
                         <Building2 className="w-3.5 h-3.5" />
                         Official Sound Master Advance Channels
                       </div>
-                      <div>• Raast / IBFT / Meezan Bank · Title: SOUND MASTER F-10</div>
-                      <div>• JazzCash / EasyPaisa Desk: 0344-4555572</div>
+                      <div className="font-mono-tech text-[11px] bg-[#F8F9FA] p-2 rounded-lg border border-[#E5E7EB] space-y-0.5">
+                        <div><strong>Bank:</strong> Meezan Bank (F-10 Markaz Branch, Islamabad)</div>
+                        <div><strong>Title:</strong> SOUND MASTER</div>
+                        <div><strong>A/C No:</strong> 0304-0106482911</div>
+                        <div><strong>IBAN:</strong> PK42MEZN0003040106482911</div>
+                      </div>
+                      <div>• <strong>Raast ID / JazzCash / EasyPaisa:</strong> 0344-4555572</div>
                     </div>
 
                     <div>
@@ -562,6 +600,8 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
                 ? `Confirm F-10 Bay Slot — ${formatPKR(total)}`
                 : codRestricted
                 ? `Place Order (${formatPKR(advCalc.advanceAmount)} Advance) — ${formatPKR(total)}`
+                : paymentMethod === 'advance_transfer'
+                ? `Place Online Transfer Order — ${formatPKR(total)}`
                 : `Confirm COD Order — ${formatPKR(total)}`}
             </button>
           </form>

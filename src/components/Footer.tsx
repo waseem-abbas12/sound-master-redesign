@@ -12,8 +12,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectBrand }) => 
   const [policyOpen, setPolicyOpen] = useState(false);
 
   return (
-    <footer className="bg-[#111827] text-white border-t border-[#1F2937]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 md:grid-cols-12 gap-10">
+    <footer className="bg-[#F5F7FA] text-[#111827] border-t border-[#E5E7EB]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-12 gap-10">
         {/* Col 1: Brand Lockup & NAP */}
         <div className="md:col-span-5 space-y-4">
           <div className="flex items-center gap-3">
@@ -22,29 +22,29 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectBrand }) => 
               alt="Sound Master Official Crest"
               width={48}
               height={48}
-              className="w-12 h-12 rounded-full object-cover border border-[#15803D]/80 bg-[#0A0D18] shrink-0"
+              className="w-12 h-12 rounded-full object-cover border border-[#15803D]/40 bg-[#0A0D18] shrink-0"
             />
             <div>
-              <div className="font-display font-bold text-lg tracking-tight">SOUND MASTER</div>
-              <div className="text-xs text-[#4ADE80] font-medium">
+              <div className="font-display font-bold text-lg tracking-tight text-[#111827]">SOUND MASTER</div>
+              <div className="text-xs text-[#15803D] font-bold">
                 Adorning Your Vehicle · F-10 Markaz Islamabad
               </div>
             </div>
           </div>
-          <p className="text-xs text-white/65 leading-relaxed max-w-sm">
+          <p className="text-xs text-[#4B5563] leading-relaxed max-w-sm">
             Pakistan&apos;s precision automotive cabin and protection studio. Serving Islamabad walk-in builds at F-10 Markaz and weight-calculated nationwide courier dispatch.
           </p>
-          <div className="space-y-2 text-xs text-white/80 pt-1">
+          <div className="space-y-2 text-xs text-[#374151] pt-1">
             <div className="flex items-start gap-2">
-              <MapPin className="w-3.5 h-3.5 text-[#4ADE80] shrink-0 mt-0.5" />
+              <MapPin className="w-3.5 h-3.5 text-[#15803D] shrink-0 mt-0.5" />
               <span>Shop 11-A, Basement, Plot 2-H, Capital Business Center, F-10 Markaz, Islamabad</span>
             </div>
             <div className="flex items-center gap-2">
-              <Phone className="w-3.5 h-3.5 text-[#4ADE80] shrink-0" />
+              <Phone className="w-3.5 h-3.5 text-[#15803D] shrink-0" />
               <span>+92 344 4555572</span>
             </div>
             <div className="flex items-center gap-2">
-              <Mail className="w-3.5 h-3.5 text-[#4ADE80] shrink-0" />
+              <Mail className="w-3.5 h-3.5 text-[#15803D] shrink-0" />
               <span>concierge@soundmasterisb.pk</span>
             </div>
           </div>
@@ -52,37 +52,37 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectBrand }) => 
 
         {/* Col 2: Store Departments (6 Pillars · Zero 404s) */}
         <div className="md:col-span-3 space-y-3">
-          <div className="text-xs font-semibold uppercase tracking-wider text-white/50">
+          <div className="text-xs font-bold uppercase tracking-wider text-[#6B7280]">
             Shop Departments
           </div>
-          <ul className="space-y-2 text-xs text-white/80">
+          <ul className="space-y-2 text-xs text-[#374151] font-medium">
             <li>
-              <button onClick={() => onNavigate('shop', 'interior-accessories')} className="hover:text-[#4ADE80] cursor-pointer">
+              <button onClick={() => onNavigate('shop', 'interior-accessories')} className="hover:text-[#15803D] cursor-pointer">
                 Interior Accessories &amp; 7D/9D Mats
               </button>
             </li>
             <li>
-              <button onClick={() => onNavigate('shop', 'exterior-accessories')} className="hover:text-[#4ADE80] cursor-pointer">
+              <button onClick={() => onNavigate('shop', 'exterior-accessories')} className="hover:text-[#15803D] cursor-pointer">
                 Exterior, 4x4 &amp; Tonneau Covers
               </button>
             </li>
             <li>
-              <button onClick={() => onNavigate('shop', 'lighting-electrical')} className="hover:text-[#4ADE80] cursor-pointer">
+              <button onClick={() => onNavigate('shop', 'lighting-electrical')} className="hover:text-[#15803D] cursor-pointer">
                 Car LEDs &amp; Ambient Lighting
               </button>
             </li>
             <li>
-              <button onClick={() => onNavigate('shop', 'audio-tech')} className="hover:text-[#4ADE80] cursor-pointer">
+              <button onClick={() => onNavigate('shop', 'audio-tech')} className="hover:text-[#15803D] cursor-pointer">
                 Car Audio, Android &amp; Multimedia
               </button>
             </li>
             <li>
-              <button onClick={() => onNavigate('shop', 'car-care-detailing')} className="hover:text-[#4ADE80] cursor-pointer">
+              <button onClick={() => onNavigate('shop', 'car-care-detailing')} className="hover:text-[#15803D] cursor-pointer">
                 Car Care, PPF &amp; Detailing
               </button>
             </li>
             <li>
-              <button onClick={() => onNavigate('shop', 'key-gadgets-security')} className="hover:text-[#4ADE80] cursor-pointer">
+              <button onClick={() => onNavigate('shop', 'key-gadgets-security')} className="hover:text-[#15803D] cursor-pointer">
                 Key Covers, Gadgets &amp; Security
               </button>
             </li>
@@ -91,32 +91,32 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectBrand }) => 
 
         {/* Col 3: Studio & Guarantees */}
         <div className="md:col-span-4 space-y-3">
-          <div className="text-xs font-semibold uppercase tracking-wider text-white/50">
+          <div className="text-xs font-bold uppercase tracking-wider text-[#6B7280]">
             Studio &amp; Customer Care
           </div>
-          <ul className="space-y-2 text-xs text-white/80">
+          <ul className="space-y-2 text-xs text-[#374151] font-medium">
             <li>
-              <button onClick={() => onNavigate('studio')} className="hover:text-[#4ADE80] cursor-pointer">
+              <button onClick={() => onNavigate('studio')} className="hover:text-[#15803D] cursor-pointer">
                 Book F-10 Installation Bay
               </button>
             </li>
             <li>
-              <button onClick={() => onNavigate('track')} className="hover:text-[#4ADE80] cursor-pointer">
+              <button onClick={() => onNavigate('track')} className="hover:text-[#15803D] cursor-pointer">
                 Track Pakistan Order (PostEx / Trax / TCS)
               </button>
             </li>
             <li>
-              <button onClick={() => onNavigate('about')} className="hover:text-[#4ADE80] cursor-pointer">
+              <button onClick={() => onNavigate('about')} className="hover:text-[#15803D] cursor-pointer">
                 About &amp; Zero-Splice Guarantee
               </button>
             </li>
             <li>
-              <button onClick={() => onNavigate('contact')} className="hover:text-[#4ADE80] cursor-pointer">
+              <button onClick={() => onNavigate('contact')} className="hover:text-[#15803D] cursor-pointer">
                 Contact &amp; Fleet Inquiries
               </button>
             </li>
             <li>
-              <button onClick={() => onNavigate('admin')} className="text-[#4ADE80] hover:underline font-semibold cursor-pointer">
+              <button onClick={() => onNavigate('admin')} className="text-[#15803D] hover:underline font-bold cursor-pointer">
                 Studio Admin Portal →
               </button>
             </li>
@@ -124,28 +124,28 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectBrand }) => 
           <button
             type="button"
             onClick={() => setPolicyOpen(true)}
-            className="w-full text-left mt-4 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#15803D] flex items-center justify-between gap-2.5 text-[11px] text-white/80 transition-colors cursor-pointer"
+            className="w-full text-left mt-4 p-3 rounded-2xl bg-white hover:bg-[#F0FDF4] border border-[#E5E7EB] hover:border-[#15803D] flex items-center justify-between gap-2.5 text-[11px] text-[#111827] transition-colors cursor-pointer shadow-xs"
           >
-            <span className="flex items-center gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-[#4ADE80] shrink-0" />
+            <span className="flex items-center gap-2.5 font-medium">
+              <ShieldCheck className="w-4 h-4 text-[#15803D] shrink-0" />
               <span>7-Day Fitment, Shipping &amp; Advance Payment Policy</span>
             </span>
-            <span className="text-[#4ADE80] font-semibold shrink-0">Read →</span>
+            <span className="text-[#15803D] font-bold shrink-0">Read →</span>
           </button>
         </div>
       </div>
 
       {onSelectBrand && (
-        <div className="border-t border-white/10">
+        <div className="border-t border-[#E5E7EB] bg-white/70">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center gap-2 text-[11px]">
-            <span className="text-white/45 font-mono-tech uppercase tracking-wider mr-1">
+            <span className="text-[#6B7280] font-mono-tech font-bold uppercase tracking-wider mr-1">
               Brand Pages:
             </span>
             {VEHICLE_MAKES.map((make) => (
               <button
                 key={make}
                 onClick={() => onSelectBrand(make)}
-                className="px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-[#15803D] text-white/80 hover:text-white font-medium transition-colors cursor-pointer"
+                className="px-2.5 py-1 rounded-full bg-white border border-[#E5E7EB] hover:bg-[#15803D] hover:border-[#15803D] text-[#374151] hover:text-white font-medium transition-colors cursor-pointer"
               >
                 {make}
               </button>
@@ -154,8 +154,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectBrand }) => 
         </div>
       )}
 
-      <div className="border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/50">
+      <div className="border-t border-[#E5E7EB] pb-16 sm:pb-0">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 pr-16 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#6B7280]">
           <span>© 2027 Sound Master Islamabad. Precision Upgrades. Zero Factory Compromise.</span>
           <span>IG @soundmasterf10 · TikTok @soundmasterislamabad</span>
         </div>

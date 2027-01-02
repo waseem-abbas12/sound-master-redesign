@@ -77,11 +77,10 @@ export const Header: React.FC<HeaderProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const navItems: { label: string; view: PageView; pillar?: PillarId; highlight?: boolean }[] = [
+  const navItems: { label: string; view: PageView; pillar?: PillarId; highlight?: boolean; desktopWideOnly?: boolean }[] = [
     { label: 'Shop All', view: 'shop', pillar: 'all' },
-    { label: 'Interior & Mats', view: 'shop', pillar: 'interior-accessories' },
-    { label: 'Audio & QLED', view: 'shop', pillar: 'audio-tech' },
-    { label: 'LEDs & Exterior', view: 'shop', pillar: 'lighting-electrical' },
+    { label: 'Interior & Mats', view: 'shop', pillar: 'interior-accessories', desktopWideOnly: true },
+    { label: 'Audio & QLED', view: 'shop', pillar: 'audio-tech', desktopWideOnly: true },
     { label: 'F-10 Bay', view: 'studio', highlight: true },
   ];
 
@@ -133,12 +132,12 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Row 1: Persistent Policy Announcement Bar (AsadAutos Inspired Forest Green) */}
         <div className="bg-[#14532D] text-white text-[11px]">
           <div className="max-w-7xl mx-auto px-3 sm:px-6 min-h-8 py-1 flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-2 font-medium truncate">
-              <span className="px-2 py-0.5 rounded-full bg-[#15803D] border border-white/25 text-[10px] font-bold uppercase tracking-wider shrink-0">
-                Policy
+            <span className="inline-flex items-center gap-1.5 font-medium min-w-0">
+              <span className="px-1.5 py-0.5 rounded-full bg-[#15803D] border border-white/25 text-[9px] font-bold uppercase tracking-wider shrink-0">
+                COD Rule
               </span>
               <span className="truncate">
-                Advance Payment Required for Orders Above Rs. 5,000 | Nationwide Weight-Based Delivery
+                Orders &gt; Rs. 5,000 require initial advance · Weight-based shipping
               </span>
             </span>
             <div className="flex items-center gap-4 shrink-0">
@@ -164,13 +163,13 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Row 2: Crisp White Brand, Navigation, Search & Bag */}
         <div
           ref={searchWrapRef}
-          className="relative max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3"
+          className="relative max-w-7xl mx-auto px-2.5 sm:px-6 h-16 flex items-center justify-between gap-1.5 sm:gap-3"
         >
           {/* Left: Mobile Drawer Button + Official Sound Master Logo */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 -ml-1 rounded-lg text-[#111827] hover:bg-[#F5F7FA] cursor-pointer"
+              className="lg:hidden p-1.5 rounded-lg text-[#111827] hover:bg-[#F5F7FA] cursor-pointer shrink-0"
               aria-label="Open categories menu"
             >
               <Menu className="w-5 h-5" />
@@ -178,34 +177,34 @@ export const Header: React.FC<HeaderProps> = ({
 
             <button
               onClick={() => handleNav('home')}
-              className="flex items-center gap-2.5 text-left group cursor-pointer shrink-0"
+              className="flex items-center gap-2 text-left group cursor-pointer shrink-0"
             >
               <img
                 src="/images/soundmaster-logo.webp"
                 alt="Sound Master Official Logo"
                 width={40}
                 height={40}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover border border-[#15803D]/35 shadow-xs shrink-0 bg-[#0A0D18]"
+                className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover border border-[#15803D]/35 shadow-xs shrink-0 bg-[#0A0D18]"
               />
               <div className="leading-none">
                 <div className="font-display font-extrabold tracking-tight text-[#111827] text-xs sm:text-base whitespace-nowrap">
                   SOUND MASTER
                 </div>
-                <div className="text-[9px] font-bold tracking-wider uppercase text-[#15803D] hidden sm:block mt-0.5 whitespace-nowrap">
+                <div className="text-[9px] font-bold tracking-wider uppercase text-[#15803D] hidden xl:block mt-0.5 whitespace-nowrap">
                   Adorning Your Vehicle · ISB
                 </div>
               </div>
             </button>
           </div>
 
-          {/* Center Nav (Desktop & Tablet Landscape 1024px+) */}
+          {/* Center Nav (Condensed cleanly at lg=1024px, expanded at xl=1280px+) */}
           <nav className="hidden lg:flex items-center gap-0.5 shrink-0">
             <button
               onClick={onJumpHotDeals}
               className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer inline-flex items-center gap-1 text-[#DC2626] hover:bg-red-50"
             >
               <Flame className="w-3.5 h-3.5 shrink-0" />
-              Flash Deals
+              Deals
             </button>
             <button
               type="button"
@@ -232,7 +231,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   key={item.label}
                   onClick={() => handleNav(item.view, item.pillar)}
-                  className={`px-2.5 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap transition-colors cursor-pointer inline-flex items-center gap-1 ${
+                  className={`${item.desktopWideOnly ? 'hidden xl:inline-flex' : 'inline-flex'} px-2.5 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap transition-colors cursor-pointer items-center gap-1 ${
                     isActive
                       ? 'bg-[#15803D] text-white font-semibold'
                       : item.highlight
@@ -250,7 +249,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Clean Light Search Input */}
           <form
             onSubmit={handleFormSubmit}
-            className="hidden md:flex flex-1 min-w-[140px] max-w-[230px] xl:max-w-[270px] items-center bg-[#F5F7FA] rounded-full border border-[#E5E7EB] focus-within:bg-white focus-within:border-[#15803D] transition-all"
+            className="hidden md:flex flex-1 min-w-[160px] max-w-[260px] xl:max-w-[290px] items-center bg-[#F5F7FA] rounded-full border border-[#E5E7EB] focus-within:bg-white focus-within:border-[#15803D] transition-all"
           >
             <Search className="w-3.5 h-3.5 text-[#6B7280] ml-3 shrink-0" />
             <input
@@ -261,7 +260,7 @@ export const Header: React.FC<HeaderProps> = ({
                 setLocalQuery(e.target.value);
                 setSearchFocused(true);
               }}
-              placeholder="Search Haval, 9D mats, QLED..."
+              placeholder="Search car parts, mats..."
               aria-label="Search Sound Master products and vehicles"
               className="w-full px-2 py-1.5 text-xs text-[#111827] placeholder-[#6B7280] bg-transparent focus:outline-none"
             />
@@ -280,11 +279,11 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </form>
 
-          {/* Right: Shop by Car Selector + Bag */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Right: Shop by Car Selector + Bag (Zero Overflow on 390px Mobile!) */}
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <button
               onClick={onOpenSearch}
-              className="md:hidden p-2 rounded-full bg-[#F5F7FA] border border-[#E5E7EB] text-[#111827] cursor-pointer"
+              className="md:hidden p-1.5 rounded-full bg-[#F5F7FA] border border-[#E5E7EB] text-[#111827] cursor-pointer shrink-0"
               aria-label="Search"
             >
               <Search className="w-4 h-4" />
@@ -292,7 +291,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             <button
               onClick={onOpenGarage}
-              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border whitespace-nowrap ${
+              className={`inline-flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer border whitespace-nowrap ${
                 garage
                   ? 'bg-[#DCFCE7] border-[#15803D]/35 text-[#14532D]'
                   : 'bg-[#F5F7FA] border-[#E5E7EB] text-[#111827] hover:border-[#15803D]'
@@ -301,7 +300,7 @@ export const Header: React.FC<HeaderProps> = ({
               {garage ? (
                 <>
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#15803D] shrink-0" />
-                  <span className="max-w-[78px] sm:max-w-[125px] truncate">
+                  <span className="max-w-[60px] sm:max-w-[125px] truncate">
                     {garage.make} {garage.model}
                   </span>
                 </>
@@ -316,7 +315,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             <button
               onClick={onOpenCart}
-              className="relative inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-[#15803D] hover:bg-[#166534] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer shrink-0 shadow-xs"
+              className="relative inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-[#15803D] hover:bg-[#166534] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer shrink-0 shadow-xs"
               aria-label="Open shopping cart"
             >
               <ShoppingBag className="w-4 h-4" />

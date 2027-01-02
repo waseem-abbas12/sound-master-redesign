@@ -231,7 +231,7 @@ export const STUDIO_PRODUCTS_RAW: RawStudioProduct[] = [
     ],
     specs: {
       Material: '100% Virgin Odorless TPE (3.5mm)',
-      Coverage: '4-Piece Complete Set (Front L/R + Rear One-Piece)',
+      Coverage: '3-Piece Cabin Floor Set (Front L + Front R + Full Rear Liner)',
       Finish: 'Matte Obsidian Anti-Slip Grain',
       Compatibility: 'Haval H6 1.5T / 2.0T / HEV / PHEV (Select Gen)',
     },
@@ -244,19 +244,19 @@ export const STUDIO_PRODUCTS_RAW: RawStudioProduct[] = [
       {
         id: 'h6-mats-only',
         label: 'Cabin Floor Mats (3-Pc Set)',
-        sublabel: 'Front + Full Rear Liner',
+        sublabel: 'Front + Full Rear Liner (Trunk Tray sold as bundle below)',
         price: 16500,
         sku: 'SM-H6-TPE-3P',
       },
       {
         id: 'h6-mats-trunk',
-        label: 'Floor Mats + TPE Trunk Tray Pack',
+        label: 'Floor Mats + TPE Trunk Tray (4-Pc Pack)',
         sublabel: 'Complete Interior + Boot Armor · Save Rs. 1,500',
         price: 23500,
         compareAt: 25000,
         sku: 'SM-H6-TPE-FULL',
         specsOverride: {
-          Coverage: '4-Piece Cabin + Raised-Lip TPE Cargo Trunk Tray',
+          Coverage: '3-Piece Cabin Set + Raised-Lip TPE Cargo Trunk Tray (4 Pieces Total)',
         },
       },
     ],

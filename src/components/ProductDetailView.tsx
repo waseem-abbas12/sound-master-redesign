@@ -112,7 +112,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
 
   const whatsappHref = `https://wa.me/923444555572?text=${encodeURIComponent(
     `Assalam-o-Alaikum Sound Master, I want to verify fitment for: ${product.title} (${selectedVariant.label}, SKU: ${selectedVariant.sku})${
-      garage ? ` — My Car: ${garage.make} ${garage.model} (${garage.generation})` : ''
+      garage ? ` — My Car: ${garage.make} ${garage.model} · ${garage.generation}` : ''
     }`
   )}`;
 
@@ -187,7 +187,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>
                     {isExactFit
-                      ? `Verified Fit for Your ${garage.make} ${garage.model} (${garage.generation})`
+                      ? `Verified Fit for Your ${garage.make} ${garage.model} · ${garage.generation}`
                       : `Does not match your saved ${garage.make} ${garage.model}`}
                   </span>
                 </div>

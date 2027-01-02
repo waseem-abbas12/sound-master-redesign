@@ -169,7 +169,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
     <div className="bg-white">
       {/* 1. CLEAN LIGHT STOREFRONT HERO + LEFT CATEGORY MEGA-MENU (AsadAutos.pk Layout) */}
       <section className="bg-[#F5F7FA] border-b border-[#E5E7EB] py-5 lg:py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:items-stretch">
           {/* Left Column: Complete 6-Department Category Mega-Menu */}
           <div className="lg:col-span-3">
             <CategoryMegaMenu
@@ -185,9 +185,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
 
           {/* Right Column: Bright Hero Showcase + 3-Step "Shop by Car" Fitment Selector */}
-          <div className="lg:col-span-9 space-y-5">
+          <div className="lg:col-span-9 flex flex-col justify-between space-y-5">
             {/* Showcase Card */}
-            <div className="relative rounded-3xl overflow-hidden border border-[#E5E7EB] bg-white shadow-md min-h-[340px] sm:min-h-[390px] flex flex-col justify-between">
+            <div className="relative rounded-3xl overflow-hidden border border-[#E5E7EB] bg-white shadow-md min-h-[340px] sm:min-h-[390px] flex-1 flex flex-col justify-between">
               <div className="absolute inset-0">
                 <HeroBackgroundMedia
                   mode={heroMode}
@@ -196,14 +196,20 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   reelPlaying={reelPlaying}
                   sceneIdx={sceneIdx}
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#111827]/92 via-[#111827]/70 to-[#111827]/25 pointer-events-none" />
+                <div
+                  className={`absolute inset-0 pointer-events-none ${
+                    heroMode === '3d'
+                      ? 'bg-gradient-to-r from-[#111827]/90 via-[#111827]/50 to-transparent'
+                      : 'bg-gradient-to-r from-[#111827]/92 via-[#111827]/70 to-[#111827]/25'
+                  }`}
+                />
               </div>
 
               <div className="relative p-6 sm:p-8 lg:p-10 flex-1 flex flex-col justify-between gap-6 text-white">
                 <div className="max-w-xl space-y-3.5">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#15803D] text-white font-mono-tech text-[10px] sm:text-[11px] font-bold shadow-xs">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    F-10 MARKAZ ISLAMABAD · CLEAN LIGHT CATALOG STORE
+                    F-10 MARKAZ ISLAMABAD · OFFICIAL ONLINE STORE
                   </div>
 
                   <h1 className="font-display font-extrabold text-2xl sm:text-4xl lg:text-[44px] tracking-tight leading-[1.08]">
@@ -449,6 +455,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
         {labTab === 'configurator' && (
           <CabinConfigurator
+            hideHeader
             onAddConfigured={onAddConfiguredBuild}
             onBookStudio={() => onNavigate('studio')}
           />
@@ -649,7 +656,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               disabled={revSaving}
               className="sm:col-span-2 py-3 rounded-xl bg-[#15803D] text-white text-xs sm:text-sm font-bold cursor-pointer"
             >
-              {revSaving ? 'Publishing to Database...' : 'Publish Verified Review'}
+              {revSaving ? 'Submitting Review...' : 'Submit Customer Review'}
             </button>
           </form>
         )}
@@ -727,17 +734,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <div
                 key={item.src}
                 onClick={() => onNavigate('shop', 'all')}
-                className="group relative aspect-square rounded-2xl overflow-hidden bg-white border border-[#E5E7EB] cursor-pointer shadow-xs"
+                className="group rounded-2xl overflow-hidden bg-white border border-[#E5E7EB] hover:border-[#15803D] cursor-pointer shadow-xs flex flex-col"
               >
-                <StudioImage
-                  src={item.src}
-                  alt={item.label}
-                  width={600}
-                  height={600}
-                  className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
-                />
-                <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/80 via-black/35 to-transparent">
-                  <div className="text-[11px] font-semibold text-white truncate">{item.label}</div>
+                <div className="aspect-square overflow-hidden bg-[#F8F9FA]">
+                  <StudioImage
+                    src={item.src}
+                    alt={item.label}
+                    width={600}
+                    height={600}
+                    className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
+                  />
+                </div>
+                <div className="px-3 py-2.5 bg-white border-t border-[#F3F4F6] text-[11px] font-semibold text-[#111827] group-hover:text-[#15803D] truncate">
+                  {item.label}
                 </div>
               </div>
             ))}

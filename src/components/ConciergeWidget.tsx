@@ -110,17 +110,16 @@ export const ConciergeWidget: React.FC<{
 
       <button
         type="button"
+        aria-label="Open Studio Concierge"
+        title="Studio Concierge · F-10 Desk"
         onClick={() => setOpen((v) => !v)}
-        className="px-4 py-2.5 rounded-full bg-[#15803D] hover:bg-[#166534] text-white border border-[#14532D] shadow-[0_14px_34px_-10px_rgba(21,128,61,0.45)] inline-flex items-center gap-2.5 cursor-pointer transition-all hover:-translate-y-0.5"
+        className="w-12 h-12 rounded-full bg-[#15803D] hover:bg-[#166534] text-white border-2 border-white shadow-[0_10px_28px_-6px_rgba(21,128,61,0.55)] flex items-center justify-center cursor-pointer transition-all hover:scale-105 relative"
       >
-        <span className="relative flex h-2.5 w-2.5">
+        <span className="absolute -top-0.5 -right-0.5 flex h-3 w-3">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#4ADE80] opacity-75" />
-          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#4ADE80]" />
+          <span className="relative inline-flex rounded-full h-3 w-3 bg-[#4ADE80] border border-white" />
         </span>
-        <span className="font-display font-bold text-xs tracking-wide">
-          Studio Concierge
-        </span>
-        <MessageCircle className="w-4 h-4 text-[#DCFCE7]" />
+        <MessageCircle className="w-5 h-5 text-white" />
       </button>
     </div>
   );

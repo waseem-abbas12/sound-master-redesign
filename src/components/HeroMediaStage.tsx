@@ -18,28 +18,28 @@ export type HeroMode = 'photo' | 'video' | '3d';
 
 const VIDEO_SCENES = [
   {
-    id: 'cabin',
-    title: '01 · Smart Cabin & QLED',
-    image: '/images/hero-cabin.webp',
-    motionClass: 'scale-110 translate-x-2',
-  },
-  {
     id: 'bay',
-    title: '02 · F-10 Studio Bay',
+    title: '01 · F-10 Studio Bay',
     image: '/images/studio-f10-bay.webp',
-    motionClass: 'scale-105 -translate-x-2',
+    motionClass: 'scale-108 -translate-x-2',
   },
   {
     id: 'ambient',
-    title: '03 · 64-Color Ambient',
+    title: '02 · 64-Color Ambient',
     image: '/images/product-ambient-interior.webp',
     motionClass: 'scale-110 translate-y-1',
   },
   {
     id: 'optics',
-    title: '04 · Bi-LED Laser Optics',
+    title: '03 · Bi-LED Laser Optics',
     image: '/images/product-lighting-4x4.webp',
     motionClass: 'scale-105 translate-x-1',
+  },
+  {
+    id: 'cabin',
+    title: '04 · Smart Cabin & QLED',
+    image: '/images/hero-cabin.webp',
+    motionClass: 'scale-110 translate-x-2',
   },
 ];
 
@@ -179,12 +179,12 @@ export const HeroModeControls: React.FC<{
 
       {/* Contextual Controls */}
       {mode === '3d' && (
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/65 backdrop-blur-xl border border-white/15 text-[11px]">
-          <Sparkles className="w-3.5 h-3.5 text-[#E8C868]" />
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/75 backdrop-blur-xl border border-white/20 text-[11px]">
+          <Sparkles className="w-3.5 h-3.5 text-[#4ADE80]" />
           {[
-            { id: 'gold', dot: 'bg-[#E8C868]' },
-            { id: 'cyan', dot: 'bg-sky-400' },
             { id: 'emerald', dot: 'bg-emerald-400' },
+            { id: 'cyan', dot: 'bg-sky-400' },
+            { id: 'gold', dot: 'bg-amber-400' },
           ].map((c) => (
             <button
               key={c.id}
@@ -201,7 +201,7 @@ export const HeroModeControls: React.FC<{
             type="button"
             onClick={onToggleAudioWave}
             className={`inline-flex items-center gap-1 font-semibold cursor-pointer ${
-              audioWaveOn ? 'text-[#E8C868]' : 'text-white/50'
+              audioWaveOn ? 'text-[#4ADE80]' : 'text-white/50'
             }`}
           >
             <Radio className="w-3.5 h-3.5" />
@@ -211,11 +211,11 @@ export const HeroModeControls: React.FC<{
       )}
 
       {mode === 'video' && (
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/65 backdrop-blur-xl border border-white/15 text-[11px]">
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-xl border border-white/20 text-[11px]">
           <button
             type="button"
             onClick={onToggleReel}
-            className="text-[#E8C868] hover:text-white cursor-pointer inline-flex items-center gap-1 font-semibold"
+            className="text-[#4ADE80] hover:text-white cursor-pointer inline-flex items-center gap-1 font-semibold"
           >
             {reelPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
             {VIDEO_SCENES[sceneIdx].title}

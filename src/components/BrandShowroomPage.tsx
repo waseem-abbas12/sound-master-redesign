@@ -136,7 +136,7 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
 
   const makeLower = make.toLowerCase();
 
-  // Check if product explicitly belongs to this brand (via compatibleVehicles IDs, brand string, or title)
+  // Check if product explicitly belongs to this brand (via compatibleVehicles IDs, brand string, title, or GWM/Chery sub-marques)
   const isProductSpecificToBrand = (p: Product): boolean => {
     if (
       p.compatibleVehicles !== 'universal' &&
@@ -145,8 +145,27 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
       return true;
     }
     const text = `${p.title} ${p.brand} ${p.microSpec}`.toLowerCase();
+    if (makeLower === 'gwm') {
+      return (
+        text.includes('gwm') ||
+        text.includes('haval') ||
+        text.includes('tank 500') ||
+        text.includes('ora 03')
+      );
+    }
+    if (makeLower === 'chery') {
+      return text.includes('chery') || text.includes('tiggo');
+    }
     return text.includes(makeLower);
   };
+
+  // Only show "Fits ..." garage pill on cards if active garage actually matches the page's brand
+  const scopedGarage =
+    garage &&
+    (garage.make.toLowerCase() === makeLower ||
+      (makeLower === 'gwm' && garage.make.toLowerCase() === 'haval'))
+      ? garage
+      : null;
 
   const { exactBrandProducts, universalBrandProducts } = useMemo(() => {
     let pool = products;
@@ -385,8 +404,8 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
               onClick={() => setViewMode('archive')}
               className={`px-4 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
                 viewMode === 'archive'
-                  ? 'bg-[#C99A1C] text-[#07080A]'
-                  : 'bg-white border border-[#E5E5EA] text-[#141416]'
+                  ? 'bg-[#15803D] text-white'
+                  : 'bg-white border border-[#E5E7EB] text-[#111827]'
               }`}
             >
               <Archive className="w-3.5 h-3.5" />
@@ -440,7 +459,7 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
             <div className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <span className="font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[#8F6A05] inline-flex items-center gap-1.5">
+                  <span className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[#15803D] inline-flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5" />
                     CUSTOM-ENGINEERED FOR {make.toUpperCase()}
                   </span>
@@ -476,7 +495,7 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
                   {brandArchiveItems.length > 0 ? (
                     <button
                       onClick={() => setViewMode('archive')}
-                      className="px-5 py-2.5 rounded-full bg-[#C99A1C] text-[#07080A] text-xs font-bold shrink-0 cursor-pointer"
+                      className="px-5 py-2.5 rounded-full bg-[#15803D] hover:bg-[#166534] text-white text-xs font-bold shrink-0 cursor-pointer"
                     >
                       Open {brandArchiveItems.length} {make} SKUs
                     </button>
@@ -498,7 +517,7 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
                     <ProductCard
                       key={p.id}
                       product={p}
-                      garage={garage}
+                      garage={scopedGarage}
                       isCompared={compareIds.includes(p.id)}
                       onToggleCompare={onToggleCompare}
                       onSelect={onSelectProduct}
@@ -526,7 +545,7 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
                     <ProductCard
                       key={p.id}
                       product={p}
-                      garage={garage}
+                      garage={scopedGarage}
                       isCompared={compareIds.includes(p.id)}
                       onToggleCompare={onToggleCompare}
                       onSelect={onSelectProduct}
@@ -542,7 +561,7 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <span className="font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[#8F6A05]">
+                <span className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[#15803D]">
                   ORIGINAL SOUNDMASTERISB.PK · {make.toUpperCase()} INVENTORY
                 </span>
                 <h2 className="font-display font-bold text-2xl text-[#141416] mt-0.5">
@@ -574,9 +593,9 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
                     <div
                       key={item.h}
                       onClick={() => setPreviewArchiveItem(item)}
-                      className="group bg-white rounded-2xl border border-[#E5E5EA] hover:border-[#C99A1C] hover:shadow-lg transition-all overflow-hidden flex flex-col justify-between cursor-pointer"
+                      className="group bg-white rounded-2xl border border-[#E5E7EB] hover:border-[#15803D] hover:shadow-lg transition-all overflow-hidden flex flex-col justify-between cursor-pointer"
                     >
-                      <div className="relative aspect-[4/3] bg-[#F5F5F7] overflow-hidden">
+                      <div className="relative aspect-[4/3] bg-[#F8F9FA] overflow-hidden border-b border-[#F3F4F6]">
                         <StudioImage
                           src={item.i}
                           alt={item.t}
@@ -585,7 +604,7 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
                           className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-300"
                         />
                         {item.pr && (
-                          <span className="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-[#C99A1C] text-[#07080A] text-[10px] font-bold tabular-nums">
+                          <span className="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-[#15803D] text-white text-[10px] font-bold tabular-nums">
                             {formatPKR(item.pr)}
                           </span>
                         )}
@@ -593,10 +612,10 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
 
                       <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
                         <div>
-                          <div className="text-[10px] font-mono-tech uppercase text-[#8F6A05] truncate">
+                          <div className="text-[10px] font-mono-tech font-bold uppercase text-[#15803D] truncate">
                             {item.s}
                           </div>
-                          <h3 className="font-display font-bold text-xs sm:text-sm text-[#161618] group-hover:text-[#8F6A05] line-clamp-2 mt-0.5">
+                          <h3 className="font-display font-bold text-xs sm:text-sm text-[#111827] group-hover:text-[#15803D] line-clamp-2 mt-0.5">
                             {item.t}
                           </h3>
                         </div>
@@ -633,7 +652,7 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
         <div className="pt-8 border-t border-[#E5E5EA] space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <span className="font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#8F6A05] inline-flex items-center gap-1.5">
+              <span className="font-mono-tech text-xs font-bold uppercase tracking-wider text-[#15803D] inline-flex items-center gap-1.5">
                 <Package className="w-3.5 h-3.5" />
                 CURATED {make.toUpperCase()} BUNDLES
               </span>
@@ -644,9 +663,9 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
 
             <button
               onClick={onBookStudio}
-              className="px-5 py-2.5 rounded-full bg-[#141416] hover:bg-[#8F6A05] text-white text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer self-start sm:self-auto"
+              className="px-5 py-2.5 rounded-full bg-[#15803D] hover:bg-[#166534] text-white text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer self-start sm:self-auto"
             >
-              <Wrench className="w-3.5 h-3.5 text-[#E8C868]" />
+              <Wrench className="w-3.5 h-3.5 text-emerald-200" />
               Book {make} Bay Installation in F-10
             </button>
           </div>
@@ -678,7 +697,7 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
                     </span>
                     <button
                       onClick={() => onAddBundle(bundle)}
-                      className="px-4 py-1.5 rounded-full bg-[#141416] hover:bg-[#8F6A05] text-white text-xs font-semibold cursor-pointer"
+                      className="px-4 py-1.5 rounded-full bg-[#15803D] hover:bg-[#166534] text-white text-xs font-semibold cursor-pointer"
                     >
                       Add Bundle
                     </button>

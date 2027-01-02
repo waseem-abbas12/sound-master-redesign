@@ -461,6 +461,14 @@ export const BestSellersShowcase: React.FC<{
   const [catTab, setCatTab] = useState<'featured' | 'interior' | 'audio' | 'exterior' | 'care'>('featured');
 
   const filtered = useMemo(() => {
+    // Deduplicate: exclude items currently displayed in the Flash Deals top-6 grid above
+    const flashIds = new Set(
+      products
+        .filter((p) => p.compareAt && p.compareAt > p.price)
+        .slice(0, 6)
+        .map((p) => p.id)
+    );
+
     if (catTab === 'interior') {
       return products.filter((p) => p.pillar === 'interior-accessories').slice(0, 8);
     }
@@ -477,7 +485,10 @@ export const BestSellersShowcase: React.FC<{
         .filter((p) => p.pillar === 'car-care-detailing' || p.pillar === 'key-gadgets-security')
         .slice(0, 8);
     }
-    return products.filter((p) => p.isFeatured).slice(0, 8);
+
+    const nonFlashFeatured = products.filter((p) => !flashIds.has(p.id) && p.isFeatured);
+    const nonFlashOthers = products.filter((p) => !flashIds.has(p.id) && !p.isFeatured);
+    return [...nonFlashFeatured, ...nonFlashOthers].slice(0, 8);
   }, [products, catTab]);
 
   const activePillarMap: Record<typeof catTab, PillarId> = {
@@ -547,7 +558,7 @@ export const BestSellersShowcase: React.FC<{
             onClick={() => onViewAll(activePillarMap[catTab])}
             className="px-7 py-3 rounded-full bg-[#15803D] hover:bg-[#166534] text-white font-display font-bold text-xs sm:text-sm inline-flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
           >
-            Explore Full {products.length}-SKU Store + 706 Archive
+            {`Explore Full ${products.length}-SKU Store + 706 Archive`}
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

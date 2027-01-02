@@ -53,22 +53,22 @@ export const BeforeAfterSlider: React.FC<{ onExplore: () => void }> = ({ onExplo
   const mode = MODES.find((m) => m.id === activeModeId) || MODES[0];
 
   return (
-    <section className="bg-[#07080A] text-white py-16 lg:py-24 border-y border-white/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-10">
+    <section className="bg-[#F5F7FA] text-[#111827] py-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
         {/* Top Row: Title + Mode Switcher */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#E8C868]">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div className="space-y-1.5 max-w-2xl">
+            <span className="inline-flex items-center gap-2 font-mono-tech text-xs font-bold uppercase tracking-[0.16em] text-[#15803D]">
               <Sparkles className="w-3.5 h-3.5" />
               Interactive Studio Engineering
             </span>
-            <h2 className="font-display font-bold text-2xl sm:text-4xl tracking-tight">
+            <h2 className="font-display font-bold text-2xl sm:text-3xl tracking-tight text-[#111827]">
               {mode.title}
             </h2>
-            <p className="text-sm text-white/70 leading-relaxed">{mode.subtitle}</p>
+            <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">{mode.subtitle}</p>
           </div>
 
-          <div className="inline-flex p-1 rounded-full bg-white/10 border border-white/15 self-start">
+          <div className="inline-flex p-1 rounded-full bg-white border border-[#E5E7EB] self-start shadow-xs">
             {MODES.map((m) => (
               <button
                 key={m.id}
@@ -78,8 +78,8 @@ export const BeforeAfterSlider: React.FC<{ onExplore: () => void }> = ({ onExplo
                 }}
                 className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                   activeModeId === m.id
-                    ? 'bg-[#C99A1C] text-[#07080A]'
-                    : 'text-white/75 hover:text-white'
+                    ? 'bg-[#15803D] text-white'
+                    : 'text-[#4B5563] hover:text-[#111827]'
                 }`}
               >
                 {m.label}
@@ -89,9 +89,9 @@ export const BeforeAfterSlider: React.FC<{ onExplore: () => void }> = ({ onExplo
         </div>
 
         {/* Interactive Split Comparison Viewport */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-8">
-            <div className="relative aspect-[16/10] w-full rounded-3xl overflow-hidden border border-white/15 bg-[#111317] select-none shadow-2xl">
+            <div className="relative aspect-[16/10] w-full rounded-3xl overflow-hidden border border-[#E5E7EB] bg-[#111827] select-none shadow-lg">
               {/* AFTER Layer (Full Crisp Studio View) */}
               <StudioImage
                 src={mode.image}
@@ -117,19 +117,19 @@ export const BeforeAfterSlider: React.FC<{ onExplore: () => void }> = ({ onExplo
               </div>
 
               {/* Corner Labels (Zero Overlap on Mobile) */}
-              <div className="absolute top-3 left-3 sm:top-4 sm:left-4 max-w-[43%] truncate px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-white/15 text-[10px] sm:text-[11px] font-medium text-white/85">
+              <div className="absolute top-3 left-3 sm:top-4 sm:left-4 max-w-[43%] truncate px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-white/95 border border-[#E5E7EB] text-[10px] sm:text-[11px] font-semibold text-[#111827] shadow-xs">
                 {mode.beforeLabel}
               </div>
-              <div className="absolute top-3 right-3 sm:top-4 sm:right-4 max-w-[45%] truncate px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-[#07080A]/85 backdrop-blur-md border border-[#C99A1C]/50 text-[10px] sm:text-[11px] font-semibold text-[#E8C868]">
+              <div className="absolute top-3 right-3 sm:top-4 sm:right-4 max-w-[45%] truncate px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-[#15803D] border border-white/25 text-[10px] sm:text-[11px] font-bold text-white shadow-xs">
                 {mode.afterLabel}
               </div>
 
-              {/* Vertical Titanium Divider + Handle */}
+              {/* Vertical Emerald Divider + Handle */}
               <div
-                className="absolute top-0 bottom-0 w-0.5 bg-[#E8C868] shadow-[0_0_16px_rgba(232,200,104,0.8)] pointer-events-none"
+                className="absolute top-0 bottom-0 w-0.5 bg-[#4ADE80] shadow-[0_0_16px_rgba(74,222,128,0.8)] pointer-events-none"
                 style={{ left: `${sliderPct}%` }}
               >
-                <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-[#07080A] border-2 border-[#E8C868] text-[#E8C868] flex items-center justify-center shadow-xl">
+                <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-[#15803D] border-2 border-white text-white flex items-center justify-center shadow-xl">
                   <MoveHorizontal className="w-4 h-4" />
                 </div>
               </div>
@@ -147,27 +147,27 @@ export const BeforeAfterSlider: React.FC<{ onExplore: () => void }> = ({ onExplo
             </div>
           </div>
 
-          {/* Right: Live Engineering Telemetry */}
-          <div className="lg:col-span-4 space-y-5">
+          {/* Right: Light Engineering Telemetry Cards */}
+          <div className="lg:col-span-4 space-y-4">
             <div className="space-y-3">
               {mode.afterSpecs.map((spec) => (
                 <div
                   key={spec.label}
-                  className="p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-1"
+                  className="p-4 rounded-2xl bg-white border border-[#E5E7EB] space-y-1 shadow-xs"
                 >
-                  <div className="text-[11px] uppercase tracking-wider text-white/50 font-semibold">
+                  <div className="text-[11px] uppercase tracking-wider text-[#6B7280] font-semibold">
                     {spec.label}
                   </div>
-                  <div className="text-sm font-display font-bold text-white flex items-center gap-2">
-                    <Zap className="w-3.5 h-3.5 text-[#E8C868]" />
+                  <div className="text-sm font-display font-bold text-[#111827] flex items-center gap-2">
+                    <Zap className="w-3.5 h-3.5 text-[#15803D]" />
                     {spec.value}
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#0F766E]/15 border border-[#0F766E]/40 flex items-start gap-3 text-xs text-white/85">
-              <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+            <div className="p-4 rounded-2xl bg-[#ECFDF5] border border-[#15803D]/25 flex items-start gap-3 text-xs text-[#14532D]">
+              <ShieldCheck className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5" />
               <span>
                 Every electronic upgrade at F-10 Markaz is reversible back to stock in 20 minutes with zero dealership warranty risk.
               </span>
@@ -175,7 +175,7 @@ export const BeforeAfterSlider: React.FC<{ onExplore: () => void }> = ({ onExplo
 
             <button
               onClick={onExplore}
-              className="w-full py-3.5 px-6 rounded-full bg-white hover:bg-[#E8C868] text-[#07080A] font-display font-bold text-sm transition-colors cursor-pointer"
+              className="w-full py-3.5 px-6 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white font-display font-bold text-sm transition-colors cursor-pointer shadow-xs"
             >
               Explore Verified Hardware
             </button>

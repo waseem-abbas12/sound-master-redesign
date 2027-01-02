@@ -38,7 +38,7 @@ export const F10StudioPage: React.FC<{
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [vehicleInfo, setVehicleInfo] = useState(
-    garage ? `${garage.make} ${garage.model} (${garage.generation})` : ''
+    garage ? `${garage.make} ${garage.model} · ${garage.generation}` : ''
   );
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -49,6 +49,12 @@ export const F10StudioPage: React.FC<{
     slotWindow: string;
     serviceType: string;
   } | null>(null);
+
+  useEffect(() => {
+    if (garage) {
+      setVehicleInfo(`${garage.make} ${garage.model} · ${garage.generation}`);
+    }
+  }, [garage]);
 
   useEffect(() => {
     let cancelled = false;

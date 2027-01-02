@@ -148,6 +148,7 @@ export function App() {
   });
 
   const [fulfillmentMode, setFulfillmentMode] = useState<'cod' | 'f10-install'>('cod');
+  const [shippingCity, setShippingCity] = useState('Islamabad');
   const [garageModalOpen, setGarageModalOpen] = useState(false);
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
@@ -497,8 +498,8 @@ export function App() {
 
         <Suspense
           fallback={
-            <div className="max-w-7xl mx-auto px-6 py-24 text-center text-xs font-mono-tech uppercase tracking-widest text-[#6E6E73]">
-              Loading Sound Master Studio Module...
+            <div className="max-w-7xl mx-auto px-6 py-12 text-center text-xs text-[#6B7280]">
+              Loading page...
             </div>
           }
         >
@@ -626,7 +627,9 @@ export function App() {
         open={cartOpen}
         items={cart}
         garage={garage}
+        city={shippingCity}
         fulfillmentMode={fulfillmentMode}
+        onChangeCity={setShippingCity}
         onChangeFulfillment={setFulfillmentMode}
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveItem}
@@ -643,7 +646,9 @@ export function App() {
           open={codModalOpen}
           items={cart}
           garage={garage}
+          city={shippingCity}
           fulfillmentMode={fulfillmentMode}
+          onChangeCity={setShippingCity}
           onClose={() => setCodModalOpen(false)}
           onOrderConfirmed={() => {
             setCart([]);

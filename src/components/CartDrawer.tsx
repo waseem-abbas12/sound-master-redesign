@@ -20,12 +20,29 @@ import {
   calculateAdvancePolicy,
   calculateCartShipping,
 } from '../utils/shipping';
+import { StudioImage } from './StudioImage';
+
+const CART_CITIES = [
+  'Islamabad',
+  'Rawalpindi',
+  'Lahore',
+  'Karachi',
+  'Peshawar',
+  'Faisalabad',
+  'Multan',
+  'Sialkot',
+  'Gujranwala',
+  'Quetta',
+  'Other City',
+];
 
 interface CartDrawerProps {
   open: boolean;
   items: CartItem[];
   garage: GarageSelection | null;
+  city: string;
   fulfillmentMode: 'cod' | 'f10-install';
+  onChangeCity: (city: string) => void;
   onChangeFulfillment: (mode: 'cod' | 'f10-install') => void;
   onUpdateQty: (cartItemId: string, delta: number) => void;
   onRemoveItem: (cartItemId: string) => void;
@@ -38,7 +55,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   open,
   items,
   garage,
+  city,
   fulfillmentMode,
+  onChangeCity,
   onChangeFulfillment,
   onUpdateQty,
   onRemoveItem,
@@ -49,7 +68,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   if (!open) return null;
 
   const subtotal = items.reduce((acc, item) => acc + item.price * item.qty, 0);
-  const shipCalc = calculateCartShipping(items, fulfillmentMode, 'Islamabad');
+  const shipCalc = calculateCartShipping(items, fulfillmentMode, city);
   const advCalc = calculateAdvancePolicy(subtotal, fulfillmentMode);
   const shippingFee = shipCalc.shippingFee;
   const total = subtotal + shippingFee;
@@ -79,18 +98,38 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         {/* Weight-Based Shipping Info + Active Vehicle Bar */}
         <div className="px-6 py-3 bg-[#F5F7FA] border-b border-[#E5E7EB] space-y-2">
           <div className="flex items-center justify-between text-xs font-semibold text-[#111827]">
-            <span className="inline-flex items-center gap-1.5">
-              <Package className="w-3.5 h-3.5 text-[#15803D]" />
-              {items.length === 0
-                ? 'Weight-Based Shipping Calculator'
-                : `${shipCalc.tierLabel} · ${shipCalc.totalWeightKg} kg`}
+            <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
+              <Package className="w-3.5 h-3.5 text-[#15803D] shrink-0" />
+              <span className="truncate">
+                {items.length === 0
+                  ? 'Weight-Based Shipping Calculator'
+                  : `${shipCalc.tierLabel} · ${shipCalc.totalWeightKg} kg`}
+              </span>
             </span>
             {items.length > 0 && fulfillmentMode === 'cod' && (
-              <span className="text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">
-                Est. From {formatPKR(shippingFee)}
+              <span className="text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full shrink-0 ml-2">
+                {formatPKR(shippingFee)}
               </span>
             )}
           </div>
+
+          {fulfillmentMode === 'cod' && (
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="text-[#4B5563] font-medium shrink-0">Delivery City:</span>
+              <select
+                aria-label="Delivery City for Shipping Calculation"
+                value={city}
+                onChange={(e) => onChangeCity(e.target.value)}
+                className="px-2.5 py-1 rounded-lg border border-[#E5E7EB] bg-white text-xs font-semibold text-[#111827] focus:outline-none focus:border-[#15803D]"
+              >
+                {CART_CITIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c} ({c === 'Islamabad' || c === 'Rawalpindi' ? 'Twin Cities' : 'Nationwide'})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div className="flex items-center justify-between text-xs pt-0.5">
             {garage ? (
@@ -130,11 +169,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 key={item.cartItemId}
                 className="flex gap-3.5 pb-4 border-b border-[#E5E7EB] last:border-b-0"
               >
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  className="w-20 h-20 rounded-xl bg-[#F8F9FA] object-contain p-1.5 border border-[#E5E7EB] shrink-0"
-                />
+                <div className="w-20 h-20 rounded-xl bg-[#F8F9FA] overflow-hidden border border-[#E5E7EB] shrink-0">
+                  <StudioImage
+                    src={item.image}
+                    alt={item.title}
+                    eager
+                    width={160}
+                    height={160}
+                    className="w-full h-full object-contain p-1.5 block"
+                  />
+                </div>
                 <div className="flex-1 min-w-0 flex flex-col justify-between">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -168,10 +212,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <div className="flex items-center justify-between mt-3">
                     <div className="inline-flex items-center rounded-lg border border-[#E5E7EB] bg-[#F8F9FA]">
                       <button
-                        onClick={() => onUpdateQty(item.cartItemId, -1)}
-                        className="p-1.5 hover:text-[#111827] text-[#6B7280] cursor-pointer"
+                        type="button"
+                        onClick={() =>
+                          item.qty <= 1
+                            ? onRemoveItem(item.cartItemId)
+                            : onUpdateQty(item.cartItemId, -1)
+                        }
+                        aria-label={item.qty <= 1 ? 'Remove item from cart' : 'Decrease quantity'}
+                        className="p-1.5 hover:text-[#DC2626] text-[#6B7280] cursor-pointer"
                       >
-                        <Minus className="w-3 h-3" />
+                        {item.qty <= 1 ? <Trash2 className="w-3 h-3" /> : <Minus className="w-3 h-3" />}
                       </button>
                       <span className="px-2.5 text-xs font-bold tabular-nums text-[#111827]">
                         {item.qty}
@@ -271,7 +321,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 <span>
                   {fulfillmentMode === 'f10-install'
                     ? 'F-10 Studio Pickup / Fitting'
-                    : `Parcel Shipping (${shipCalc.totalWeightKg}kg · Twin Cities Base)`}
+                    : `Parcel Shipping (${shipCalc.totalWeightKg}kg · ${city})`}
                 </span>
                 <span className="tabular-nums font-semibold text-[#111827]">
                   {fulfillmentMode === 'f10-install'

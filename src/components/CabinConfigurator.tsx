@@ -14,6 +14,7 @@ import { formatPKR } from '../utils/format';
 import { StudioImage } from './StudioImage';
 
 interface CabinConfiguratorProps {
+  hideHeader?: boolean;
   onAddConfigured: (
     items: { product: Product; variant: ProductVariant; mode: 'cod' | 'f10-install' }[]
   ) => void;
@@ -86,6 +87,7 @@ const DSP_PRESETS = [
 ];
 
 export const CabinConfigurator: React.FC<CabinConfiguratorProps> = ({
+  hideHeader = false,
   onAddConfigured,
   onBookStudio,
 }) => {
@@ -180,33 +182,35 @@ export const CabinConfigurator: React.FC<CabinConfiguratorProps> = ({
   ];
 
   return (
-    <section className="bg-white py-16 lg:py-24 border-b border-[#E5E5EA]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-10">
-        {/* Heading */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <span className="inline-flex items-center gap-2 text-xs font-mono-tech uppercase tracking-[0.18em] text-[#8F6A05] font-semibold">
-              <Sliders className="w-3.5 h-3.5" />
-              Porsche-Style Studio Configurator
-            </span>
-            <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#141416] tracking-tight">
-              Configure Your Vehicle Build
-            </h2>
-            <p className="text-sm text-[#6E6E73]">
-              Pick your vehicle, toggle upgrades on or off, preview F-10 bay time, and lock your exact zero-splice build in one click.
-            </p>
-          </div>
+    <section className={`bg-[#F5F7FA] ${hideHeader ? 'pt-4 pb-12' : 'py-14 border-b border-[#E5E7EB]'}`}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+        {/* Heading + Platform Selector */}
+        <div className={`flex flex-col lg:flex-row lg:items-end justify-between gap-4`}>
+          {!hideHeader && (
+            <div className="space-y-1.5 max-w-2xl">
+              <span className="inline-flex items-center gap-2 text-xs font-mono-tech uppercase tracking-[0.16em] text-[#15803D] font-bold">
+                <Sliders className="w-3.5 h-3.5" />
+                Studio Build Configurator
+              </span>
+              <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#111827] tracking-tight">
+                Configure Your Vehicle Build
+              </h2>
+              <p className="text-xs sm:text-sm text-[#4B5563]">
+                Pick your vehicle, toggle upgrades on or off, preview F-10 bay time, and lock your zero-splice build.
+              </p>
+            </div>
+          )}
 
-          {/* Platform Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          {/* Platform Pills (wrap cleanly so zero right-edge clipping) */}
+          <div className="flex flex-wrap items-center gap-2">
             {BUILD_PLATFORMS.map((p) => (
               <button
                 key={p.id}
                 onClick={() => setPlatformId(p.id)}
-                className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border ${
+                className={`px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border ${
                   platformId === p.id
-                    ? 'bg-[#141416] text-white border-[#141416]'
-                    : 'bg-[#F5F5F7] text-[#141416] border-[#E5E5EA] hover:border-[#141416]'
+                    ? 'bg-[#15803D] text-white border-[#15803D] shadow-xs'
+                    : 'bg-white text-[#111827] border-[#E5E7EB] hover:border-[#15803D]'
                 }`}
               >
                 {p.label}
@@ -216,10 +220,10 @@ export const CabinConfigurator: React.FC<CabinConfiguratorProps> = ({
         </div>
 
         {/* Main Split Studio */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Left 7 Cols: Visual Stage + Live Acoustic DSP Soundstage */}
           <div className="lg:col-span-7 flex flex-col gap-5">
-            <div className="relative rounded-3xl overflow-hidden bg-[#07080A] border border-[#E5E5EA] aspect-[16/10] flex flex-col justify-between p-6 text-white">
+            <div className="relative rounded-3xl overflow-hidden bg-[#111827] border border-[#E5E7EB] aspect-[16/10] flex flex-col justify-between p-5 sm:p-6 text-white shadow-sm">
               <StudioImage
                 src={platform.heroImage}
                 alt={platform.label}
@@ -227,14 +231,14 @@ export const CabinConfigurator: React.FC<CabinConfiguratorProps> = ({
                 height={625}
                 className="absolute inset-0 w-full h-full object-cover opacity-85"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#07080A]/90 via-[#07080A]/25 to-[#07080A]/50" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#111827]/90 via-[#111827]/25 to-[#111827]/45" />
 
               {/* Top Telemetry Bar */}
               <div className="relative flex flex-wrap items-center justify-between gap-2">
-                <span className="px-3 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/15 font-mono-tech text-[11px] text-[#E8C868]">
+                <span className="px-3 py-1 rounded-full bg-white/95 text-[#111827] font-mono-tech text-[11px] font-bold shadow-xs">
                   {platform.label} · {platform.tag}
                 </span>
-                <span className="px-3 py-1 rounded-full bg-emerald-950/80 backdrop-blur-md border border-emerald-500/40 font-mono-tech text-[11px] text-emerald-300">
+                <span className="px-3 py-1 rounded-full bg-[#15803D] font-mono-tech text-[11px] text-white font-bold shadow-xs">
                   0 WIRES CUT · 3S / EV SAFE
                 </span>
               </div>
@@ -244,7 +248,7 @@ export const CabinConfigurator: React.FC<CabinConfiguratorProps> = ({
                 {selectedModules.map((m) => (
                   <span
                     key={m.key}
-                    className="px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[11px] font-medium text-white"
+                    className="px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[11px] font-medium text-white"
                   >
                     ✓ {m.label}
                   </span>
@@ -252,29 +256,29 @@ export const CabinConfigurator: React.FC<CabinConfiguratorProps> = ({
               </div>
             </div>
 
-            {/* Acoustic Studio DSP Soundstage Bar (Honoring "SOUND MASTER" Heritage) */}
-            <div className="p-5 sm:p-6 rounded-3xl bg-[#07080A] text-white border border-white/10 space-y-4">
+            {/* Clean Light Acoustic Studio DSP Soundstage Bar */}
+            <div className="p-5 sm:p-6 rounded-3xl bg-white text-[#111827] border border-[#E5E7EB] shadow-xs space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#C99A1C]/15 border border-[#C99A1C]/40 flex items-center justify-center">
-                    <Volume2 className="w-4 h-4 text-[#E8C868]" />
+                  <div className="w-9 h-9 rounded-xl bg-[#DCFCE7] border border-[#15803D]/25 flex items-center justify-center shrink-0">
+                    <Volume2 className="w-4 h-4 text-[#15803D]" />
                   </div>
                   <div>
-                    <div className="font-display font-bold text-sm">
+                    <div className="font-display font-bold text-sm text-[#111827]">
                       Acoustic Studio — Live DSP Stage Preview
                     </div>
-                    <div className="text-[11px] text-white/60">{dspPreset.desc}</div>
+                    <div className="text-[11px] text-[#6B7280]">{dspPreset.desc}</div>
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                   {DSP_PRESETS.map((preset) => (
                     <button
                       key={preset.id}
                       onClick={() => setDspPresetId(preset.id)}
                       className={`px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                         dspPresetId === preset.id
-                          ? 'bg-[#C99A1C] text-[#07080A]'
-                          : 'bg-white/10 text-white/75 hover:bg-white/20'
+                          ? 'bg-[#15803D] text-white'
+                          : 'bg-[#F5F7FA] text-[#374151] hover:bg-[#E5E7EB]'
                       }`}
                     >
                       {preset.id === 'studio' ? '48-Band DSP' : preset.id === 'vocal' ? 'Vocal' : 'Stock'}
@@ -283,15 +287,15 @@ export const CabinConfigurator: React.FC<CabinConfiguratorProps> = ({
                 </div>
               </div>
 
-              {/* Animated Equalizer Spectrum */}
+              {/* Animated Equalizer Spectrum (Light Surface + Emerald Bars) */}
               <div className="h-14 flex items-end gap-1.5 pt-2 px-1">
                 {dspPreset.bars.map((height, idx) => (
                   <div
                     key={idx}
                     className={`flex-1 rounded-t-md transition-all duration-500 ${
                       dspPresetId === 'stock'
-                        ? 'bg-white/25'
-                        : 'bg-gradient-to-t from-[#C99A1C] to-[#E8C868] animate-eq'
+                        ? 'bg-[#D1D5DB]'
+                        : 'bg-gradient-to-t from-[#15803D] to-[#4ADE80] animate-eq'
                     }`}
                     style={{
                       height: `${height}%`,
@@ -304,9 +308,9 @@ export const CabinConfigurator: React.FC<CabinConfiguratorProps> = ({
           </div>
 
           {/* Right 5 Cols: Interactive Module Toggles & Total */}
-          <div className="lg:col-span-5 p-6 rounded-3xl bg-[#F5F5F7] border border-[#E5E5EA] flex flex-col justify-between space-y-6">
+          <div className="lg:col-span-5 p-6 rounded-3xl bg-white border border-[#E5E7EB] shadow-xs flex flex-col justify-between space-y-6">
             <div className="space-y-3">
-              <div className="text-xs font-mono-tech uppercase tracking-wider text-[#6E6E73]">
+              <div className="text-xs font-mono-tech font-bold uppercase tracking-wider text-[#15803D]">
                 Select Upgrade Modules
               </div>
               {modulesOptions.map((mod) => (
@@ -315,28 +319,28 @@ export const CabinConfigurator: React.FC<CabinConfiguratorProps> = ({
                   onClick={mod.toggle}
                   className={`w-full p-4 rounded-2xl border text-left transition-all flex items-center justify-between gap-3 cursor-pointer ${
                     mod.active
-                      ? 'bg-white border-[#141416] shadow-xs'
-                      : 'bg-white/50 border-[#E5E5EA] opacity-75 hover:opacity-100'
+                      ? 'bg-[#F0FDF4]/60 border-[#15803D] shadow-xs'
+                      : 'bg-[#F8F9FA] border-[#E5E7EB] opacity-75 hover:opacity-100'
                   }`}
                 >
                   <div className="flex items-start gap-3 min-w-0">
                     <div
                       className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 border ${
                         mod.active
-                          ? 'bg-[#0F766E] border-[#0F766E] text-white'
-                          : 'bg-white border-[#C7C7CC]'
+                          ? 'bg-[#15803D] border-[#15803D] text-white'
+                          : 'bg-white border-[#D1D5DB]'
                       }`}
                     >
                       {mod.active && <Check className="w-3.5 h-3.5" />}
                     </div>
                     <div className="min-w-0">
-                      <div className="text-xs sm:text-sm font-bold text-[#141416] truncate">
+                      <div className="text-xs sm:text-sm font-bold text-[#111827] truncate">
                         {mod.title}
                       </div>
-                      <div className="text-[11px] text-[#6E6E73] mt-0.5">{mod.spec}</div>
+                      <div className="text-[11px] text-[#6B7280] mt-0.5">{mod.spec}</div>
                     </div>
                   </div>
-                  <div className="text-xs sm:text-sm font-bold tabular-nums text-[#141416] shrink-0">
+                  <div className="text-xs sm:text-sm font-bold tabular-nums text-[#111827] shrink-0">
                     {formatPKR(mod.price)}
                   </div>
                 </button>
@@ -344,14 +348,14 @@ export const CabinConfigurator: React.FC<CabinConfiguratorProps> = ({
             </div>
 
             {/* Fulfillment + Telemetry Summary */}
-            <div className="space-y-4 pt-4 border-t border-[#E5E5EA]">
+            <div className="space-y-4 pt-4 border-t border-[#E5E7EB]">
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={() => setFulfillment('f10-install')}
                   className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
                     fulfillment === 'f10-install'
-                      ? 'bg-[#F0FDFA] border-[#0F766E] text-[#0F766E]'
-                      : 'bg-white border-[#E5E5EA] text-[#141416]'
+                      ? 'bg-[#DCFCE7] border-[#15803D] text-[#14532D]'
+                      : 'bg-white border-[#E5E7EB] text-[#111827]'
                   }`}
                 >
                   <Wrench className="w-3.5 h-3.5" />
@@ -361,31 +365,31 @@ export const CabinConfigurator: React.FC<CabinConfiguratorProps> = ({
                   onClick={() => setFulfillment('cod')}
                   className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
                     fulfillment === 'cod'
-                      ? 'bg-[#141416] border-[#141416] text-white'
-                      : 'bg-white border-[#E5E5EA] text-[#141416]'
+                      ? 'bg-[#15803D] border-[#15803D] text-white'
+                      : 'bg-white border-[#E5E7EB] text-[#111827]'
                   }`}
                 >
                   <Cpu className="w-3.5 h-3.5" />
-                  Nationwide COD
+                  Courier Dispatch
                 </button>
               </div>
 
-              <div className="flex items-center justify-between text-xs text-[#6E6E73]">
+              <div className="flex items-center justify-between text-xs text-[#6B7280]">
                 <span className="inline-flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-[#8F6A05]" />
-                  Est. F-10 Bay Time: <strong className="text-[#141416]">{totalMins} mins</strong>
+                  <Clock className="w-3.5 h-3.5 text-[#15803D]" />
+                  Est. F-10 Bay Time: <strong className="text-[#111827]">{totalMins} mins</strong>
                 </span>
-                <span className="inline-flex items-center gap-1 text-[#0F766E] font-semibold">
+                <span className="inline-flex items-center gap-1 text-[#15803D] font-semibold">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   1-Yr Warranty
                 </span>
               </div>
 
               <div className="flex items-baseline justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#6E6E73]">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
                   Configured Total ({selectedModules.length} items)
                 </span>
-                <span className="font-display font-bold text-2xl text-[#141416] tabular-nums">
+                <span className="font-display font-bold text-2xl text-[#15803D] tabular-nums">
                   {formatPKR(totalPrice)}
                 </span>
               </div>
@@ -402,13 +406,13 @@ export const CabinConfigurator: React.FC<CabinConfiguratorProps> = ({
                       }))
                     )
                   }
-                  className="py-3.5 px-4 rounded-full bg-[#141416] hover:bg-[#8F6A05] disabled:opacity-40 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                  className="py-3.5 px-4 rounded-xl bg-[#15803D] hover:bg-[#166534] disabled:opacity-40 text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
                 >
-                  Add Build to Bag
+                  Add Build to Cart
                 </button>
                 <button
                   onClick={onBookStudio}
-                  className="py-3.5 px-4 rounded-full bg-white border border-[#E5E5EA] hover:border-[#141416] text-[#141416] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                  className="py-3.5 px-4 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#15803D] text-[#111827] text-xs sm:text-sm font-bold transition-colors cursor-pointer"
                 >
                   Reserve F-10 Slot
                 </button>

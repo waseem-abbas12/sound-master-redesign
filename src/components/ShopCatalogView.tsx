@@ -210,7 +210,7 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#8F6A05]">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#15803D]">
                 {catalogMode === 'priced'
                   ? activePillarMeta
                     ? activePillarMeta.countLabel
@@ -246,7 +246,7 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
                   }}
                   className={`px-3.5 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                     catalogMode === 'archive'
-                      ? 'bg-[#C99A1C] text-[#07080A]'
+                      ? 'bg-[#15803D] text-white'
                       : 'text-[#6E6E73] hover:text-[#161618]'
                   }`}
                 >
@@ -307,10 +307,10 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
           {/* 53 Real Collections Quick Ribbon when Archive Mode is Active */}
           {catalogMode === 'archive' && archiveData.collections.length > 0 && (
             <div className="pt-2 border-t border-[#E5E5EA]/80">
-              <div className="text-[10px] font-mono-tech uppercase tracking-wider text-[#8F6A05] mb-2">
+              <div className="text-[10px] font-mono-tech font-bold uppercase tracking-wider text-[#15803D] mb-2">
                 53 Original SoundMasterISB.pk Collections:
               </div>
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              <div className="flex flex-wrap items-center gap-1.5 pb-1">
                 <button
                   onClick={() => {
                     setSelectedCollectionSlug('all');
@@ -318,13 +318,13 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
                   }}
                   className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap cursor-pointer border ${
                     selectedCollectionSlug === 'all'
-                      ? 'bg-[#141416] text-white border-[#141416]'
-                      : 'bg-white text-[#6E6E73] border-[#E5E5EA]'
+                      ? 'bg-[#15803D] text-white border-[#15803D]'
+                      : 'bg-white text-[#6B7280] border-[#E5E7EB]'
                   }`}
                 >
                   All Collections
                 </button>
-                {archiveData.collections.slice(0, 24).map((col) => (
+                {archiveData.collections.slice(0, 18).map((col) => (
                   <button
                     key={col.h}
                     onClick={() => {
@@ -333,8 +333,8 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
                     }}
                     className={`px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer border ${
                       selectedCollectionSlug === col.h
-                        ? 'bg-[#C99A1C] text-[#07080A] border-[#C99A1C] font-bold'
-                        : 'bg-white text-[#161618] border-[#E5E5EA] hover:border-[#161618]'
+                        ? 'bg-[#15803D] text-white border-[#15803D] font-bold'
+                        : 'bg-white text-[#111827] border-[#E5E7EB] hover:border-[#15803D]'
                     }`}
                   >
                     {col.t} ({col.c})
@@ -458,9 +458,9 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
             {catalogMode === 'priced' && (
               <>
                 <div>
-                  <div className="flex justify-between text-xs font-semibold text-[#161618] mb-2">
+                  <div className="flex justify-between text-xs font-semibold text-[#111827] mb-2">
                     <span>Max Budget</span>
-                    <span className="tabular-nums text-[#8F6A05]">
+                    <span className="tabular-nums text-[#15803D] font-bold">
                       Rs. {maxPrice.toLocaleString('en-PK')}
                     </span>
                   </div>
@@ -496,11 +496,11 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
               </>
             )}
 
-            <div className="p-3.5 rounded-2xl bg-[#07080A] text-white space-y-2">
-              <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[#E8C868]">
+            <div className="p-3.5 rounded-2xl bg-[#F0FDF4] border border-[#15803D]/25 text-[#111827] space-y-2">
+              <div className="font-mono-tech text-[10px] font-bold uppercase tracking-wider text-[#15803D]">
                 {archiveData.items.length || 706}-SKU Original Archive
               </div>
-              <p className="text-[11px] text-white/75 leading-relaxed">
+              <p className="text-[11px] text-[#4B5563] leading-relaxed">
                 Click any item in the 706 Archive to view specs, fitment &amp; direct F-10 Studio quote.
               </p>
               <button
@@ -508,7 +508,7 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
                   setCatalogMode(catalogMode === 'priced' ? 'archive' : 'priced');
                   setArchivePage(1);
                 }}
-                className="w-full py-2 rounded-full bg-[#C99A1C] text-[#07080A] text-xs font-bold cursor-pointer"
+                className="w-full py-2 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-xs font-bold cursor-pointer transition-colors"
               >
                 {catalogMode === 'priced'
                   ? `Switch to ${archiveData.items.length || 706} Original SKUs`
@@ -561,7 +561,7 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
                   {filteredArchive.length > 0 && (
                     <button
                       onClick={() => setCatalogMode('archive')}
-                      className="px-5 py-2.5 rounded-full bg-[#C99A1C] text-[#07080A] text-xs font-bold cursor-pointer"
+                      className="px-5 py-2.5 rounded-full bg-[#15803D] text-white text-xs font-bold cursor-pointer"
                     >
                       View {filteredArchive.length} Matches in Original Archive
                     </button>
@@ -598,9 +598,9 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
                     <div
                       key={item.h}
                       onClick={() => setPreviewArchiveItem(item)}
-                      className="group bg-white rounded-2xl border border-[#E5E5EA] hover:border-[#C99A1C] hover:shadow-lg transition-all overflow-hidden flex flex-col justify-between cursor-pointer"
+                      className="group bg-white rounded-2xl border border-[#E5E7EB] hover:border-[#15803D] hover:shadow-lg transition-all overflow-hidden flex flex-col justify-between cursor-pointer"
                     >
-                      <div className="relative aspect-[4/3] bg-[#F5F5F7] overflow-hidden">
+                      <div className="relative aspect-[4/3] bg-[#F8F9FA] overflow-hidden border-b border-[#F3F4F6]">
                         <StudioImage
                           src={item.i}
                           alt={item.t}
@@ -608,11 +608,11 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
                           height={375}
                           className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-300"
                         />
-                        <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#07080A]/85 text-white text-[10px] font-semibold">
+                        <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#111827]/85 text-white text-[10px] font-semibold">
                           {item.m}
                         </span>
                         {item.pr && (
-                          <span className="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-[#C99A1C] text-[#07080A] text-[10px] font-bold tabular-nums">
+                          <span className="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-[#15803D] text-white text-[10px] font-bold tabular-nums">
                             Rs. {item.pr.toLocaleString('en-PK')}
                           </span>
                         )}
@@ -620,10 +620,10 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
 
                       <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
                         <div>
-                          <div className="text-[10px] font-mono-tech uppercase text-[#8F6A05] truncate">
+                          <div className="text-[10px] font-mono-tech font-bold uppercase text-[#15803D] truncate">
                             {item.s}
                           </div>
-                          <h3 className="font-display font-bold text-xs sm:text-sm text-[#161618] group-hover:text-[#8F6A05] line-clamp-2 mt-0.5">
+                          <h3 className="font-display font-bold text-xs sm:text-sm text-[#111827] group-hover:text-[#15803D] line-clamp-2 mt-0.5">
                             {item.t}
                           </h3>
                         </div>
