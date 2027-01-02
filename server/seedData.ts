@@ -1,5 +1,5 @@
-import { BUNDLE_PACKS, PRODUCTS, STUDIO_TESTIMONIALS } from '../src/data/catalog';
-import { VEHICLES } from '../src/data/vehicles';
+import { BUNDLE_PACKS, PRODUCTS, STUDIO_TESTIMONIALS } from '../src/data/catalog.js';
+import { VEHICLES } from '../src/data/vehicles.js';
 
 export const SEED_VEHICLES = VEHICLES;
 export const SEED_PRODUCTS = PRODUCTS.map((p) => ({ ...p, stockQty: 18 }));

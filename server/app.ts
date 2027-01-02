@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { z } from 'zod';
-import {
+import type {
   BundlePack,
   OrderItemRecord,
   OrderRecord,
@@ -10,8 +10,8 @@ import {
   ProductVariant,
   ReviewRecord,
   VehicleOption,
-} from '../src/types';
-import { DbAdapter, getDb } from './db';
+} from '../src/types.js';
+import { DbAdapter, getDb } from './db.js';
 
 const ADMIN_SECRET = process.env.ADMIN_SECRET || 'soundmaster-f10-studio-hmac-key-2027';
 const ADMIN_PASSCODE = process.env.ADMIN_PASSWORD || 'SM-F10-2027';

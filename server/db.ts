@@ -8,7 +8,7 @@ import {
   SEED_REVIEWS,
   SEED_ORDERS,
   SEED_VEHICLES,
-} from './seedData';
+} from './seedData.js';
 
 export interface DbAdapter {
   engine: 'postgresql' | 'sqlite';

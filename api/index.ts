@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { getRequestListener } from '@hono/node-server';
-import { app } from '../server/app';
+import { app } from '../server/app.js';
 
 const listener = getRequestListener(app.fetch);
 

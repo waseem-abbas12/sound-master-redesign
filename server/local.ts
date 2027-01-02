@@ -3,8 +3,8 @@ import path from 'node:path';
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
-import { app as apiApp } from './app';
-import { getDb } from './db';
+import { app as apiApp } from './app.js';
+import { getDb } from './db.js';
 
 const rootApp = new Hono();
 rootApp.route('/', apiApp);
