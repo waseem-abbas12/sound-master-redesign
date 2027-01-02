@@ -1,5 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
+import {
+  fetchBundles,
+  fetchProducts,
+  fetchReviews,
+  fetchVehicles,
+} from './api/client';
+import { AdminDashboard } from './components/AdminDashboard';
 import { CartDrawer } from './components/CartDrawer';
 import { CodBookingModal } from './components/CodBookingModal';
 import { Footer } from './components/Footer';
@@ -10,7 +17,7 @@ import { ProductDetailView } from './components/ProductDetailView';
 import { SearchModal } from './components/SearchModal';
 import { ShopCatalogView } from './components/ShopCatalogView';
 import { AboutContactPage, F10StudioPage, TrackOrderPage } from './components/SubPages';
-import { PRODUCTS } from './data/catalog';
+import { BUNDLE_PACKS, PRODUCTS, STUDIO_TESTIMONIALS } from './data/catalog';
 import { VEHICLES } from './data/vehicles';
 import {
   BundlePack,
@@ -20,13 +27,57 @@ import {
   PillarId,
   Product,
   ProductVariant,
+  ReviewRecord,
+  VehicleOption,
 } from './types';
 
+function parsePathToView(pathname: string, productsList: Product[]): {
+  view: PageView;
+  pillar: PillarId;
+  product?: Product;
+} {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean === '/') return { view: 'home', pillar: 'all' };
+  if (clean === '/shop') return { view: 'shop', pillar: 'all' };
+  if (clean === '/studio') return { view: 'studio', pillar: 'all' };
+  if (clean === '/track') return { view: 'track', pillar: 'all' };
+  if (clean === '/about') return { view: 'about', pillar: 'all' };
+  if (clean === '/contact') return { view: 'contact', pillar: 'all' };
+  if (clean === '/admin') return { view: 'admin', pillar: 'all' };
+  if (clean.startsWith('/product/')) {
+    const handle = clean.slice('/product/'.length);
+    const found = productsList.find((p) => p.handle === handle || p.id === handle);
+    if (found) return { view: 'product', pillar: found.pillar, product: found };
+  }
+  return { view: 'home', pillar: 'all' };
+}
+
 export function App() {
-  const [activeView, setActiveView] = useState<PageView>('home');
-  const [activePillar, setActivePillar] = useState<PillarId>('all');
+  const [vehicles, setVehicles] = useState<VehicleOption[]>(VEHICLES);
+  const [products, setProducts] = useState<Product[]>(PRODUCTS);
+  const [bundles, setBundles] = useState<BundlePack[]>(BUNDLE_PACKS);
+  const [reviews, setReviews] = useState<ReviewRecord[]>(() =>
+    STUDIO_TESTIMONIALS.map((t, i) => ({
+      id: i + 1,
+      name: t.name,
+      city: t.city,
+      car: t.car,
+      service: t.service,
+      rating: 5,
+      quote: t.quote,
+      verified: t.verified,
+      createdAt: '',
+    }))
+  );
+
+  const initialRoute = parsePathToView(window.location.pathname, PRODUCTS);
+  const [activeView, setActiveView] = useState<PageView>(initialRoute.view);
+  const [activePillar, setActivePillar] = useState<PillarId>(initialRoute.pillar);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedProduct, setSelectedProduct] = useState<Product>(PRODUCTS[0]);
+  const [trackOrderSeed, setTrackOrderSeed] = useState<string>('');
+  const [selectedProduct, setSelectedProduct] = useState<Product>(
+    initialRoute.product || PRODUCTS[0]
+  );
 
   const [garage, setGarage] = useState<GarageSelection | null>(() => {
     try {
@@ -52,6 +103,42 @@ export function App() {
   const [cartOpen, setCartOpen] = useState(false);
   const [codModalOpen, setCodModalOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  const refreshStoreData = useCallback(async () => {
+    try {
+      const [vList, pList, bList, rList] = await Promise.all([
+        fetchVehicles(),
+        fetchProducts(),
+        fetchBundles(),
+        fetchReviews(),
+      ]);
+      if (vList.length > 0) setVehicles(vList);
+      if (pList.length > 0) {
+        setProducts(pList);
+        const routeMatch = parsePathToView(window.location.pathname, pList);
+        if (routeMatch.product) setSelectedProduct(routeMatch.product);
+      }
+      if (bList.length > 0) setBundles(bList);
+      if (rList.length > 0) setReviews(rList);
+    } catch {
+      // Keep graceful initial seed if offline
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshStoreData();
+  }, [refreshStoreData]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const next = parsePathToView(window.location.pathname, products);
+      setActiveView(next.view);
+      setActivePillar(next.pillar);
+      if (next.product) setSelectedProduct(next.product);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [products]);
 
   useEffect(() => {
     try {
@@ -81,6 +168,12 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  const pushPath = (path: string) => {
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+    }
+  };
+
   const showToast = (msg: string) => {
     setToastMsg(msg);
     window.setTimeout(() => setToastMsg(null), 2600);
@@ -89,12 +182,24 @@ export function App() {
   const handleNavigate = (view: PageView, pillar: PillarId = 'all') => {
     setActiveView(view);
     setActivePillar(pillar);
+    const routeMap: Record<PageView, string> = {
+      home: '/',
+      shop: '/shop',
+      product: `/product/${selectedProduct.handle}`,
+      studio: '/studio',
+      track: '/track',
+      about: '/about',
+      contact: '/contact',
+      admin: '/admin',
+    };
+    pushPath(routeMap[view]);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSelectProduct = (product: Product) => {
     setSelectedProduct(product);
     setActiveView('product');
+    pushPath(`/product/${product.handle}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -174,7 +279,7 @@ export function App() {
   };
 
   const handleSelectVehicleById = (vehicleId: string) => {
-    const found = VEHICLES.find((v) => v.id === vehicleId);
+    const found = vehicles.find((v) => v.id === vehicleId);
     if (!found) return;
     setGarage({
       vehicleId: found.id,
@@ -185,7 +290,16 @@ export function App() {
     });
     setActiveView('shop');
     setActivePillar('all');
+    pushPath('/shop');
     showToast(`Locked fitment: ${found.make} ${found.model}`);
+  };
+
+  const handleSearchSubmit = (query: string) => {
+    setSearchQuery(query);
+    setActiveView('shop');
+    setActivePillar('all');
+    pushPath('/shop');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleAddConfiguredBuild = (
@@ -219,13 +333,6 @@ export function App() {
     setCartOpen(true);
   };
 
-  const handleSearchSubmit = (query: string) => {
-    setSearchQuery(query);
-    setActiveView('shop');
-    setActivePillar('all');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   const cartCount = cart.reduce((acc, item) => acc + item.qty, 0);
 
   return (
@@ -236,6 +343,8 @@ export function App() {
         garage={garage}
         cartCount={cartCount}
         searchQuery={searchQuery}
+        products={products}
+        vehicles={vehicles}
         onSearchSubmit={handleSearchSubmit}
         onSelectProduct={handleSelectProduct}
         onSelectVehicleById={handleSelectVehicleById}
@@ -249,6 +358,11 @@ export function App() {
         {activeView === 'home' && (
           <HomeView
             garage={garage}
+            products={products}
+            bundles={bundles}
+            reviews={reviews}
+            vehicles={vehicles}
+            onReviewCreated={refreshStoreData}
             onSelectGarage={(g) => {
               setGarage(g);
               showToast(`Locked fitment: ${g.make} ${g.model}`);
@@ -266,6 +380,8 @@ export function App() {
           <ShopCatalogView
             activePillar={activePillar}
             garage={garage}
+            products={products}
+            vehicles={vehicles}
             searchQuery={searchQuery}
             onClearSearch={() => setSearchQuery('')}
             onChangePillar={setActivePillar}
@@ -278,6 +394,8 @@ export function App() {
         {activeView === 'product' && (
           <ProductDetailView
             product={selectedProduct}
+            products={products}
+            vehicles={vehicles}
             garage={garage}
             onBack={() => handleNavigate('shop', selectedProduct.pillar)}
             onOpenGarage={() => setGarageModalOpen(true)}
@@ -294,10 +412,14 @@ export function App() {
           />
         )}
 
-        {activeView === 'track' && <TrackOrderPage />}
+        {activeView === 'track' && <TrackOrderPage initialOrderNo={trackOrderSeed} />}
 
         {(activeView === 'about' || activeView === 'contact') && (
           <AboutContactPage mode={activeView} />
+        )}
+
+        {activeView === 'admin' && (
+          <AdminDashboard onCatalogMutated={refreshStoreData} />
         )}
       </main>
 
@@ -306,6 +428,7 @@ export function App() {
       {/* Modals & Drawers */}
       <GarageModal
         open={garageModalOpen}
+        vehicles={vehicles}
         currentGarage={garage}
         onClose={() => setGarageModalOpen(false)}
         onSelectGarage={(g) => {
@@ -316,6 +439,8 @@ export function App() {
 
       <SearchModal
         open={searchModalOpen}
+        products={products}
+        vehicles={vehicles}
         garage={garage}
         onClose={() => setSearchModalOpen(false)}
         onSelectProduct={handleSelectProduct}
@@ -346,6 +471,11 @@ export function App() {
         onClose={() => setCodModalOpen(false)}
         onOrderConfirmed={() => {
           setCart([]);
+          refreshStoreData();
+        }}
+        onTrackCreatedOrder={(ord) => {
+          setTrackOrderSeed(ord);
+          handleNavigate('track');
         }}
       />
 

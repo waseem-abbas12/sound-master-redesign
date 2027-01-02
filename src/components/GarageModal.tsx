@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { Car, CheckCircle2, RotateCcw, Sparkles, X } from 'lucide-react';
-import { VEHICLES, VEHICLE_MAKES } from '../data/vehicles';
-import { GarageSelection } from '../types';
+import { VEHICLE_MAKES } from '../data/vehicles';
+import { GarageSelection, VehicleOption } from '../types';
 
 interface GarageModalProps {
   open: boolean;
+  vehicles: VehicleOption[];
   currentGarage: GarageSelection | null;
   onClose: () => void;
   onSelectGarage: (selection: GarageSelection | null) => void;
@@ -12,6 +13,7 @@ interface GarageModalProps {
 
 export const GarageModal: React.FC<GarageModalProps> = ({
   open,
+  vehicles,
   currentGarage,
   onClose,
   onSelectGarage,
@@ -24,21 +26,21 @@ export const GarageModal: React.FC<GarageModalProps> = ({
 
   const modelsForMake = useMemo(() => {
     if (!selectedMake) return [];
-    return VEHICLES.filter((v) => v.make === selectedMake);
-  }, [selectedMake]);
+    return vehicles.filter((v) => v.make === selectedMake);
+  }, [selectedMake, vehicles]);
 
   const activeVehicle = useMemo(
-    () => VEHICLES.find((v) => v.id === selectedVehicleId) || null,
-    [selectedVehicleId]
+    () => vehicles.find((v) => v.id === selectedVehicleId) || null,
+    [selectedVehicleId, vehicles]
   );
 
-  const popularVehicles = useMemo(() => VEHICLES.filter((v) => v.popular), []);
+  const popularVehicles = useMemo(() => vehicles.filter((v) => v.popular), [vehicles]);
 
   if (!open) return null;
 
   const handleMakePick = (make: string) => {
     setSelectedMake(make);
-    const matches = VEHICLES.filter((v) => v.make === make);
+    const matches = vehicles.filter((v) => v.make === make);
     if (matches.length === 1) {
       setSelectedVehicleId(matches[0].id);
       setSelectedTrim(matches[0].trims[0]);
@@ -50,12 +52,12 @@ export const GarageModal: React.FC<GarageModalProps> = ({
 
   const handleVehiclePick = (id: string) => {
     setSelectedVehicleId(id);
-    const found = VEHICLES.find((v) => v.id === id);
+    const found = vehicles.find((v) => v.id === id);
     setSelectedTrim(found ? found.trims[0] : '');
   };
 
   const handleQuickPick = (vehicleId: string) => {
-    const found = VEHICLES.find((v) => v.id === vehicleId);
+    const found = vehicles.find((v) => v.id === vehicleId);
     if (!found) return;
     onSelectGarage({
       vehicleId: found.id,

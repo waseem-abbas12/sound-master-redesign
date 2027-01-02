@@ -97,6 +97,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 Contact &amp; Fleet Inquiries
               </button>
             </li>
+            <li>
+              <button onClick={() => onNavigate('admin')} className="text-[#E8C868] hover:underline font-semibold cursor-pointer">
+                Studio Admin Portal →
+              </button>
+            </li>
           </ul>
           <div className="mt-4 p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-2.5 text-[11px] text-white/75">
             <ShieldCheck className="w-4 h-4 text-[#0F766E] shrink-0" />

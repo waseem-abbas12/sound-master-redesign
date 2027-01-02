@@ -1,7 +1,16 @@
 {
+  "functions": {
+    "api/index.ts": {
+      "maxDuration": 15
+    }
+  },
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/api/(.*)",
+      "destination": "/api/index.ts"
+    },
+    {
+      "source": "/((?!api/|images/|assets/).*)",
       "destination": "/index.html"
     }
   ]

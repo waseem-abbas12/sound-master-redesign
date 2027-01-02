@@ -1,12 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, Car, CheckCircle2, Search, X } from 'lucide-react';
-import { PRODUCTS } from '../data/catalog';
-import { VEHICLES } from '../data/vehicles';
-import { GarageSelection, Product } from '../types';
+import { GarageSelection, Product, VehicleOption } from '../types';
 import { formatPKR } from '../utils/format';
 
 interface SearchModalProps {
   open: boolean;
+  products: Product[];
+  vehicles: VehicleOption[];
   garage: GarageSelection | null;
   onClose: () => void;
   onSelectProduct: (product: Product) => void;
@@ -15,6 +15,8 @@ interface SearchModalProps {
 
 export const SearchModal: React.FC<SearchModalProps> = ({
   open,
+  products,
+  vehicles,
   garage,
   onClose,
   onSelectProduct,
@@ -24,17 +26,17 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
   const { matchedVehicles, matchedProducts } = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const vehicles = q
-      ? VEHICLES.filter((v) =>
+    const vehList = q
+      ? vehicles.filter((v) =>
           `${v.make} ${v.model} ${v.generation}`.toLowerCase().includes(q)
         ).slice(0, 6)
-      : VEHICLES.filter((v) => v.popular).slice(0, 6);
+      : vehicles.filter((v) => v.popular).slice(0, 6);
 
     let prods = q
-      ? PRODUCTS.filter((p) =>
+      ? products.filter((p) =>
           `${p.title} ${p.microSpec} ${p.subCategory} ${p.brand}`.toLowerCase().includes(q)
         )
-      : PRODUCTS.slice(0, 6);
+      : products.slice(0, 6);
 
     if (garage) {
       prods = [...prods].sort((a, b) => {
@@ -52,8 +54,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       });
     }
 
-    return { matchedVehicles: vehicles, matchedProducts: prods.slice(0, 6) };
-  }, [query, garage]);
+    return { matchedVehicles: vehList, matchedProducts: prods.slice(0, 6) };
+  }, [query, garage, products, vehicles]);
 
   if (!open) return null;
 

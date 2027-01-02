@@ -1,13 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import { Car, CheckCircle2, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
-import { PILLARS, PRODUCTS } from '../data/catalog';
-import { VEHICLE_MAKES, VEHICLES } from '../data/vehicles';
-import { GarageSelection, PillarId, Product } from '../types';
+import { PILLARS } from '../data/catalog';
+import { VEHICLE_MAKES } from '../data/vehicles';
+import { GarageSelection, PillarId, Product, VehicleOption } from '../types';
 import { ProductCard } from './ProductCard';
 
 interface ShopCatalogViewProps {
   activePillar: PillarId;
   garage: GarageSelection | null;
+  products: Product[];
+  vehicles: VehicleOption[];
   searchQuery: string;
   onClearSearch: () => void;
   onChangePillar: (pillar: PillarId) => void;
@@ -19,6 +21,8 @@ interface ShopCatalogViewProps {
 export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
   activePillar,
   garage,
+  products,
+  vehicles,
   searchQuery,
   onClearSearch,
   onChangePillar,
@@ -35,7 +39,7 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
   const activePillarMeta = PILLARS.find((p) => p.id === activePillar);
 
   const filteredProducts = useMemo(() => {
-    let list = [...PRODUCTS];
+    let list = [...products];
 
     if (activePillar !== 'all') {
       list = list.filter((p) => p.pillar === activePillar);
@@ -48,7 +52,7 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
       });
     } else if (makeFilter !== 'All') {
       const makeVehicleIds = new Set(
-        VEHICLES.filter((v) => v.make === makeFilter).map((v) => v.id)
+        vehicles.filter((v) => v.make === makeFilter).map((v) => v.id)
       );
       list = list.filter(
         (p) =>
@@ -72,7 +76,7 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
     if (sortBy === 'price-desc') list.sort((a, b) => b.price - a.price);
 
     return list;
-  }, [activePillar, garage, onlyFitMyCar, includeUniversal, makeFilter, maxPrice, searchQuery, sortBy]);
+  }, [products, vehicles, activePillar, garage, onlyFitMyCar, includeUniversal, makeFilter, maxPrice, searchQuery, sortBy]);
 
   return (
     <div className="bg-white min-h-[75vh]">

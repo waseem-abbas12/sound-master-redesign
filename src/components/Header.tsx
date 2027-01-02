@@ -11,9 +11,7 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
-import { PRODUCTS } from '../data/catalog';
-import { VEHICLES } from '../data/vehicles';
-import { GarageSelection, PageView, PillarId, Product } from '../types';
+import { GarageSelection, PageView, PillarId, Product, VehicleOption } from '../types';
 import { formatPKR } from '../utils/format';
 
 interface HeaderProps {
@@ -22,6 +20,8 @@ interface HeaderProps {
   garage: GarageSelection | null;
   cartCount: number;
   searchQuery: string;
+  products: Product[];
+  vehicles: VehicleOption[];
   onSearchSubmit: (query: string) => void;
   onSelectProduct: (product: Product) => void;
   onSelectVehicleById: (vehicleId: string) => void;
@@ -39,6 +39,8 @@ export const Header: React.FC<HeaderProps> = ({
   garage,
   cartCount,
   searchQuery,
+  products,
+  vehicles,
   onSearchSubmit,
   onSelectProduct,
   onSelectVehicleById,
@@ -82,17 +84,17 @@ export const Header: React.FC<HeaderProps> = ({
 
   const { matchedVehicles, matchedProducts } = useMemo(() => {
     const q = localQuery.trim().toLowerCase();
-    const vehicles = q
-      ? VEHICLES.filter((v) =>
+    const vehList = q
+      ? vehicles.filter((v) =>
           `${v.make} ${v.model} ${v.generation}`.toLowerCase().includes(q)
         ).slice(0, 4)
-      : VEHICLES.filter((v) => v.popular).slice(0, 4);
+      : vehicles.filter((v) => v.popular).slice(0, 4);
 
     let prods = q
-      ? PRODUCTS.filter((p) =>
+      ? products.filter((p) =>
           `${p.title} ${p.microSpec} ${p.subCategory} ${p.brand}`.toLowerCase().includes(q)
         )
-      : PRODUCTS.slice(0, 4);
+      : products.slice(0, 4);
 
     if (garage) {
       prods = [...prods].sort((a, b) => {
@@ -110,8 +112,8 @@ export const Header: React.FC<HeaderProps> = ({
       });
     }
 
-    return { matchedVehicles: vehicles, matchedProducts: prods.slice(0, 4) };
-  }, [localQuery, garage]);
+    return { matchedVehicles: vehList, matchedProducts: prods.slice(0, 4) };
+  }, [localQuery, garage, vehicles, products]);
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();

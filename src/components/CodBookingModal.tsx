@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  AlertCircle,
+  ArrowRight,
   Calendar,
   CheckCircle2,
   MapPin,
@@ -9,6 +11,7 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
+import { createOrder } from '../api/client';
 import { CartItem, GarageSelection } from '../types';
 import { formatPKR } from '../utils/format';
 
@@ -19,6 +22,7 @@ interface CodBookingModalProps {
   fulfillmentMode: 'cod' | 'f10-install';
   onClose: () => void;
   onOrderConfirmed: () => void;
+  onTrackCreatedOrder: (orderNo: string) => void;
 }
 
 const PAKISTAN_CITIES = [
@@ -42,6 +46,7 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
   fulfillmentMode,
   onClose,
   onOrderConfirmed,
+  onTrackCreatedOrder,
 }) => {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -52,7 +57,22 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
   );
   const [slotWindow, setSlotWindow] = useState('Today · 2:00 PM – 5:00 PM');
   const [agreedTerms, setAgreedTerms] = useState(true);
-  const [submittedOrderNo, setSubmittedOrderNo] = useState<string | null>(null);
+
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [confirmedOrder, setConfirmedOrder] = useState<{
+    orderNo: string;
+    courier: string;
+    trackingCn: string;
+    total: number;
+    snapshotSummary: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (garage && !vehicleConfirm) {
+      setVehicleConfirm(`${garage.make} ${garage.model} (${garage.generation})`);
+    }
+  }, [garage, vehicleConfirm]);
 
   if (!open) return null;
 
@@ -60,23 +80,64 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
   const shipping = fulfillmentMode === 'f10-install' || subtotal >= 7500 ? 0 : 350;
   const total = subtotal + shipping;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const orderNum = `SM-${Math.floor(104200 + Math.random() * 89000)}`;
-    setSubmittedOrderNo(orderNum);
-    onOrderConfirmed();
+    if (submitting || items.length === 0) return;
+
+    setSubmitting(true);
+    setError(null);
+    try {
+      const snapshotSummary = items.map((i) => `${i.title} x${i.qty}`).join(', ');
+      const res = await createOrder({
+        customerName: name,
+        customerPhone: phone,
+        city,
+        address: fulfillmentMode === 'f10-install' ? 'F-10 Studio Installation' : address,
+        vehicleConfirm,
+        fulfillmentMode,
+        slotWindow: fulfillmentMode === 'f10-install' ? slotWindow : undefined,
+        items: items.map((i) => ({
+          productId: i.productId,
+          variantId: i.variantId,
+          qty: i.qty,
+          audioTrim: i.audioTrim,
+        })),
+      });
+
+      setConfirmedOrder({
+        orderNo: res.order.orderNo,
+        courier: res.order.courier,
+        trackingCn: res.order.trackingCn,
+        total: res.order.total,
+        snapshotSummary,
+      });
+      onOrderConfirmed();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to place order. Please check inputs.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const whatsappSummaryHref = `https://wa.me/923444555572?text=${encodeURIComponent(
-    `Assalam-o-Alaikum Sound Master! Order ${submittedOrderNo || ''}\n` +
+    `Assalam-o-Alaikum Sound Master! Order ${confirmedOrder?.orderNo || ''}\n` +
+      `Tracking CN: ${confirmedOrder?.trackingCn || ''} (${confirmedOrder?.courier || ''})\n` +
       `Mode: ${fulfillmentMode === 'f10-install' ? `F-10 Studio Install (${slotWindow})` : `Nationwide COD (${city})`}\n` +
       `Name: ${name}\nPhone: ${phone}\nVehicle: ${vehicleConfirm}\n` +
-      `Items: ${items.map((i) => `${i.title} x${i.qty}`).join(', ')}\nTotal: ${formatPKR(total)}`
+      `Items: ${confirmedOrder?.snapshotSummary || ''}\nTotal: ${formatPKR(
+        confirmedOrder?.total ?? total
+      )}`
   )}`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="fixed inset-0 bg-black/65 backdrop-blur-xs" onClick={onClose} />
+      <div
+        className="fixed inset-0 bg-black/65 backdrop-blur-xs"
+        onClick={() => {
+          setConfirmedOrder(null);
+          onClose();
+        }}
+      />
 
       <div className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-[#E5E5EA] overflow-hidden max-h-[92vh] flex flex-col">
         {/* Top Bar */}
@@ -89,8 +150,8 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
             )}
             <div>
               <h2 className="font-display font-bold text-base">
-                {submittedOrderNo
-                  ? `Order Confirmed — ${submittedOrderNo}`
+                {confirmedOrder
+                  ? `Order Saved — ${confirmedOrder.orderNo}`
                   : fulfillmentMode === 'f10-install'
                   ? 'Reserve F-10 Markaz Studio Bay'
                   : '1-Step Cash on Delivery Checkout'}
@@ -104,7 +165,7 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
           </div>
           <button
             onClick={() => {
-              setSubmittedOrderNo(null);
+              setConfirmedOrder(null);
               onClose();
             }}
             className="p-1.5 rounded-full hover:bg-white/10 cursor-pointer"
@@ -113,23 +174,31 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
           </button>
         </div>
 
-        {submittedOrderNo ? (
+        {confirmedOrder ? (
           <div className="p-6 sm:p-8 text-center space-y-5 overflow-y-auto">
             <div className="w-16 h-16 rounded-full bg-[#F0FDFA] border border-[#0F766E]/30 flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-8 h-8 text-[#0F766E]" />
             </div>
             <div>
-              <h3 className="font-display font-bold text-2xl text-[#161618]">
+              <h3 className="font-display font-bold text-2xl text-[#141416]">
                 Thank You, {name || 'Driver'}!
               </h3>
               <p className="text-sm text-[#6E6E73] mt-1">
-                Order <span className="font-mono font-bold text-[#161618]">{submittedOrderNo}</span> has been logged for{' '}
-                <span className="font-semibold text-[#161618]">{vehicleConfirm || 'your vehicle'}</span>.
+                Order <span className="font-mono-tech font-bold text-[#141416]">{confirmedOrder.orderNo}</span>{' '}
+                is saved in our database for{' '}
+                <span className="font-semibold text-[#141416]">{vehicleConfirm}</span>.
               </p>
+              <div className="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5F5F7] border border-[#E5E5EA] font-mono-tech text-xs text-[#141416]">
+                <span>{confirmedOrder.courier}</span>
+                <span>·</span>
+                <span>CN: {confirmedOrder.trackingCn}</span>
+                <span>·</span>
+                <span className="font-bold">{formatPKR(confirmedOrder.total)}</span>
+              </div>
             </div>
 
             <div className="p-4 rounded-2xl bg-[#F5F5F7] border border-[#E5E5EA] text-left text-xs space-y-1.5">
-              <div className="font-bold text-[#161618]">What Happens Next:</div>
+              <div className="font-bold text-[#141416]">What Happens Next:</div>
               {fulfillmentMode === 'f10-install' ? (
                 <>
                   <div>1. Your bay slot ({slotWindow}) is reserved at F-10 Markaz.</div>
@@ -139,13 +208,25 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
               ) : (
                 <>
                   <div>1. Our F-10 technician confirms your car model/year on WhatsApp within 15 mins.</div>
-                  <div>2. Electronics orders receive a live bench-test video before PostEx/TCS pickup.</div>
-                  <div>3. Track live milestones directly on our Track Order page.</div>
+                  <div>2. Electronics orders receive a live bench-test video before {confirmedOrder.courier} pickup.</div>
+                  <div>3. Track live milestones directly on our Track Order page anytime.</div>
                 </>
               )}
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
+              <button
+                onClick={() => {
+                  const ord = confirmedOrder.orderNo;
+                  setConfirmedOrder(null);
+                  onClose();
+                  onTrackCreatedOrder(ord);
+                }}
+                className="flex-1 py-3.5 px-5 rounded-full bg-[#141416] hover:bg-[#8F6A05] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                Track Order Live
+                <ArrowRight className="w-4 h-4" />
+              </button>
               <a
                 href={whatsappSummaryHref}
                 target="_blank"
@@ -153,22 +234,20 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
                 className="flex-1 py-3.5 px-5 rounded-full bg-[#0F766E] hover:bg-[#0d645d] text-white font-semibold text-sm inline-flex items-center justify-center gap-2"
               >
                 <MessageCircle className="w-4 h-4" />
-                Send Order to WhatsApp
+                Send to WhatsApp
               </a>
-              <button
-                onClick={() => {
-                  setSubmittedOrderNo(null);
-                  onClose();
-                }}
-                className="py-3.5 px-5 rounded-full border border-[#E5E5EA] font-semibold text-sm text-[#161618] cursor-pointer"
-              >
-                Continue Exploring
-              </button>
             </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4">
-            {/* Compact Item Summary With Clean Thumbnail */}
+            {error && (
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-[#D92D20] flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            {/* Compact Item Summary */}
             <div className="p-3 rounded-2xl bg-[#F5F5F7] border border-[#E5E5EA] flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <img
@@ -177,7 +256,7 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
                   className="w-14 h-14 rounded-xl bg-[#EAEAEF] object-cover border border-[#E5E5EA] shrink-0"
                 />
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-[#161618] truncate">
+                  <div className="text-xs font-semibold text-[#141416] truncate">
                     {items.length === 1
                       ? items[0].title
                       : `${items[0].title} + ${items.length - 1} more`}
@@ -187,14 +266,14 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
                   </div>
                 </div>
               </div>
-              <div className="text-sm font-bold tabular-nums text-[#161618] shrink-0">
+              <div className="text-sm font-bold tabular-nums text-[#141416] shrink-0">
                 {formatPKR(total)}
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-xs font-semibold text-[#161618] mb-1">
+                <label className="block text-xs font-semibold text-[#141416] mb-1">
                   Full Name *
                 </label>
                 <input
@@ -203,11 +282,11 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Hamza Tariq"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E5EA] text-sm focus:outline-none focus:border-[#161618]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E5EA] text-sm focus:outline-none focus:border-[#141416]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#161618] mb-1">
+                <label className="block text-xs font-semibold text-[#141416] mb-1">
                   WhatsApp Mobile *
                 </label>
                 <input
@@ -216,14 +295,13 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="03XX-XXXXXXX"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E5EA] text-sm focus:outline-none focus:border-[#161618]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E5EA] text-sm focus:outline-none focus:border-[#141416]"
                 />
               </div>
             </div>
 
-            {/* Mandatory Vehicle Verification Box */}
             <div>
-              <label className="block text-xs font-semibold text-[#161618] mb-1">
+              <label className="block text-xs font-semibold text-[#141416] mb-1">
                 Confirm Your Car Make, Model &amp; Year *
               </label>
               <input
@@ -242,13 +320,13 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
             {fulfillmentMode === 'cod' ? (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
-                  <label className="block text-xs font-semibold text-[#161618] mb-1">
+                  <label className="block text-xs font-semibold text-[#141416] mb-1">
                     City *
                   </label>
                   <select
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-[#E5E5EA] text-sm bg-white focus:outline-none focus:border-[#161618]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-[#E5E5EA] text-sm bg-white focus:outline-none focus:border-[#141416]"
                   >
                     {PAKISTAN_CITIES.map((c) => (
                       <option key={c} value={c}>
@@ -258,7 +336,7 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
                   </select>
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#161618] mb-1">
+                  <label className="block text-xs font-semibold text-[#141416] mb-1">
                     Delivery Street Address *
                   </label>
                   <input
@@ -267,13 +345,13 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="House, Street, Sector / Phase"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E5EA] text-sm focus:outline-none focus:border-[#161618]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E5EA] text-sm focus:outline-none focus:border-[#141416]"
                   />
                 </div>
               </div>
             ) : (
               <div>
-                <label className="block text-xs font-semibold text-[#161618] mb-1">
+                <label className="block text-xs font-semibold text-[#141416] mb-1">
                   Preferred F-10 Bay Installation Window *
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -289,7 +367,7 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
                       className={`p-2.5 rounded-xl border text-xs font-medium text-left flex items-center gap-1.5 cursor-pointer ${
                         slotWindow === slot
                           ? 'border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]'
-                          : 'border-[#E5E5EA] text-[#161618]'
+                          : 'border-[#E5E5EA] text-[#141416]'
                       }`}
                     >
                       <Calendar className="w-3.5 h-3.5 shrink-0" />
@@ -304,14 +382,13 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
               </div>
             )}
 
-            {/* Clean Zero-Overlap Terms Checkbox */}
             <label className="flex items-start gap-2.5 text-xs text-[#6E6E73] cursor-pointer pt-1">
               <input
                 type="checkbox"
                 checked={agreedTerms}
                 onChange={(e) => setAgreedTerms(e.target.checked)}
                 required
-                className="mt-0.5 accent-[#161618]"
+                className="mt-0.5 accent-[#141416]"
               />
               <span>
                 I confirm my vehicle details and agree to Sound Master&apos;s 7-Day Fitment Match Guarantee &amp; transparent warranty terms.
@@ -320,10 +397,13 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
 
             <button
               type="submit"
-              className="w-full py-4 px-6 rounded-full bg-[#161618] hover:bg-[#8F6A05] text-white font-display font-semibold text-sm sm:text-base transition-colors cursor-pointer flex items-center justify-center gap-2"
+              disabled={submitting}
+              className="w-full py-4 px-6 rounded-full bg-[#141416] hover:bg-[#8F6A05] disabled:opacity-50 text-white font-display font-semibold text-sm sm:text-base transition-colors cursor-pointer flex items-center justify-center gap-2"
             >
               <ShieldCheck className="w-4 h-4 text-[#E8C868]" />
-              {fulfillmentMode === 'f10-install'
+              {submitting
+                ? 'Saving Order to Studio Database...'
+                : fulfillmentMode === 'f10-install'
                 ? `Confirm F-10 Bay Booking — ${formatPKR(total)}`
                 : `Confirm COD Order — ${formatPKR(total)}`}
             </button>

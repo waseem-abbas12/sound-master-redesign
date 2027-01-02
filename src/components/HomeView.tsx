@@ -11,13 +11,9 @@ import {
   Star,
   Wrench,
 } from 'lucide-react';
-import {
-  BUNDLE_PACKS,
-  PILLARS,
-  PRODUCTS,
-  STUDIO_TESTIMONIALS,
-} from '../data/catalog';
-import { VEHICLE_MAKES, VEHICLES } from '../data/vehicles';
+import { submitReview } from '../api/client';
+import { PILLARS } from '../data/catalog';
+import { VEHICLE_MAKES } from '../data/vehicles';
 import {
   BundlePack,
   GarageSelection,
@@ -25,6 +21,8 @@ import {
   PillarId,
   Product,
   ProductVariant,
+  ReviewRecord,
+  VehicleOption,
 } from '../types';
 import { formatPKR } from '../utils/format';
 import { BeforeAfterSlider } from './BeforeAfterSlider';
@@ -34,6 +32,11 @@ import { StudioImage } from './StudioImage';
 
 interface HomeViewProps {
   garage: GarageSelection | null;
+  products: Product[];
+  bundles: BundlePack[];
+  reviews: ReviewRecord[];
+  vehicles: VehicleOption[];
+  onReviewCreated: () => void;
   onSelectGarage: (selection: GarageSelection) => void;
   onNavigate: (view: PageView, pillar?: PillarId) => void;
   onOpenGarage: () => void;
@@ -81,6 +84,11 @@ const WORKSHOP_STEPS = [
 
 export const HomeView: React.FC<HomeViewProps> = ({
   garage,
+  products,
+  bundles,
+  reviews,
+  vehicles,
+  onReviewCreated,
   onSelectGarage,
   onNavigate,
   onOpenGarage,
@@ -91,33 +99,40 @@ export const HomeView: React.FC<HomeViewProps> = ({
 }) => {
   const [heroMake, setHeroMake] = useState('Haval');
   const [heroVehicleId, setHeroVehicleId] = useState('haval-h6-25-27');
+  const [showReviewForm, setShowReviewForm] = useState(false);
+  const [revName, setRevName] = useState('');
+  const [revCity, setRevCity] = useState('Islamabad');
+  const [revCar, setRevCar] = useState('');
+  const [revService, setRevService] = useState('');
+  const [revQuote, setRevQuote] = useState('');
+  const [revSaving, setRevSaving] = useState(false);
 
   const modelsForHeroMake = useMemo(
-    () => VEHICLES.filter((v) => v.make === heroMake),
-    [heroMake]
+    () => vehicles.filter((v) => v.make === heroMake),
+    [heroMake, vehicles]
   );
 
   const featuredProducts = useMemo(() => {
     if (garage) {
-      const matched = PRODUCTS.filter(
+      const matched = products.filter(
         (p) =>
           p.compatibleVehicles !== 'universal' &&
           p.compatibleVehicles.includes(garage.vehicleId)
       );
-      const rest = PRODUCTS.filter((p) => !matched.includes(p));
+      const rest = products.filter((p) => !matched.includes(p));
       return [...matched, ...rest].slice(0, 8);
     }
-    return PRODUCTS.filter((p) => p.isFeatured).slice(0, 8);
-  }, [garage]);
+    return products.filter((p) => p.isFeatured).slice(0, 8);
+  }, [garage, products]);
 
   const handleHeroMakeChange = (make: string) => {
     setHeroMake(make);
-    const first = VEHICLES.find((v) => v.make === make);
+    const first = vehicles.find((v) => v.make === make);
     if (first) setHeroVehicleId(first.id);
   };
 
   const handleHeroLockVehicle = () => {
-    const v = VEHICLES.find((veh) => veh.id === heroVehicleId);
+    const v = vehicles.find((veh) => veh.id === heroVehicleId);
     if (!v) return;
     onSelectGarage({
       vehicleId: v.id,
@@ -130,7 +145,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   };
 
   const handleMarqueClick = (vehicleId: string) => {
-    const v = VEHICLES.find((veh) => veh.id === vehicleId);
+    const v = vehicles.find((veh) => veh.id === vehicleId);
     if (!v) return;
     onSelectGarage({
       vehicleId: v.id,
@@ -140,6 +155,30 @@ export const HomeView: React.FC<HomeViewProps> = ({
       trim: v.trims[0],
     });
     onNavigate('shop', 'all');
+  };
+
+  const handleSubmitReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (revSaving) return;
+    setRevSaving(true);
+    try {
+      await submitReview({
+        name: revName,
+        city: revCity,
+        car: revCar,
+        service: revService,
+        rating: 5,
+        quote: revQuote,
+      });
+      setShowReviewForm(false);
+      setRevName('');
+      setRevCar('');
+      setRevService('');
+      setRevQuote('');
+      onReviewCreated();
+    } finally {
+      setRevSaving(false);
+    }
   };
 
   return (
@@ -490,7 +529,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {BUNDLE_PACKS.map((bundle) => {
+            {bundles.map((bundle) => {
               const savings = bundle.individualPrice - bundle.bundlePrice;
               return (
                 <div
@@ -624,16 +663,75 @@ export const HomeView: React.FC<HomeViewProps> = ({
               Real Builds. Zero Fake Urgency.
             </h2>
           </div>
-          <button
-            onClick={onOpenGarage}
-            className="text-xs font-semibold text-[#0F766E] hover:underline cursor-pointer self-start sm:self-auto"
-          >
-            Select Your Car to Match Builds →
-          </button>
+          <div className="flex items-center gap-4 self-start sm:self-auto">
+            <button
+              onClick={() => setShowReviewForm((v) => !v)}
+              className="px-4 py-2 rounded-full bg-[#141416] text-white text-xs font-semibold cursor-pointer"
+            >
+              {showReviewForm ? 'Close Form' : '+ Leave Review'}
+            </button>
+            <button
+              onClick={onOpenGarage}
+              className="text-xs font-semibold text-[#0F766E] hover:underline cursor-pointer"
+            >
+              Match Builds →
+            </button>
+          </div>
         </div>
 
+        {showReviewForm && (
+          <form
+            onSubmit={handleSubmitReview}
+            className="mb-8 p-6 rounded-3xl bg-[#F5F5F7] border border-[#E5E5EA] grid grid-cols-1 sm:grid-cols-2 gap-3"
+          >
+            <input
+              required
+              placeholder="Your Name"
+              value={revName}
+              onChange={(e) => setRevName(e.target.value)}
+              className="px-4 py-2.5 rounded-xl bg-white border border-[#E5E5EA] text-xs sm:text-sm"
+            />
+            <input
+              required
+              placeholder="City (e.g. Islamabad / Lahore)"
+              value={revCity}
+              onChange={(e) => setRevCity(e.target.value)}
+              className="px-4 py-2.5 rounded-xl bg-white border border-[#E5E5EA] text-xs sm:text-sm"
+            />
+            <input
+              required
+              placeholder="Vehicle (e.g. 2025 Haval H6 HEV)"
+              value={revCar}
+              onChange={(e) => setRevCar(e.target.value)}
+              className="px-4 py-2.5 rounded-xl bg-white border border-[#E5E5EA] text-xs sm:text-sm"
+            />
+            <input
+              required
+              placeholder="Upgrade Installed (e.g. CarPlay AI Box + TPE Mats)"
+              value={revService}
+              onChange={(e) => setRevService(e.target.value)}
+              className="px-4 py-2.5 rounded-xl bg-white border border-[#E5E5EA] text-xs sm:text-sm"
+            />
+            <textarea
+              required
+              rows={2}
+              placeholder="Share your honest experience with fitment, install quality, or delivery..."
+              value={revQuote}
+              onChange={(e) => setRevQuote(e.target.value)}
+              className="sm:col-span-2 px-4 py-2.5 rounded-xl bg-white border border-[#E5E5EA] text-xs sm:text-sm"
+            />
+            <button
+              type="submit"
+              disabled={revSaving}
+              className="sm:col-span-2 py-3 rounded-full bg-[#0F766E] text-white text-xs sm:text-sm font-semibold cursor-pointer"
+            >
+              {revSaving ? 'Publishing to Database...' : 'Publish Verified Review'}
+            </button>
+          </form>
+        )}
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {STUDIO_TESTIMONIALS.map((t) => (
+          {reviews.slice(0, 6).map((t) => (
             <div
               key={t.name}
               className="p-6 rounded-3xl bg-[#F5F5F7] border border-[#E5E5EA] flex flex-col justify-between space-y-5"

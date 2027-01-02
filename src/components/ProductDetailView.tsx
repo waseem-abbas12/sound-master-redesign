@@ -11,14 +11,14 @@ import {
   Truck,
   Wrench,
 } from 'lucide-react';
-import { PRODUCTS } from '../data/catalog';
-import { VEHICLES } from '../data/vehicles';
-import { GarageSelection, Product, ProductVariant } from '../types';
+import { GarageSelection, Product, ProductVariant, VehicleOption } from '../types';
 import { calcDiscountPct, formatPKR } from '../utils/format';
 import { ProductCard } from './ProductCard';
 
 interface ProductDetailViewProps {
   product: Product;
+  products: Product[];
+  vehicles: VehicleOption[];
   garage: GarageSelection | null;
   onBack: () => void;
   onOpenGarage: () => void;
@@ -34,6 +34,8 @@ interface ProductDetailViewProps {
 
 export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
   product,
+  products,
+  vehicles,
   garage,
   onBack,
   onOpenGarage,
@@ -72,16 +74,16 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
     if (product.compatibleVehicles === 'universal') return 'All Modern Vehicles (Universal Fit)';
     return product.compatibleVehicles
       .map((id) => {
-        const v = VEHICLES.find((veh) => veh.id === id);
+        const v = vehicles.find((veh) => veh.id === id);
         return v ? `${v.make} ${v.model} (${v.years})` : id;
       })
       .slice(0, 4)
       .join(' · ');
-  }, [product.compatibleVehicles]);
+  }, [product.compatibleVehicles, vehicles]);
 
   // Strict Vehicle + Price Guardrail Cross-Sells (never show Rs.185k screens on Cultus mats!)
   const matchedCrossSells = useMemo(() => {
-    return PRODUCTS.filter((p) => {
+    return products.filter((p) => {
       if (p.id === product.id) return false;
       if (product.pdpType === 'fitment' && p.price > product.price * 3.5 && p.price > 50000) {
         return false;
@@ -100,7 +102,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
       }
       return true;
     }).slice(0, 3);
-  }, [product, garage]);
+  }, [product, products, garage]);
 
   const whatsappHref = `https://wa.me/923444555572?text=${encodeURIComponent(
     `Assalam-o-Alaikum Sound Master, I want to verify fitment for: ${product.title} (${selectedVariant.label}, SKU: ${selectedVariant.sku})${
