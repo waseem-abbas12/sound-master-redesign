@@ -57,17 +57,6 @@ interface HomeViewProps {
   ) => void;
 }
 
-const FEATURED_MARQUES = [
-  { name: 'BYD', tag: 'Atto 3 · Shark 6', id: 'byd-atto3-24-27' },
-  { name: 'Haval', tag: 'H6 HEV · Jolion', id: 'haval-h6-25-27' },
-  { name: 'Deepal', tag: 'S07 · S05 REEV', id: 'deepal-s07-24-27' },
-  { name: 'GWM Tank', tag: 'Tank 500 PHEV', id: 'gwm-tank500-25-27' },
-  { name: 'Toyota', tag: 'LC200 · Fortuner · Revo', id: 'toyota-lc200-16-21' },
-  { name: 'Honda', tag: 'Civic XI · RS', id: 'honda-civic-xi-22-26' },
-  { name: 'Suzuki', tag: 'Cultus · Swift', id: 'suzuki-cultus-17-26' },
-  { name: 'Changan', tag: 'Oshan X7 · Alsvin', id: 'changan-oshan-x7-22-26' },
-];
-
 const WORKSHOP_STEPS = [
   {
     step: '01',
@@ -174,19 +163,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
   const handleHeroLockVehicle = () => {
     const v = vehicles.find((veh) => veh.id === heroVehicleId);
-    if (!v) return;
-    onSelectGarage({
-      vehicleId: v.id,
-      make: v.make,
-      model: v.model,
-      generation: v.generation,
-      trim: v.trims[0],
-    });
-    onNavigate('shop', 'all');
-  };
-
-  const handleMarqueClick = (vehicleId: string) => {
-    const v = vehicles.find((veh) => veh.id === vehicleId);
     if (!v) return;
     onSelectGarage({
       vehicleId: v.id,
@@ -334,22 +310,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
         </div>
 
-        {/* Interactive Vehicle Marque Strip */}
-        <div className="relative border-t border-white/10 bg-black/55 backdrop-blur-md">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center gap-2.5 overflow-x-auto no-scrollbar">
-            <span className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-white/50 shrink-0">
-              Studios:
-            </span>
-            {FEATURED_MARQUES.map((m) => (
-              <button
-                key={m.name}
-                onClick={() => handleMarqueClick(m.id)}
-                className="px-3.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-[#C99A1C] hover:text-[#07080A] border border-white/10 text-xs font-semibold text-white/90 transition-all cursor-pointer shrink-0 inline-flex items-center gap-2"
-              >
-                <span>{m.name}</span>
-                <span className="text-[10px] opacity-60 hidden sm:inline">{m.tag}</span>
-              </button>
-            ))}
+        {/* Architectural Studio Promise Marquee Ticker */}
+        <div className="relative border-t border-white/10 bg-black/65 backdrop-blur-md">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4 overflow-x-auto no-scrollbar font-mono-tech text-[10px] tracking-[0.16em] text-[#E8C868]/90 uppercase">
+            <span className="shrink-0">● ZERO WIRES CUT</span>
+            <span className="text-white/25 shrink-0">|</span>
+            <span className="shrink-0">PIN-TO-PIN OEM COUPLERS</span>
+            <span className="text-white/25 shrink-0">|</span>
+            <span className="shrink-0">1-YEAR F-10 STUDIO WARRANTY</span>
+            <span className="text-white/25 shrink-0">|</span>
+            <span className="shrink-0">PRE-DISPATCH BENCH TEST VIDEO</span>
+            <span className="text-white/25 shrink-0">|</span>
+            <span className="shrink-0">NATIONWIDE VERIFIED COD</span>
           </div>
         </div>
       </section>

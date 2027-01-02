@@ -181,10 +181,11 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => handleNav('home')}
               className="flex items-center gap-2 text-left group cursor-pointer shrink-0"
             >
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#0B0C0E] flex items-center justify-center border border-[#C99A1C]/40 shadow-sm group-hover:border-[#C99A1C] transition-colors shrink-0">
-                <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-5 sm:h-5 text-[#C99A1C]" fill="none" stroke="currentColor" strokeWidth="1.9">
-                  <path d="M4 16L7 7L12 12L17 7L20 16H4Z" strokeLinejoin="round" />
-                  <path d="M5 19H19" strokeLinecap="round" />
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#18191E] to-[#07080A] flex items-center justify-center border border-[#C99A1C]/60 shadow-sm group-hover:border-[#E8C868] transition-colors shrink-0">
+                <svg viewBox="0 0 28 28" className="w-5 h-5 text-[#E8C868]" fill="none" stroke="currentColor" strokeWidth="1.9">
+                  <path d="M5 18L8 9L14 14L20 9L23 18H5Z" strokeLinejoin="round" />
+                  <path d="M6 22H22" strokeLinecap="round" />
+                  <path d="M14 5V8M9 6.5L10.5 8.5M19 6.5L17.5 8.5" strokeLinecap="round" opacity="0.85" />
                 </svg>
               </div>
               <div className="leading-none">
