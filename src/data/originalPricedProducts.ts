@@ -5,9 +5,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-1-havalh6hev",
     "handle": "haval-h6-hev-txr-floor-matts",
     "title": "Haval H6 Facelift 2025–2026 TXR Floor Mats",
-    "microSpec": "Haval · TPE All-Weather Floor Mats · Verified F-10 Stock",
-    "pillar": "interior-protection",
-    "subCategory": "TPE All-Weather Floor Mats",
+    "microSpec": "Haval · Floor Mats (5D / 7D / 9D / TPE / Latex) · Verified F-10 Stock",
+    "pillar": "interior-accessories",
+    "subCategory": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
     "pdpType": "fitment",
     "brand": "Sound Master · Haval",
     "price": 18500,
@@ -20,20 +20,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
       "haval-h6-25-27",
       "haval-h6-21-24"
     ],
+    "weightKg": 4.2,
+    "shippingTier": "bulky_mats",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": true,
     "badge": "Flash Deal",
-    "summary": "Genuine Haval H6 Facelift 2025–2026 TXR Floor Mats from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Haval H6 Facelift 2025–2026 TXR Floor Mats from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Haval prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "TPE All-Weather Floor Mats",
+      "Category": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
       "Vehicle Make": "Haval",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "4.2 kg (bulky_mats)"
     },
     "inTheBox": [
       "Haval H6 Facelift 2025–2026 TXR Floor Mats",
@@ -56,9 +58,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-2-f09f9a97",
     "handle": "sm-f09f9a97-2",
     "title": "Haval H6 2025–2026 BROWN Centre Console Organizer Tray",
-    "microSpec": "Haval · Screen Protectors & Key Gear · Verified F-10 Stock",
-    "pillar": "interior-protection",
-    "subCategory": "Screen Protectors & Key Gear",
+    "microSpec": "Haval · Consoles, Sunshades & Cabin Comfort · Verified F-10 Stock",
+    "pillar": "interior-accessories",
+    "subCategory": "Consoles, Sunshades & Cabin Comfort",
     "pdpType": "fitment",
     "brand": "Sound Master · Haval",
     "price": 3999,
@@ -71,20 +73,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
       "haval-h6-25-27",
       "haval-h6-21-24"
     ],
+    "weightKg": 0.9,
+    "shippingTier": "standard",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": true,
     "badge": "Flash Deal",
-    "summary": "Genuine Haval H6 2025–2026 BROWN Centre Console Organizer Tray from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Haval H6 2025–2026 BROWN Centre Console Organizer Tray from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Haval prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Screen Protectors & Key Gear",
+      "Category": "Consoles, Sunshades & Cabin Comfort",
       "Vehicle Make": "Haval",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "0.9 kg (standard)"
     },
     "inTheBox": [
       "Haval H6 2025–2026 BROWN Centre Console Organizer Tray",
@@ -107,9 +111,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-3-kiagrandca",
     "handle": "kia-grand-carnival-yp-3rd-gen-2018-2021-ag-door-visor-air-press-wind-deflector-big-12cm-width",
     "title": "Kia Grand Carnival YP (3rd Gen) 2018 -2021 AG Door Visor Air Press Wind Deflector (Big 12cm Width)",
-    "microSpec": "Kia · Window Visors & Air Press · Verified F-10 Stock",
-    "pillar": "exterior-4x4",
-    "subCategory": "Window Visors & Air Press",
+    "microSpec": "Kia · Air Press / Door Visors · Verified F-10 Stock",
+    "pillar": "exterior-accessories",
+    "subCategory": "Air Press / Door Visors",
     "pdpType": "fitment",
     "brand": "Sound Master · Kia",
     "price": 9999,
@@ -120,20 +124,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "kia-carnival-18-25"
     ],
+    "weightKg": 0.9,
+    "shippingTier": "standard",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": true,
     "badge": "Original Stock",
-    "summary": "Genuine Kia Grand Carnival YP (3rd Gen) 2018 -2021 AG Door Visor Air Press Wind Deflector (Big 12cm Width) from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Kia Grand Carnival YP (3rd Gen) 2018 -2021 AG Door Visor Air Press Wind Deflector (Big 12cm Width) from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Kia prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Window Visors & Air Press",
+      "Category": "Air Press / Door Visors",
       "Vehicle Make": "Kia",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "0.9 kg (standard)"
     },
     "inTheBox": [
       "Kia Grand Carnival YP (3rd Gen) 2018 -2021 AG Door Visor Air Pres",
@@ -155,9 +161,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-4-dfskgloryp",
     "handle": "dfsk-glory-pro-txr-premium-sun-visors",
     "title": "DFSK Glory /Pro TXR Premium Sun Visors",
-    "microSpec": "DFSK · Window Visors & Air Press · Verified F-10 Stock",
-    "pillar": "exterior-4x4",
-    "subCategory": "Window Visors & Air Press",
+    "microSpec": "DFSK · Air Press / Door Visors · Verified F-10 Stock",
+    "pillar": "exterior-accessories",
+    "subCategory": "Air Press / Door Visors",
     "pdpType": "fitment",
     "brand": "Sound Master · DFSK",
     "price": 7500,
@@ -166,20 +172,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
       "https://soundmasterisb.pk/cdn/shop/files/WhatsApp-Image-2021-06-19-at-3.45.38-PM-1_2.jpg?v=1773118276&width=800"
     ],
     "compatibleVehicles": "universal",
+    "weightKg": 0.9,
+    "shippingTier": "standard",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": true,
     "badge": "Original Stock",
-    "summary": "Genuine DFSK Glory /Pro TXR Premium Sun Visors from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine DFSK Glory /Pro TXR Premium Sun Visors from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for DFSK prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Window Visors & Air Press",
+      "Category": "Air Press / Door Visors",
       "Vehicle Make": "DFSK",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "0.9 kg (standard)"
     },
     "inTheBox": [
       "DFSK Glory /Pro TXR Premium Sun Visors",
@@ -201,9 +209,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-5-carryboyuti",
     "handle": "carryboy-utility-box-for-toyota-hilux-revo-rocco-vigo-isuzu-d-max",
     "title": "Carryboy Utility Box For Toyota Hilux Revo | Rocco | Vigo | Isuzu D-MaX",
-    "microSpec": "Toyota · 4x4 Off-Road Armor, Snorkels & Racks · Verified F-10 Stock",
-    "pillar": "exterior-4x4",
-    "subCategory": "4x4 Off-Road Armor, Snorkels & Racks",
+    "microSpec": "Toyota · 4x4 Off-Road Armor, Roll Bars & Side Steps · Verified F-10 Stock",
+    "pillar": "exterior-accessories",
+    "subCategory": "4x4 Off-Road Armor, Roll Bars & Side Steps",
     "pdpType": "fitment",
     "brand": "Sound Master · Toyota",
     "price": 59000,
@@ -215,20 +223,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "toyota-revo-16-27"
     ],
+    "weightKg": 7.5,
+    "shippingTier": "heavy_bodykit",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": true,
     "badge": "Flash Deal",
-    "summary": "Genuine Carryboy Utility Box For Toyota Hilux Revo | Rocco | Vigo | Isuzu D-MaX from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Carryboy Utility Box For Toyota Hilux Revo | Rocco | Vigo | Isuzu D-MaX from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Toyota prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "4x4 Off-Road Armor, Snorkels & Racks",
+      "Category": "4x4 Off-Road Armor, Roll Bars & Side Steps",
       "Vehicle Make": "Toyota",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "7.5 kg (heavy_bodykit)"
     },
     "inTheBox": [
       "Carryboy Utility Box For Toyota Hilux Revo | Rocco | Vigo | Isuzu",
@@ -251,9 +261,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-6-carwelcome",
     "handle": "car-welcome-lights",
     "title": "OEM Door Welcome Projector Lights (Set of 2)",
-    "microSpec": "Universal · Ambient Interior & DRL Kits · Verified F-10 Stock",
+    "microSpec": "Universal · Interior Ambient Lighting & DRLs · Verified F-10 Stock",
     "pillar": "lighting-electrical",
-    "subCategory": "Ambient Interior & DRL Kits",
+    "subCategory": "Interior Ambient Lighting & DRLs",
     "pdpType": "tech",
     "brand": "Sound Master Original",
     "price": 11500,
@@ -263,20 +273,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
       "https://soundmasterisb.pk/cdn/shop/files/1000496350.jpg?v=1773116281&width=800"
     ],
     "compatibleVehicles": "universal",
+    "weightKg": 2.2,
+    "shippingTier": "standard",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": true,
     "badge": "Flash Deal",
-    "summary": "Genuine OEM Door Welcome Projector Lights (Set of 2) from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine OEM Door Welcome Projector Lights (Set of 2) from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Universal prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Ambient Interior & DRL Kits",
+      "Category": "Interior Ambient Lighting & DRLs",
       "Vehicle Make": "Universal",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "2.2 kg (standard)"
     },
     "inTheBox": [
       "OEM Door Welcome Projector Lights (Set of 2)",
@@ -299,9 +311,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-7-carparking",
     "handle": "car-parking-camera-universal-adjustable-fitting-nv-colour-hd-guide-lines-f-g-l-metal-housing-black-housing-12v-colour-box-pack-dl-metal-ir-china1080p",
     "title": "Car Parking Camera Universal/Adjustable Fitting Nv Colour/Hd/Guide Lines F/G/L Metal Housing Black Housin",
-    "microSpec": "Universal · Dashcams, 360° Cameras & Parking Sensors · Verified F-10 Stock",
+    "microSpec": "Universal · Dash Cams, 360° Cams & Inflators · Verified F-10 Stock",
     "pillar": "audio-tech",
-    "subCategory": "Dashcams, 360° Cameras & Parking Sensors",
+    "subCategory": "Dash Cams, 360° Cams & Inflators",
     "pdpType": "tech",
     "brand": "Sound Master Original",
     "price": 3499,
@@ -311,20 +323,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
       "https://soundmasterisb.pk/cdn/shop/files/1001731053.jpg?v=1773115919&width=800"
     ],
     "compatibleVehicles": "universal",
+    "weightKg": 0.9,
+    "shippingTier": "standard",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": true,
     "badge": "Flash Deal",
-    "summary": "Genuine Car Parking Camera Universal/Adjustable Fitting Nv Colour/Hd/Guide Lines F/G/L Metal Housing Black Housing 12V Colour Box Pack Dl-Metal Ir (China)1080P from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Car Parking Camera Universal/Adjustable Fitting Nv Colour/Hd/Guide Lines F/G/L Metal Housing Black Housing 12V Colour Box Pack Dl-Metal Ir (China)1080P from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Universal prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Dashcams, 360° Cameras & Parking Sensors",
+      "Category": "Dash Cams, 360° Cams & Inflators",
       "Vehicle Make": "Universal",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "0.9 kg (standard)"
     },
     "inTheBox": [
       "Car Parking Camera Universal/Adjustable Fitting Nv Colour/Hd/Guid",
@@ -347,9 +361,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-8-toyotamark",
     "handle": "toyota-mark-x-tesla-style-ips-display-lcd-multimedia-system-android-model-2005-09",
     "title": "Toyota Mark X Tesla Style IPS Display LCD Multimedia System Android Model 2005-09",
-    "microSpec": "Toyota · Android Multimedia Panels · Verified F-10 Stock",
+    "microSpec": "Toyota · Android LCD Panels & Model Frames · Verified F-10 Stock",
     "pillar": "audio-tech",
-    "subCategory": "Android Multimedia Panels",
+    "subCategory": "Android LCD Panels & Model Frames",
     "pdpType": "tech",
     "brand": "Sound Master · Toyota",
     "price": 110000,
@@ -358,23 +372,23 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "gallery": [
       "https://soundmasterisb.pk/cdn/shop/files/39722.jpg?v=1773379097&width=800"
     ],
-    "compatibleVehicles": [
-      "toyota-prado-10-22"
-    ],
+    "compatibleVehicles": "universal",
+    "weightKg": 2.2,
+    "shippingTier": "standard",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": true,
     "badge": "Flash Deal",
-    "summary": "Genuine Toyota Mark X Tesla Style IPS Display LCD Multimedia System Android Model 2005-09 from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Toyota Mark X Tesla Style IPS Display LCD Multimedia System Android Model 2005-09 from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Toyota prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Android Multimedia Panels",
+      "Category": "Android LCD Panels & Model Frames",
       "Vehicle Make": "Toyota",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "2.2 kg (standard)"
     },
     "inTheBox": [
       "Toyota Mark X Tesla Style IPS Display LCD Multimedia System Andro",
@@ -397,9 +411,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-9-orientechun",
     "handle": "orientech-under-seat-subwoofer",
     "title": "Orientech Under Seat Subwoofer",
-    "microSpec": "Universal · Component Speakers & Audio · Verified F-10 Stock",
+    "microSpec": "Universal · Car Speakers, DSP Amps & Subwoofers · Verified F-10 Stock",
     "pillar": "audio-tech",
-    "subCategory": "Component Speakers & Audio",
+    "subCategory": "Car Speakers, DSP Amps & Subwoofers",
     "pdpType": "tech",
     "brand": "Sound Master Original",
     "price": 38000,
@@ -409,20 +423,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
       "https://soundmasterisb.pk/cdn/shop/files/1001733952.jpg?v=1773199566&width=800"
     ],
     "compatibleVehicles": "universal",
+    "weightKg": 4.2,
+    "shippingTier": "bulky_mats",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": true,
     "badge": "Flash Deal",
-    "summary": "Genuine Orientech Under Seat Subwoofer from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Orientech Under Seat Subwoofer from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Universal prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Component Speakers & Audio",
+      "Category": "Car Speakers, DSP Amps & Subwoofers",
       "Vehicle Make": "Universal",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "4.2 kg (bulky_mats)"
     },
     "inTheBox": [
       "Orientech Under Seat Subwoofer",
@@ -445,9 +461,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-10-toyotahilux",
     "handle": "toyota-hilux-revo-ips-display-android-panel-model-2016-19-6-month-warranty",
     "title": "Toyota Hilux Revo IPS Display Android Panel Model 2016-19",
-    "microSpec": "Toyota · Android Multimedia Panels · Verified F-10 Stock",
+    "microSpec": "Toyota · Android LCD Panels & Model Frames · Verified F-10 Stock",
     "pillar": "audio-tech",
-    "subCategory": "Android Multimedia Panels",
+    "subCategory": "Android LCD Panels & Model Frames",
     "pdpType": "tech",
     "brand": "Sound Master · Toyota",
     "price": 29999,
@@ -458,20 +474,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "toyota-revo-16-27"
     ],
+    "weightKg": 2.2,
+    "shippingTier": "standard",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": true,
     "badge": "Original Stock",
-    "summary": "Genuine Toyota Hilux Revo IPS Display Android Panel Model 2016-19 from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Toyota Hilux Revo IPS Display Android Panel Model 2016-19 from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Toyota prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Android Multimedia Panels",
+      "Category": "Android LCD Panels & Model Frames",
       "Vehicle Make": "Toyota",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "2.2 kg (standard)"
     },
     "inTheBox": [
       "Toyota Hilux Revo IPS Display Android Panel Model 2016-19",
@@ -493,9 +511,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-11-toyotahilux",
     "handle": "toyota-hilux-vigo-android-panel-ips-display",
     "title": "Toyota Hilux Vigo Android Panel IPS Display | HD Multimedia Navigation System Pakistan",
-    "microSpec": "Toyota · Android Multimedia Panels · Verified F-10 Stock",
+    "microSpec": "Toyota · Android LCD Panels & Model Frames · Verified F-10 Stock",
     "pillar": "audio-tech",
-    "subCategory": "Android Multimedia Panels",
+    "subCategory": "Android LCD Panels & Model Frames",
     "pdpType": "tech",
     "brand": "Sound Master · Toyota",
     "price": 26500,
@@ -507,20 +525,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "toyota-revo-16-27"
     ],
+    "weightKg": 2.2,
+    "shippingTier": "standard",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Toyota Hilux Vigo Android Panel IPS Display | HD Multimedia Navigation System Pakistan from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Toyota Hilux Vigo Android Panel IPS Display | HD Multimedia Navigation System Pakistan from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Toyota prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Android Multimedia Panels",
+      "Category": "Android LCD Panels & Model Frames",
       "Vehicle Make": "Toyota",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "2.2 kg (standard)"
     },
     "inTheBox": [
       "Toyota Hilux Vigo Android Panel IPS Display | HD Multimedia Navig",
@@ -543,9 +563,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-12-toyotaland",
     "handle": "toyota-land-cruiser-tesla-style-ips-display-lcd-multimedia-system-android-model-2003-07",
     "title": "Toyota Land Cruiser Tesla Style Multimedia System Android Model 2003-2007",
-    "microSpec": "Toyota · Android Multimedia Panels · Verified F-10 Stock",
+    "microSpec": "Toyota · Android LCD Panels & Model Frames · Verified F-10 Stock",
     "pillar": "audio-tech",
-    "subCategory": "Android Multimedia Panels",
+    "subCategory": "Android LCD Panels & Model Frames",
     "pdpType": "tech",
     "brand": "Sound Master · Toyota",
     "price": 148000,
@@ -555,22 +575,24 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
       "https://soundmasterisb.pk/cdn/shop/files/rn-image_picker_lib_temp_299eeed2-0e08-44bc-9790-7f26e312bc0a.jpg?v=1774448432&width=800"
     ],
     "compatibleVehicles": [
-      "toyota-prado-10-22"
+      "toyota-lc200-16-21"
     ],
+    "weightKg": 2.2,
+    "shippingTier": "standard",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Toyota Land Cruiser Tesla Style Multimedia System Android Model 2003-2007 from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Toyota Land Cruiser Tesla Style Multimedia System Android Model 2003-2007 from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Toyota prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Android Multimedia Panels",
+      "Category": "Android LCD Panels & Model Frames",
       "Vehicle Make": "Toyota",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "2.2 kg (standard)"
     },
     "inTheBox": [
       "Toyota Land Cruiser Tesla Style Multimedia System Android Model 2",
@@ -593,9 +615,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-13-toyotaprado",
     "handle": "toyota-prado-11-inches-tesla-lcd-model-2002-2009-ips-display-multimedia-system-android",
     "title": "Toyota Prado 11 Inches Tesla LCD – Model 2001-2007 | IPS Display Multimedia System Android",
-    "microSpec": "Toyota · Android Multimedia Panels · Verified F-10 Stock",
+    "microSpec": "Toyota · Android LCD Panels & Model Frames · Verified F-10 Stock",
     "pillar": "audio-tech",
-    "subCategory": "Android Multimedia Panels",
+    "subCategory": "Android LCD Panels & Model Frames",
     "pdpType": "tech",
     "brand": "Sound Master · Toyota",
     "price": 115000,
@@ -605,22 +627,24 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
       "https://soundmasterisb.pk/cdn/shop/files/rn-image_picker_lib_temp_e19e87cd-9bda-4bc8-96a9-54dc31f270f2.png?v=1786908583&width=800"
     ],
     "compatibleVehicles": [
-      "toyota-prado-10-22"
+      "toyota-lc200-16-21"
     ],
+    "weightKg": 2.2,
+    "shippingTier": "standard",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Toyota Prado 11 Inches Tesla LCD – Model 2001-2007 | IPS Display Multimedia System Android from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Toyota Prado 11 Inches Tesla LCD – Model 2001-2007 | IPS Display Multimedia System Android from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Toyota prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Android Multimedia Panels",
+      "Category": "Android LCD Panels & Model Frames",
       "Vehicle Make": "Toyota",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "2.2 kg (standard)"
     },
     "inTheBox": [
       "Toyota Prado 11 Inches Tesla LCD – Model 2001-2007 | IPS Display ",
@@ -643,9 +667,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-14-suzukijimny",
     "handle": "suzuki-jimny-2020-front-hamer-bumper-with-loop-heavy-duty-off-road-upgrade",
     "title": "Suzuki Jimny 2020 Front Hamer Bumper With Loop – Heavy-Duty Off-Road Upgrade",
-    "microSpec": "Suzuki · 4x4 Off-Road Armor, Snorkels & Racks · Verified F-10 Stock",
-    "pillar": "exterior-4x4",
-    "subCategory": "4x4 Off-Road Armor, Snorkels & Racks",
+    "microSpec": "Suzuki · 4x4 Off-Road Armor, Roll Bars & Side Steps · Verified F-10 Stock",
+    "pillar": "exterior-accessories",
+    "subCategory": "4x4 Off-Road Armor, Roll Bars & Side Steps",
     "pdpType": "fitment",
     "brand": "Sound Master · Suzuki",
     "price": 75000,
@@ -657,20 +681,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "suzuki-jimny-20-26"
     ],
+    "weightKg": 7.5,
+    "shippingTier": "heavy_bodykit",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Suzuki Jimny 2020 Front Hamer Bumper With Loop – Heavy-Duty Off-Road Upgrade from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Suzuki Jimny 2020 Front Hamer Bumper With Loop – Heavy-Duty Off-Road Upgrade from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Suzuki prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "4x4 Off-Road Armor, Snorkels & Racks",
+      "Category": "4x4 Off-Road Armor, Roll Bars & Side Steps",
       "Vehicle Make": "Suzuki",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "7.5 kg (heavy_bodykit)"
     },
     "inTheBox": [
       "Suzuki Jimny 2020 Front Hamer Bumper With Loop – Heavy-Duty Off-R",
@@ -693,9 +719,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-15-kiasportage",
     "handle": "kia-sportage-front-grill",
     "title": "Kia Sportage Front Grill GT Line Style",
-    "microSpec": "Kia · Body Kits, Spoilers & Diffusers · Verified F-10 Stock",
-    "pillar": "exterior-4x4",
-    "subCategory": "Body Kits, Spoilers & Diffusers",
+    "microSpec": "Kia · Body Kits, Grills & Spoilers · Verified F-10 Stock",
+    "pillar": "exterior-accessories",
+    "subCategory": "Body Kits, Grills & Spoilers",
     "pdpType": "fitment",
     "brand": "Sound Master · Kia",
     "price": 24000,
@@ -707,20 +733,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "kia-sportage-19-26"
     ],
+    "weightKg": 7.5,
+    "shippingTier": "heavy_bodykit",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Kia Sportage Front Grill GT Line Style from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Kia Sportage Front Grill GT Line Style from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Kia prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Body Kits, Spoilers & Diffusers",
+      "Category": "Body Kits, Grills & Spoilers",
       "Vehicle Make": "Kia",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "7.5 kg (heavy_bodykit)"
     },
     "inTheBox": [
       "Kia Sportage Front Grill GT Line Style",
@@ -743,9 +771,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-16-kiasportage",
     "handle": "kia-sportage-l-hev-2025-2026-txr-sunvisor",
     "title": "Kia Sportage L HEV 2025-2026 TXR Sunvisor",
-    "microSpec": "Kia · Window Visors & Air Press · Verified F-10 Stock",
-    "pillar": "exterior-4x4",
-    "subCategory": "Window Visors & Air Press",
+    "microSpec": "Kia · Air Press / Door Visors · Verified F-10 Stock",
+    "pillar": "exterior-accessories",
+    "subCategory": "Air Press / Door Visors",
     "pdpType": "fitment",
     "brand": "Sound Master · Kia",
     "price": 8999,
@@ -757,20 +785,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "kia-sportage-19-26"
     ],
+    "weightKg": 0.9,
+    "shippingTier": "standard",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Kia Sportage L HEV 2025-2026 TXR Sunvisor from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Kia Sportage L HEV 2025-2026 TXR Sunvisor from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Kia prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Window Visors & Air Press",
+      "Category": "Air Press / Door Visors",
       "Vehicle Make": "Kia",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "0.9 kg (standard)"
     },
     "inTheBox": [
       "Kia Sportage L HEV 2025-2026 TXR Sunvisor",
@@ -804,22 +834,25 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
       "https://soundmasterisb.pk/cdn/shop/files/rn-image_picker_lib_temp_2d6bc4df-5d31-4482-9170-50c2ee091518.png?v=1777145148&width=800"
     ],
     "compatibleVehicles": [
-      "byd-shark6-25-27"
+      "byd-shark6-25-27",
+      "byd-atto3-24-27"
     ],
+    "weightKg": 2.2,
+    "shippingTier": "standard",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Original Stock",
-    "summary": "Genuine BYD SHARK 6 Wireless CarPlay Android Auto Adapter – Smart AI Box for Netflix, YouTube, Car Play from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine BYD SHARK 6 Wireless CarPlay Android Auto Adapter – Smart AI Box for Netflix, YouTube, Car Play from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for BYD prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
       "Category": "Wireless CarPlay & AI Boxes",
       "Vehicle Make": "BYD",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "2.2 kg (standard)"
     },
     "inTheBox": [
       "BYD SHARK 6 Wireless CarPlay Android Auto Adapter – Smart AI Box ",
@@ -841,9 +874,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-18-windshields",
     "handle": "windshield-sunshade-umbrella",
     "title": "Foldable UV Windshield Sunshade Umbrella",
-    "microSpec": "Universal · Screen Protectors & Key Gear · Verified F-10 Stock",
-    "pillar": "interior-protection",
-    "subCategory": "Screen Protectors & Key Gear",
+    "microSpec": "Universal · Consoles, Sunshades & Cabin Comfort · Verified F-10 Stock",
+    "pillar": "interior-accessories",
+    "subCategory": "Consoles, Sunshades & Cabin Comfort",
     "pdpType": "fitment",
     "brand": "Sound Master Original",
     "price": 1999,
@@ -853,20 +886,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
       "https://soundmasterisb.pk/cdn/shop/files/1000660209.jpg?v=1773215109&width=800"
     ],
     "compatibleVehicles": "universal",
+    "weightKg": 0.9,
+    "shippingTier": "standard",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Foldable UV Windshield Sunshade Umbrella from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Foldable UV Windshield Sunshade Umbrella from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Universal prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Screen Protectors & Key Gear",
+      "Category": "Consoles, Sunshades & Cabin Comfort",
       "Vehicle Make": "Universal",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "0.9 kg (standard)"
     },
     "inTheBox": [
       "Foldable UV Windshield Sunshade Umbrella",
@@ -889,9 +924,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-19-upgradeyour",
     "handle": "upgrade-your-toyota-raize-with-13-android-multimedia-system",
     "title": "Upgrade Your Toyota Raize with 13” Android Multimedia System",
-    "microSpec": "Toyota · Android Multimedia Panels · Verified F-10 Stock",
+    "microSpec": "Toyota · Android LCD Panels & Model Frames · Verified F-10 Stock",
     "pillar": "audio-tech",
-    "subCategory": "Android Multimedia Panels",
+    "subCategory": "Android LCD Panels & Model Frames",
     "pdpType": "tech",
     "brand": "Sound Master · Toyota",
     "price": 95000,
@@ -901,22 +936,24 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
       "https://soundmasterisb.pk/cdn/shop/files/1002260774.jpg?v=1773214942&width=800"
     ],
     "compatibleVehicles": [
-      "toyota-prado-10-22"
+      "toyota-raize-prius-aqua"
     ],
+    "weightKg": 2.2,
+    "shippingTier": "standard",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Upgrade Your Toyota Raize with 13” Android Multimedia System from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Upgrade Your Toyota Raize with 13” Android Multimedia System from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Toyota prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Android Multimedia Panels",
+      "Category": "Android LCD Panels & Model Frames",
       "Vehicle Make": "Toyota",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "2.2 kg (standard)"
     },
     "inTheBox": [
       "Upgrade Your Toyota Raize with 13” Android Multimedia System",
@@ -939,9 +976,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-20-hyundaitucs",
     "handle": "hyundai-tucson-hev-2025-2026-car-top-cover",
     "title": "Hyundai Tucson HEV 2025–2026 CAR TOP COVER",
-    "microSpec": "Hyundai · Detailing Tools & Chemistry · Verified F-10 Stock",
-    "pillar": "car-care-tools",
-    "subCategory": "Detailing Tools & Chemistry",
+    "microSpec": "Hyundai · Car Top Covers (Microfiber / Waterproof) · Verified F-10 Stock",
+    "pillar": "exterior-accessories",
+    "subCategory": "Car Top Covers (Microfiber / Waterproof)",
     "pdpType": "fitment",
     "brand": "Sound Master · Hyundai",
     "price": 8999,
@@ -953,20 +990,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "hyundai-tucson-20-26"
     ],
+    "weightKg": 4.2,
+    "shippingTier": "bulky_mats",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Hyundai Tucson HEV 2025–2026 CAR TOP COVER from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Hyundai Tucson HEV 2025–2026 CAR TOP COVER from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Hyundai prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Detailing Tools & Chemistry",
+      "Category": "Car Top Covers (Microfiber / Waterproof)",
       "Vehicle Make": "Hyundai",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "4.2 kg (bulky_mats)"
     },
     "inTheBox": [
       "Hyundai Tucson HEV 2025–2026 CAR TOP COVER",
@@ -989,9 +1028,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-21-sportagepre",
     "handle": "sportage-premium-microfiber-micro-fiber-anti-scratch-top-cover-anti-scratch",
     "title": "SPORTAGE Premium Microfiber Microfiber Anti-Scratch Top Cover | Anti Scratch",
-    "microSpec": "Kia · Detailing Tools & Chemistry · Verified F-10 Stock",
-    "pillar": "car-care-tools",
-    "subCategory": "Detailing Tools & Chemistry",
+    "microSpec": "Kia · Car Care, PPF & Detailing Kits · Verified F-10 Stock",
+    "pillar": "car-care-detailing",
+    "subCategory": "Car Care, PPF & Detailing Kits",
     "pdpType": "fitment",
     "brand": "Sound Master · Kia",
     "price": 22500,
@@ -1003,20 +1042,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "kia-sportage-19-26"
     ],
+    "weightKg": 4.2,
+    "shippingTier": "bulky_mats",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine SPORTAGE Premium Microfiber Microfiber Anti-Scratch Top Cover | Anti Scratch from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine SPORTAGE Premium Microfiber Microfiber Anti-Scratch Top Cover | Anti Scratch from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Kia prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Detailing Tools & Chemistry",
+      "Category": "Car Care, PPF & Detailing Kits",
       "Vehicle Make": "Kia",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "4.2 kg (bulky_mats)"
     },
     "inTheBox": [
       "SPORTAGE Premium Microfiber Microfiber Anti-Scratch Top Cover | A",
@@ -1039,9 +1080,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-22-lxlight7r",
     "handle": "lx-light-7-round-black-cree-led-headlight-high-low-beam-compatible-with-jeep-wrangler-jk-tj-lj-cj-hummber-h1-h2-pair",
     "title": "LX-LIGHT 7” Round Black Cree LED Headlight High Low Beam Compatible with Jeep Wrangler JK TJ LJ CJ Hummer",
-    "microSpec": "Universal · Bi-LED Projectors & Custom Lamps · Verified F-10 Stock",
+    "microSpec": "Universal · Headlight LEDs, Bi-LEDs & Lamps · Verified F-10 Stock",
     "pillar": "lighting-electrical",
-    "subCategory": "Bi-LED Projectors & Custom Lamps",
+    "subCategory": "Headlight LEDs, Bi-LEDs & Lamps",
     "pdpType": "tech",
     "brand": "Sound Master Original",
     "price": 18999,
@@ -1050,20 +1091,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
       "https://soundmasterisb.pk/cdn/shop/files/photostudio_1619515890486.jpg?v=1773385148&width=800"
     ],
     "compatibleVehicles": "universal",
+    "weightKg": 2.2,
+    "shippingTier": "standard",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Original Stock",
-    "summary": "Genuine LX-LIGHT 7” Round Black Cree LED Headlight High Low Beam Compatible with Jeep Wrangler JK TJ LJ CJ Hummer H1 H2 (Pair) from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine LX-LIGHT 7” Round Black Cree LED Headlight High Low Beam Compatible with Jeep Wrangler JK TJ LJ CJ Hummer H1 H2 (Pair) from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Universal prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Bi-LED Projectors & Custom Lamps",
+      "Category": "Headlight LEDs, Bi-LEDs & Lamps",
       "Vehicle Make": "Universal",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "2.2 kg (standard)"
     },
     "inTheBox": [
       "LX-LIGHT 7” Round Black Cree LED Headlight High Low Beam Compatib",
@@ -1085,9 +1128,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-23-hyundaitucs",
     "handle": "hyundai-tucson-sylicone-key-cover",
     "title": "Hyundai Tucson Silicone key cover",
-    "microSpec": "Hyundai · Screen Protectors & Key Gear · Verified F-10 Stock",
-    "pillar": "interior-protection",
-    "subCategory": "Screen Protectors & Key Gear",
+    "microSpec": "Hyundai · Silicone / TPU & Metal Key Covers · Verified F-10 Stock",
+    "pillar": "key-gadgets-security",
+    "subCategory": "Silicone / TPU & Metal Key Covers",
     "pdpType": "fitment",
     "brand": "Sound Master · Hyundai",
     "price": 350,
@@ -1098,20 +1141,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "hyundai-tucson-20-26"
     ],
+    "weightKg": 0.9,
+    "shippingTier": "standard",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Original Stock",
-    "summary": "Genuine Hyundai Tucson Silicone key cover from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Hyundai Tucson Silicone key cover from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Hyundai prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Screen Protectors & Key Gear",
+      "Category": "Silicone / TPU & Metal Key Covers",
       "Vehicle Make": "Hyundai",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "0.9 kg (standard)"
     },
     "inTheBox": [
       "Hyundai Tucson Silicone key cover",
@@ -1133,9 +1178,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-24-hondacivic",
     "handle": "honda-civic-x-sequential-led-headlights",
     "title": "Honda Civic X Sequential LED Headlights",
-    "microSpec": "Honda · Bi-LED Projectors & Custom Lamps · Verified F-10 Stock",
+    "microSpec": "Honda · Headlight LEDs, Bi-LEDs & Lamps · Verified F-10 Stock",
     "pillar": "lighting-electrical",
-    "subCategory": "Bi-LED Projectors & Custom Lamps",
+    "subCategory": "Headlight LEDs, Bi-LEDs & Lamps",
     "pdpType": "tech",
     "brand": "Sound Master · Honda",
     "price": 85000,
@@ -1146,20 +1191,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "honda-civic-x-16-21"
     ],
+    "weightKg": 2.2,
+    "shippingTier": "standard",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Original Stock",
-    "summary": "Genuine Honda Civic X Sequential LED Headlights from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Honda Civic X Sequential LED Headlights from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Honda prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Bi-LED Projectors & Custom Lamps",
+      "Category": "Headlight LEDs, Bi-LEDs & Lamps",
       "Vehicle Make": "Honda",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "2.2 kg (standard)"
     },
     "inTheBox": [
       "Honda Civic X Sequential LED Headlights",
@@ -1181,9 +1228,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-25-hondacivic",
     "handle": "honda-civic-rebirth-2013-2016-facelift-bumper-grill-mugen-style",
     "title": "Honda Civic Rebirth 2013-2016 Facelift Bumper Grill – MUGEN STYLE",
-    "microSpec": "Honda · 4x4 Off-Road Armor, Snorkels & Racks · Verified F-10 Stock",
-    "pillar": "exterior-4x4",
-    "subCategory": "4x4 Off-Road Armor, Snorkels & Racks",
+    "microSpec": "Honda · 4x4 Off-Road Armor, Roll Bars & Side Steps · Verified F-10 Stock",
+    "pillar": "exterior-accessories",
+    "subCategory": "4x4 Off-Road Armor, Roll Bars & Side Steps",
     "pdpType": "fitment",
     "brand": "Sound Master · Honda",
     "price": 22999,
@@ -1194,20 +1241,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "honda-civic-reborn-06-12"
     ],
+    "weightKg": 7.5,
+    "shippingTier": "heavy_bodykit",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Original Stock",
-    "summary": "Genuine Honda Civic Rebirth 2013-2016 Facelift Bumper Grill – MUGEN STYLE from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Honda Civic Rebirth 2013-2016 Facelift Bumper Grill – MUGEN STYLE from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Honda prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "4x4 Off-Road Armor, Snorkels & Racks",
+      "Category": "4x4 Off-Road Armor, Roll Bars & Side Steps",
       "Vehicle Make": "Honda",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "7.5 kg (heavy_bodykit)"
     },
     "inTheBox": [
       "Honda Civic Rebirth 2013-2016 Facelift Bumper Grill – MUGEN STYLE",
@@ -1229,9 +1278,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-26-havaljolion",
     "handle": "haval-jolion-2021-window-rain-shield-shelter-sun-visor-protector-6pc",
     "title": "Haval Jolion 2021 Window Rain Shield Shelter Sun Visor Protector 6pc",
-    "microSpec": "Haval · Window Visors & Air Press · Verified F-10 Stock",
-    "pillar": "exterior-4x4",
-    "subCategory": "Window Visors & Air Press",
+    "microSpec": "Haval · Air Press / Door Visors · Verified F-10 Stock",
+    "pillar": "exterior-accessories",
+    "subCategory": "Air Press / Door Visors",
     "pdpType": "fitment",
     "brand": "Sound Master · Haval",
     "price": 7500,
@@ -1242,20 +1291,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "haval-jolion-22-27"
     ],
+    "weightKg": 0.9,
+    "shippingTier": "standard",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Original Stock",
-    "summary": "Genuine Haval Jolion 2021 Window Rain Shield Shelter Sun Visor Protector 6pc from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Haval Jolion 2021 Window Rain Shield Shelter Sun Visor Protector 6pc from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Haval prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Window Visors & Air Press",
+      "Category": "Air Press / Door Visors",
       "Vehicle Make": "Haval",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "0.9 kg (standard)"
     },
     "inTheBox": [
       "Haval Jolion 2021 Window Rain Shield Shelter Sun Visor Protector ",
@@ -1277,9 +1328,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-27-toyotayaris",
     "handle": "toyota-yaris-2022-2026-tpe-beige-floor-mats-%F0%9F%9A%97",
     "title": "Toyota Yaris 2022–2026 | TPE Beige Floor Mats",
-    "microSpec": "Toyota · TPE All-Weather Floor Mats · Verified F-10 Stock",
-    "pillar": "interior-protection",
-    "subCategory": "TPE All-Weather Floor Mats",
+    "microSpec": "Toyota · Floor Mats (5D / 7D / 9D / TPE / Latex) · Verified F-10 Stock",
+    "pillar": "interior-accessories",
+    "subCategory": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
     "pdpType": "fitment",
     "brand": "Sound Master · Toyota",
     "price": 11000,
@@ -1291,20 +1342,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "toyota-yaris-20-26"
     ],
+    "weightKg": 4.2,
+    "shippingTier": "bulky_mats",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Toyota Yaris 2022–2026 | TPE Beige Floor Mats from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Toyota Yaris 2022–2026 | TPE Beige Floor Mats from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Toyota prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "TPE All-Weather Floor Mats",
+      "Category": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
       "Vehicle Make": "Toyota",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "4.2 kg (bulky_mats)"
     },
     "inTheBox": [
       "Toyota Yaris 2022–2026 | TPE Beige Floor Mats",
@@ -1327,9 +1380,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-28-hyundaitucs",
     "handle": "hyundai-tucson-hev-2025-2026-txr-floor-matt",
     "title": "Hyundai Tucson HEV 2025-2026 TXR Floor Mat",
-    "microSpec": "Hyundai · TPE All-Weather Floor Mats · Verified F-10 Stock",
-    "pillar": "interior-protection",
-    "subCategory": "TPE All-Weather Floor Mats",
+    "microSpec": "Hyundai · Floor Mats (5D / 7D / 9D / TPE / Latex) · Verified F-10 Stock",
+    "pillar": "interior-accessories",
+    "subCategory": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
     "pdpType": "fitment",
     "brand": "Sound Master · Hyundai",
     "price": 18999,
@@ -1341,20 +1394,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "hyundai-tucson-20-26"
     ],
+    "weightKg": 4.2,
+    "shippingTier": "bulky_mats",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Hyundai Tucson HEV 2025-2026 TXR Floor Mat from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Hyundai Tucson HEV 2025-2026 TXR Floor Mat from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Hyundai prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "TPE All-Weather Floor Mats",
+      "Category": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
       "Vehicle Make": "Hyundai",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "4.2 kg (bulky_mats)"
     },
     "inTheBox": [
       "Hyundai Tucson HEV 2025-2026 TXR Floor Mat",
@@ -1377,9 +1432,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-29-upgradeyour",
     "handle": "upgrade-your-toyota-corolla-with-premium-txr-floor-mats",
     "title": "Toyota Corolla 2014–2026 | TXR Premium TPE Floor Mats",
-    "microSpec": "Toyota · TPE All-Weather Floor Mats · Verified F-10 Stock",
-    "pillar": "interior-protection",
-    "subCategory": "TPE All-Weather Floor Mats",
+    "microSpec": "Toyota · Floor Mats (5D / 7D / 9D / TPE / Latex) · Verified F-10 Stock",
+    "pillar": "interior-accessories",
+    "subCategory": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
     "pdpType": "fitment",
     "brand": "Sound Master · Toyota",
     "price": 18999,
@@ -1391,20 +1446,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "toyota-corolla-15-26"
     ],
+    "weightKg": 4.2,
+    "shippingTier": "bulky_mats",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Toyota Corolla 2014–2026 | TXR Premium TPE Floor Mats from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Toyota Corolla 2014–2026 | TXR Premium TPE Floor Mats from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Toyota prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "TPE All-Weather Floor Mats",
+      "Category": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
       "Vehicle Make": "Toyota",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "4.2 kg (bulky_mats)"
     },
     "inTheBox": [
       "Toyota Corolla 2014–2026 | TXR Premium TPE Floor Mats",
@@ -1427,9 +1484,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-30-havalh6tpe",
     "handle": "haval-h6-tpe-floor-matts",
     "title": "Haval H6 Facelift 2025–2026 TPE Floor Mats",
-    "microSpec": "Haval · TPE All-Weather Floor Mats · Verified F-10 Stock",
-    "pillar": "interior-protection",
-    "subCategory": "TPE All-Weather Floor Mats",
+    "microSpec": "Haval · Floor Mats (5D / 7D / 9D / TPE / Latex) · Verified F-10 Stock",
+    "pillar": "interior-accessories",
+    "subCategory": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
     "pdpType": "fitment",
     "brand": "Sound Master · Haval",
     "price": 9000,
@@ -1442,20 +1499,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
       "haval-h6-25-27",
       "haval-h6-21-24"
     ],
+    "weightKg": 4.2,
+    "shippingTier": "bulky_mats",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Haval H6 Facelift 2025–2026 TPE Floor Mats from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Haval H6 Facelift 2025–2026 TPE Floor Mats from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Haval prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "TPE All-Weather Floor Mats",
+      "Category": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
       "Vehicle Make": "Haval",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "4.2 kg (bulky_mats)"
     },
     "inTheBox": [
       "Haval H6 Facelift 2025–2026 TPE Floor Mats",
@@ -1478,9 +1537,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-31-tpefloorma",
     "handle": "tpe-floor-mats-for-hyundai-tucson-hev-2025-2026-%F0%9F%9A%97%E2%9C%A8",
     "title": "TPE Floor Mats for Hyundai Tucson HEV 2025–2026",
-    "microSpec": "Hyundai · TPE All-Weather Floor Mats · Verified F-10 Stock",
-    "pillar": "interior-protection",
-    "subCategory": "TPE All-Weather Floor Mats",
+    "microSpec": "Hyundai · Floor Mats (5D / 7D / 9D / TPE / Latex) · Verified F-10 Stock",
+    "pillar": "interior-accessories",
+    "subCategory": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
     "pdpType": "fitment",
     "brand": "Sound Master · Hyundai",
     "price": 8999,
@@ -1492,20 +1551,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "hyundai-tucson-20-26"
     ],
+    "weightKg": 4.2,
+    "shippingTier": "bulky_mats",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine TPE Floor Mats for Hyundai Tucson HEV 2025–2026 from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine TPE Floor Mats for Hyundai Tucson HEV 2025–2026 from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Hyundai prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "TPE All-Weather Floor Mats",
+      "Category": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
       "Vehicle Make": "Hyundai",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "4.2 kg (bulky_mats)"
     },
     "inTheBox": [
       "TPE Floor Mats for Hyundai Tucson HEV 2025–2026",
@@ -1528,9 +1589,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-32-kiastonic2",
     "handle": "kia-stonic-2022-2025-tpe-floor-mats-%F0%9F%9B%A1%EF%B8%8F%E2%9C%A8",
     "title": "Kia Stonic 2022–2025 TPE Floor Mats",
-    "microSpec": "Kia · TPE All-Weather Floor Mats · Verified F-10 Stock",
-    "pillar": "interior-protection",
-    "subCategory": "TPE All-Weather Floor Mats",
+    "microSpec": "Kia · Floor Mats (5D / 7D / 9D / TPE / Latex) · Verified F-10 Stock",
+    "pillar": "interior-accessories",
+    "subCategory": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
     "pdpType": "fitment",
     "brand": "Sound Master · Kia",
     "price": 11000,
@@ -1542,20 +1603,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "kia-carnival-18-25"
     ],
+    "weightKg": 4.2,
+    "shippingTier": "bulky_mats",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Kia Stonic 2022–2025 TPE Floor Mats from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Kia Stonic 2022–2025 TPE Floor Mats from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Kia prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "TPE All-Weather Floor Mats",
+      "Category": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
       "Vehicle Make": "Kia",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "4.2 kg (bulky_mats)"
     },
     "inTheBox": [
       "Kia Stonic 2022–2025 TPE Floor Mats",
@@ -1578,9 +1641,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-33-toyotaland",
     "handle": "toyota-land-cruiser-200-txr-floor-mats",
     "title": "Toyota Land Cruiser LC 200 TXR Floor Mats",
-    "microSpec": "Toyota · TPE All-Weather Floor Mats · Verified F-10 Stock",
-    "pillar": "interior-protection",
-    "subCategory": "TPE All-Weather Floor Mats",
+    "microSpec": "Toyota · Floor Mats (5D / 7D / 9D / TPE / Latex) · Verified F-10 Stock",
+    "pillar": "interior-accessories",
+    "subCategory": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
     "pdpType": "fitment",
     "brand": "Sound Master · Toyota",
     "price": 21500,
@@ -1592,20 +1655,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "toyota-lc200-16-21"
     ],
+    "weightKg": 4.2,
+    "shippingTier": "bulky_mats",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Toyota Land Cruiser LC 200 TXR Floor Mats from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Toyota Land Cruiser LC 200 TXR Floor Mats from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Toyota prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "TPE All-Weather Floor Mats",
+      "Category": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
       "Vehicle Make": "Toyota",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "4.2 kg (bulky_mats)"
     },
     "inTheBox": [
       "Toyota Land Cruiser LC 200 TXR Floor Mats",
@@ -1628,9 +1693,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-34-kingslimd5",
     "handle": "kingslim-d5-4k-wifi-dash-cam",
     "title": "Kingslim D5-4K WiFi Dash Cam",
-    "microSpec": "Universal · Dashcams, 360° Cameras & Parking Sensors · Verified F-10 Stock",
+    "microSpec": "Universal · Dash Cams, 360° Cams & Inflators · Verified F-10 Stock",
     "pillar": "audio-tech",
-    "subCategory": "Dashcams, 360° Cameras & Parking Sensors",
+    "subCategory": "Dash Cams, 360° Cams & Inflators",
     "pdpType": "tech",
     "brand": "Sound Master Original",
     "price": 40000,
@@ -1640,20 +1705,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
       "https://soundmasterisb.pk/cdn/shop/files/1001003685_74dbdc13-c6a3-46eb-afe4-4dc4e2752e4b.jpg?v=1773388836&width=800"
     ],
     "compatibleVehicles": "universal",
+    "weightKg": 0.9,
+    "shippingTier": "standard",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Kingslim D5-4K WiFi Dash Cam from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Kingslim D5-4K WiFi Dash Cam from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Universal prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Dashcams, 360° Cameras & Parking Sensors",
+      "Category": "Dash Cams, 360° Cams & Inflators",
       "Vehicle Make": "Universal",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "0.9 kg (standard)"
     },
     "inTheBox": [
       "Kingslim D5-4K WiFi Dash Cam",
@@ -1676,9 +1743,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-35-toyotayaris",
     "handle": "toyota-yaris-tpu-floor-matts",
     "title": "Toyota Yaris TPU Floor Mats",
-    "microSpec": "Toyota · TPE All-Weather Floor Mats · Verified F-10 Stock",
-    "pillar": "interior-protection",
-    "subCategory": "TPE All-Weather Floor Mats",
+    "microSpec": "Toyota · Floor Mats (5D / 7D / 9D / TPE / Latex) · Verified F-10 Stock",
+    "pillar": "interior-accessories",
+    "subCategory": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
     "pdpType": "fitment",
     "brand": "Sound Master · Toyota",
     "price": 8999,
@@ -1690,20 +1757,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "toyota-yaris-20-26"
     ],
+    "weightKg": 4.2,
+    "shippingTier": "bulky_mats",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Toyota Yaris TPU Floor Mats from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Toyota Yaris TPU Floor Mats from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Toyota prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "TPE All-Weather Floor Mats",
+      "Category": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
       "Vehicle Make": "Toyota",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "4.2 kg (bulky_mats)"
     },
     "inTheBox": [
       "Toyota Yaris TPU Floor Mats",
@@ -1726,9 +1795,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-36-toyotayaris",
     "handle": "toyota-yaris-diamond-2k-android",
     "title": "Toyota Yaris Diamond 2k Android",
-    "microSpec": "Toyota · Android Multimedia Panels · Verified F-10 Stock",
+    "microSpec": "Toyota · Android LCD Panels & Model Frames · Verified F-10 Stock",
     "pillar": "audio-tech",
-    "subCategory": "Android Multimedia Panels",
+    "subCategory": "Android LCD Panels & Model Frames",
     "pdpType": "tech",
     "brand": "Sound Master · Toyota",
     "price": 40000,
@@ -1740,20 +1809,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "toyota-yaris-20-26"
     ],
+    "weightKg": 2.2,
+    "shippingTier": "standard",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Toyota Yaris Diamond 2k Android from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Toyota Yaris Diamond 2k Android from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Toyota prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Android Multimedia Panels",
+      "Category": "Android LCD Panels & Model Frames",
       "Vehicle Make": "Toyota",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "2.2 kg (standard)"
     },
     "inTheBox": [
       "Toyota Yaris Diamond 2k Android",
@@ -1776,9 +1847,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-37-toyotaland",
     "handle": "toyota-land-cruiser-9d-floor-matt-s",
     "title": "Toyota Land Cruiser 9D Floor Mat",
-    "microSpec": "Toyota · 9D & 7D Luxury Stitched Mats · Verified F-10 Stock",
-    "pillar": "interior-protection",
-    "subCategory": "9D & 7D Luxury Stitched Mats",
+    "microSpec": "Toyota · Floor Mats (5D / 7D / 9D / TPE / Latex) · Verified F-10 Stock",
+    "pillar": "interior-accessories",
+    "subCategory": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
     "pdpType": "fitment",
     "brand": "Sound Master · Toyota",
     "price": 14500,
@@ -1790,20 +1861,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "toyota-lc200-16-21"
     ],
+    "weightKg": 4.2,
+    "shippingTier": "bulky_mats",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Toyota Land Cruiser 9D Floor Mat from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Toyota Land Cruiser 9D Floor Mat from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Toyota prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "9D & 7D Luxury Stitched Mats",
+      "Category": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
       "Vehicle Make": "Toyota",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "4.2 kg (bulky_mats)"
     },
     "inTheBox": [
       "Toyota Land Cruiser 9D Floor Mat",
@@ -1826,9 +1899,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-38-mghs9dflo",
     "handle": "mg-hs-9d-floor-matt-s",
     "title": "MG HS 9D Floor Mats",
-    "microSpec": "MG · 9D & 7D Luxury Stitched Mats · Verified F-10 Stock",
-    "pillar": "interior-protection",
-    "subCategory": "9D & 7D Luxury Stitched Mats",
+    "microSpec": "MG · Floor Mats (5D / 7D / 9D / TPE / Latex) · Verified F-10 Stock",
+    "pillar": "interior-accessories",
+    "subCategory": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
     "pdpType": "fitment",
     "brand": "Sound Master · MG",
     "price": 11000,
@@ -1840,20 +1913,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "mg-hs-21-26"
     ],
+    "weightKg": 4.2,
+    "shippingTier": "bulky_mats",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine MG HS 9D Floor Mats from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine MG HS 9D Floor Mats from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for MG prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "9D & 7D Luxury Stitched Mats",
+      "Category": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
       "Vehicle Make": "MG",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "4.2 kg (bulky_mats)"
     },
     "inTheBox": [
       "MG HS 9D Floor Mats",
@@ -1876,9 +1951,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-39-kiasportage",
     "handle": "kia-sportage-9d-floor-mats-2018-2024",
     "title": "Kia Sportage 9D Floor Mats | Custom Fit Premium Interior Mats in Pakistan",
-    "microSpec": "Kia · 9D & 7D Luxury Stitched Mats · Verified F-10 Stock",
-    "pillar": "interior-protection",
-    "subCategory": "9D & 7D Luxury Stitched Mats",
+    "microSpec": "Kia · Floor Mats (5D / 7D / 9D / TPE / Latex) · Verified F-10 Stock",
+    "pillar": "interior-accessories",
+    "subCategory": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
     "pdpType": "fitment",
     "brand": "Sound Master · Kia",
     "price": 11000,
@@ -1890,20 +1965,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "kia-sportage-19-26"
     ],
+    "weightKg": 4.2,
+    "shippingTier": "bulky_mats",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Kia Sportage 9D Floor Mats | Custom Fit Premium Interior Mats in Pakistan from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Kia Sportage 9D Floor Mats | Custom Fit Premium Interior Mats in Pakistan from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Kia prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "9D & 7D Luxury Stitched Mats",
+      "Category": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
       "Vehicle Make": "Kia",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "4.2 kg (bulky_mats)"
     },
     "inTheBox": [
       "Kia Sportage 9D Floor Mats | Custom Fit Premium Interior Mats in ",
@@ -1926,9 +2003,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-40-hyundaielan",
     "handle": "hyundai-elantra-9d-floor-matt-s",
     "title": "Hyundai Elantra 9D Floor Mat",
-    "microSpec": "Hyundai · 9D & 7D Luxury Stitched Mats · Verified F-10 Stock",
-    "pillar": "interior-protection",
-    "subCategory": "9D & 7D Luxury Stitched Mats",
+    "microSpec": "Hyundai · Floor Mats (5D / 7D / 9D / TPE / Latex) · Verified F-10 Stock",
+    "pillar": "interior-accessories",
+    "subCategory": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
     "pdpType": "fitment",
     "brand": "Sound Master · Hyundai",
     "price": 11000,
@@ -1940,20 +2017,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "hyundai-sedans-20-26"
     ],
+    "weightKg": 4.2,
+    "shippingTier": "bulky_mats",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Hyundai Elantra 9D Floor Mat from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Hyundai Elantra 9D Floor Mat from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Hyundai prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "9D & 7D Luxury Stitched Mats",
+      "Category": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
       "Vehicle Make": "Hyundai",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "4.2 kg (bulky_mats)"
     },
     "inTheBox": [
       "Hyundai Elantra 9D Floor Mat",
@@ -1976,9 +2055,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-41-hondacivic",
     "handle": "honda-civic-2016-2021-9d-floor-matt-s",
     "title": "Honda civic 2016-2021 9D Floor Mat",
-    "microSpec": "Toyota · 9D & 7D Luxury Stitched Mats · Verified F-10 Stock",
-    "pillar": "interior-protection",
-    "subCategory": "9D & 7D Luxury Stitched Mats",
+    "microSpec": "Toyota · Floor Mats (5D / 7D / 9D / TPE / Latex) · Verified F-10 Stock",
+    "pillar": "interior-accessories",
+    "subCategory": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
     "pdpType": "fitment",
     "brand": "Sound Master · Toyota",
     "price": 11000,
@@ -1991,20 +2070,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
       "toyota-lc200-16-21",
       "honda-civic-x-16-21"
     ],
+    "weightKg": 4.2,
+    "shippingTier": "bulky_mats",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Honda civic 2016-2021 9D Floor Mat from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Honda civic 2016-2021 9D Floor Mat from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Toyota prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "9D & 7D Luxury Stitched Mats",
+      "Category": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
       "Vehicle Make": "Toyota",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "4.2 kg (bulky_mats)"
     },
     "inTheBox": [
       "Honda civic 2016-2021 9D Floor Mat",
@@ -2027,9 +2108,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-42-dfskgloryp",
     "handle": "dfsk-glory-pro-9d-floor-matt-s",
     "title": "DFSK Glory Pro 9D Floor Mat",
-    "microSpec": "DFSK · 9D & 7D Luxury Stitched Mats · Verified F-10 Stock",
-    "pillar": "interior-protection",
-    "subCategory": "9D & 7D Luxury Stitched Mats",
+    "microSpec": "DFSK · Floor Mats (5D / 7D / 9D / TPE / Latex) · Verified F-10 Stock",
+    "pillar": "interior-accessories",
+    "subCategory": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
     "pdpType": "fitment",
     "brand": "Sound Master · DFSK",
     "price": 11000,
@@ -2039,20 +2120,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
       "https://soundmasterisb.pk/cdn/shop/files/1000514534-17.jpg?v=1773465833&width=800"
     ],
     "compatibleVehicles": "universal",
+    "weightKg": 4.2,
+    "shippingTier": "bulky_mats",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine DFSK Glory Pro 9D Floor Mat from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine DFSK Glory Pro 9D Floor Mat from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for DFSK prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "9D & 7D Luxury Stitched Mats",
+      "Category": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
       "Vehicle Make": "DFSK",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "4.2 kg (bulky_mats)"
     },
     "inTheBox": [
       "DFSK Glory Pro 9D Floor Mat",
@@ -2075,9 +2158,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-43-hyundaitucs",
     "handle": "hyundai-tucson-9d-floor-mats-for-2020-2021",
     "title": "Hyundai Tucson 9D Floor Mats For 2020-2021",
-    "microSpec": "Hyundai · 9D & 7D Luxury Stitched Mats · Verified F-10 Stock",
-    "pillar": "interior-protection",
-    "subCategory": "9D & 7D Luxury Stitched Mats",
+    "microSpec": "Hyundai · Floor Mats (5D / 7D / 9D / TPE / Latex) · Verified F-10 Stock",
+    "pillar": "interior-accessories",
+    "subCategory": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
     "pdpType": "fitment",
     "brand": "Sound Master · Hyundai",
     "price": 13000,
@@ -2089,20 +2172,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "hyundai-tucson-20-26"
     ],
+    "weightKg": 4.2,
+    "shippingTier": "bulky_mats",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Hyundai Tucson 9D Floor Mats For 2020-2021 from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Hyundai Tucson 9D Floor Mats For 2020-2021 from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Hyundai prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "9D & 7D Luxury Stitched Mats",
+      "Category": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
       "Vehicle Make": "Hyundai",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "4.2 kg (bulky_mats)"
     },
     "inTheBox": [
       "Hyundai Tucson 9D Floor Mats For 2020-2021",
@@ -2125,9 +2210,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-44-hyundaisona",
     "handle": "hyundai-sonata-9d-floor-matt-s",
     "title": "Hyundai Sonata 9D Floor Mat",
-    "microSpec": "Hyundai · 9D & 7D Luxury Stitched Mats · Verified F-10 Stock",
-    "pillar": "interior-protection",
-    "subCategory": "9D & 7D Luxury Stitched Mats",
+    "microSpec": "Hyundai · Floor Mats (5D / 7D / 9D / TPE / Latex) · Verified F-10 Stock",
+    "pillar": "interior-accessories",
+    "subCategory": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
     "pdpType": "fitment",
     "brand": "Sound Master · Hyundai",
     "price": 11000,
@@ -2139,20 +2224,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "hyundai-sedans-20-26"
     ],
+    "weightKg": 4.2,
+    "shippingTier": "bulky_mats",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Hyundai Sonata 9D Floor Mat from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Hyundai Sonata 9D Floor Mat from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Hyundai prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "9D & 7D Luxury Stitched Mats",
+      "Category": "Floor Mats (5D / 7D / 9D / TPE / Latex)",
       "Vehicle Make": "Hyundai",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "4.2 kg (bulky_mats)"
     },
     "inTheBox": [
       "Hyundai Sonata 9D Floor Mat",
@@ -2175,9 +2262,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-45-hyundaisona",
     "handle": "hyundai-sonata-2020-2022-txr-sunvisors-airpress-injection-visors",
     "title": "Hyundai Sonata 2020-2022 TXR Sunvisors,Airpress Injection Visors",
-    "microSpec": "Hyundai · Window Visors & Air Press · Verified F-10 Stock",
-    "pillar": "exterior-4x4",
-    "subCategory": "Window Visors & Air Press",
+    "microSpec": "Hyundai · Air Press / Door Visors · Verified F-10 Stock",
+    "pillar": "exterior-accessories",
+    "subCategory": "Air Press / Door Visors",
     "pdpType": "fitment",
     "brand": "Sound Master · Hyundai",
     "price": 9999,
@@ -2188,20 +2275,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "hyundai-sedans-20-26"
     ],
+    "weightKg": 0.9,
+    "shippingTier": "standard",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Original Stock",
-    "summary": "Genuine Hyundai Sonata 2020-2022 TXR Sunvisors,Airpress Injection Visors from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Hyundai Sonata 2020-2022 TXR Sunvisors,Airpress Injection Visors from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Hyundai prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Window Visors & Air Press",
+      "Category": "Air Press / Door Visors",
       "Vehicle Make": "Hyundai",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "0.9 kg (standard)"
     },
     "inTheBox": [
       "Hyundai Sonata 2020-2022 TXR Sunvisors,Airpress Injection Visors",
@@ -2223,9 +2312,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-46-hyundaitucs",
     "handle": "hyundai-tucson-air-press-with-chrome-2015-2024",
     "title": "Hyundai Tucson Air Press with Chrome 2015–2024 | Sun Visor Wind Deflectors in Pakistan",
-    "microSpec": "Toyota · Window Visors & Air Press · Verified F-10 Stock",
-    "pillar": "exterior-4x4",
-    "subCategory": "Window Visors & Air Press",
+    "microSpec": "Toyota · Air Press / Door Visors · Verified F-10 Stock",
+    "pillar": "exterior-accessories",
+    "subCategory": "Air Press / Door Visors",
     "pdpType": "fitment",
     "brand": "Sound Master · Toyota",
     "price": 8999,
@@ -2236,20 +2325,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "hyundai-tucson-20-26"
     ],
+    "weightKg": 0.9,
+    "shippingTier": "standard",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Original Stock",
-    "summary": "Genuine Hyundai Tucson Air Press with Chrome 2015–2024 | Sun Visor Wind Deflectors in Pakistan from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Hyundai Tucson Air Press with Chrome 2015–2024 | Sun Visor Wind Deflectors in Pakistan from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Toyota prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Window Visors & Air Press",
+      "Category": "Air Press / Door Visors",
       "Vehicle Make": "Toyota",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "0.9 kg (standard)"
     },
     "inTheBox": [
       "Hyundai Tucson Air Press with Chrome 2015–2024 | Sun Visor Wind D",
@@ -2271,9 +2362,9 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "id": "orig-47-hyundaitucs",
     "handle": "hyundai-tucson-hev-2025-2026-txr-sunvisor",
     "title": "Hyundai Tucson HEV 2025-2026 Txr sunvisor",
-    "microSpec": "Hyundai · Window Visors & Air Press · Verified F-10 Stock",
-    "pillar": "exterior-4x4",
-    "subCategory": "Window Visors & Air Press",
+    "microSpec": "Hyundai · Air Press / Door Visors · Verified F-10 Stock",
+    "pillar": "exterior-accessories",
+    "subCategory": "Air Press / Door Visors",
     "pdpType": "fitment",
     "brand": "Sound Master · Hyundai",
     "price": 9000,
@@ -2285,20 +2376,22 @@ export const ORIGINAL_PRICED_PRODUCTS: Product[] = [
     "compatibleVehicles": [
       "hyundai-tucson-20-26"
     ],
+    "weightKg": 0.9,
+    "shippingTier": "standard",
     "specTier": "SoundMaster ISB Stock",
     "inStockF10": true,
     "isFeatured": false,
     "badge": "Flash Deal",
-    "summary": "Genuine Hyundai Tucson HEV 2025-2026 Txr sunvisor from Sound Master F-10 Markaz inventory. Verified before dispatch with nationwide Cash on Delivery or F-10 studio fitment.",
+    "summary": "Genuine Hyundai Tucson HEV 2025-2026 Txr sunvisor from Sound Master F-10 Markaz inventory. Weight/dimension courier calculated cleanly at checkout.",
     "highlights": [
       "Official Sound Master inventory stocked at F-10 Markaz, Islamabad",
       "Fitment matched for Hyundai prior to courier pickup or bay installation",
-      "Zero-compromise studio quality check + 7-Day fitment swap guarantee"
+      "Advance confirmation on orders above Rs. 5,000 + 7-Day fitment swap guarantee"
     ],
     "specs": {
-      "Category": "Window Visors & Air Press",
+      "Category": "Air Press / Door Visors",
       "Vehicle Make": "Hyundai",
-      "Fulfillment": "F-10 Install or Nationwide COD"
+      "Parcel Weight": "0.9 kg (standard)"
     },
     "inTheBox": [
       "Hyundai Tucson HEV 2025-2026 Txr sunvisor",

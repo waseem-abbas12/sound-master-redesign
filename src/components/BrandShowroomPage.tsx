@@ -217,25 +217,17 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
 
   return (
     <div className="bg-white min-h-[80vh] pb-20">
-      {/* 1. Dedicated Automaker Dark Showroom Hero */}
-      <section className="relative bg-[#07080A] text-white border-b border-white/10 overflow-hidden">
-        <div
-          className="absolute inset-x-0 top-0 h-80 pointer-events-none"
-          style={{
-            background:
-              'radial-gradient(ellipse 65% 55% at 25% 15%, rgba(201,154,28,0.18), transparent 70%)',
-          }}
-        />
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-10 lg:py-14 space-y-8">
+      {/* 1. Dedicated Clean Light-Mode Automaker Hero */}
+      <section className="relative bg-gradient-to-br from-[#F0FDF4] via-white to-[#F5F7FA] text-[#111827] border-b border-[#E5E7EB] overflow-hidden">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-8 lg:py-12 space-y-6">
           {/* Top Breadcrumb + Brand Switcher Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <button
               onClick={onBackHome}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-white/75 hover:text-[#E8C868] cursor-pointer self-start"
+              className="inline-flex items-center gap-2 text-xs font-bold text-[#15803D] hover:text-[#14532D] cursor-pointer self-start"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              Back to Home Showroom
+              Back to Home Storefront
             </button>
 
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 max-w-full">
@@ -245,8 +237,8 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
                   onClick={() => onSelectBrand(m)}
                   className={`px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-all border ${
                     m.toLowerCase() === makeLower
-                      ? 'bg-[#C99A1C] text-[#07080A] border-[#C99A1C] font-bold'
-                      : 'bg-white/[0.06] text-white/75 border-white/10 hover:border-white/35 hover:text-white'
+                      ? 'bg-[#15803D] text-white border-[#15803D] font-bold'
+                      : 'bg-white text-[#374151] border-[#E5E7EB] hover:border-[#15803D] hover:text-[#15803D]'
                   }`}
                 >
                   {m}
@@ -256,50 +248,50 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
           </div>
 
           {/* Brand Emblem + Editorial Heading */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-8 flex flex-col sm:flex-row sm:items-center gap-6">
-              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white/[0.05] border border-[#C99A1C]/45 flex items-center justify-center p-4 shrink-0 shadow-[0_20px_50px_-15px_rgba(201,154,28,0.3)]">
-                <BrandEmblem make={make} className="w-20 h-16 text-[#E8C868]" />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-8 flex flex-col sm:flex-row sm:items-center gap-5">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border border-[#E5E7EB] flex items-center justify-center p-4 shrink-0 shadow-sm">
+                <BrandEmblem make={make} className="w-16 h-14 text-[#15803D]" />
               </div>
 
-              <div className="space-y-2.5">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.07] border border-white/15 font-mono-tech text-[10px] text-[#E8C868] uppercase tracking-wider">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                  OFFICIAL MARQUE SHOWROOM · ZERO-SPLICE FITMENT
+              <div className="space-y-2">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#DCFCE7] border border-[#15803D]/25 font-mono-tech text-[10px] text-[#166534] font-bold uppercase tracking-wider">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#15803D]" />
+                  OFFICIAL MARQUE SHOWROOM · FITMENT VERIFIED
                 </div>
-                <h1 className="font-display font-bold text-3xl sm:text-5xl tracking-tight">
-                  {make} Studio Upgrades
+                <h1 className="font-display font-extrabold text-3xl sm:text-5xl text-[#111827] tracking-tight">
+                  {make} Car Accessories &amp; Audio
                 </h1>
-                <p className="text-xs sm:text-sm text-white/75 leading-relaxed max-w-2xl">
+                <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed max-w-2xl">
                   {BRAND_DESCRIPTIONS[make] ||
-                    `Precision QLED multimedia units, CarPlay AI boxes, custom floor armor & zero-splice audio curated for ${make} vehicles in Pakistan.`}
+                    `Precision QLED multimedia units, CarPlay AI boxes, 5D/7D/9D/TPE floor mats & zero-splice audio curated for ${make} vehicles in Pakistan.`}
                 </p>
               </div>
             </div>
 
             {/* Brand Stats Box */}
-            <div className="lg:col-span-4 grid grid-cols-3 gap-3 p-4 rounded-2xl bg-white/[0.04] border border-white/15">
+            <div className="lg:col-span-4 grid grid-cols-3 gap-3 p-4 rounded-2xl bg-white border border-[#E5E7EB] shadow-xs">
               <div>
-                <div className="font-display font-bold text-2xl text-[#E8C868] tabular-nums">
+                <div className="font-display font-bold text-2xl text-[#15803D] tabular-nums">
                   {exactBrandProducts.length}
                 </div>
-                <div className="text-[10px] text-white/65 leading-tight mt-0.5">
+                <div className="text-[10px] text-[#6B7280] leading-tight mt-0.5">
                   Exact {make} Priced SKUs
                 </div>
               </div>
-              <div className="border-l border-white/10 pl-3">
-                <div className="font-display font-bold text-2xl text-white tabular-nums">
+              <div className="border-l border-[#E5E7EB] pl-3">
+                <div className="font-display font-bold text-2xl text-[#111827] tabular-nums">
                   {brandArchiveItems.length}
                 </div>
-                <div className="text-[10px] text-white/65 leading-tight mt-0.5">
+                <div className="text-[10px] text-[#6B7280] leading-tight mt-0.5">
                   Original Archive Items
                 </div>
               </div>
-              <div className="border-l border-white/10 pl-3">
-                <div className="font-display font-bold text-2xl text-emerald-400 tabular-nums">
+              <div className="border-l border-[#E5E7EB] pl-3">
+                <div className="font-display font-bold text-2xl text-[#15803D] tabular-nums">
                   {brandVehicles.length || 1}
                 </div>
-                <div className="text-[10px] text-white/65 leading-tight mt-0.5">
+                <div className="text-[10px] text-[#6B7280] leading-tight mt-0.5">
                   Supported Models
                 </div>
               </div>
@@ -308,13 +300,13 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
 
           {/* 2. Interactive Model Generation Selector */}
           {brandVehicles.length > 0 && (
-            <div className="space-y-3 pt-2 border-t border-white/10">
+            <div className="space-y-3 pt-3 border-t border-[#E5E7EB]">
               <div className="flex items-center justify-between">
-                <span className="font-mono-tech text-[11px] uppercase tracking-wider text-white/60">
+                <span className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[#4B5563]">
                   Filter By Exact {make} Model &amp; Generation
                 </span>
                 {activeModelObj && (
-                  <span className="text-xs text-emerald-400 inline-flex items-center gap-1 font-semibold">
+                  <span className="text-xs text-[#15803D] inline-flex items-center gap-1 font-bold">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     Filtered to {activeModelObj.model} ({activeModelObj.years})
                   </span>
@@ -324,16 +316,16 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
               <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
                 <button
                   onClick={() => setSelectedModelId('all')}
-                  className={`px-4 py-2.5 rounded-2xl text-left border transition-all cursor-pointer shrink-0 ${
+                  className={`px-4 py-2.5 rounded-xl text-left border transition-all cursor-pointer shrink-0 ${
                     selectedModelId === 'all'
-                      ? 'bg-[#C99A1C] text-[#07080A] border-[#C99A1C]'
-                      : 'bg-white/[0.05] text-white border-white/15 hover:border-white/40'
+                      ? 'bg-[#15803D] text-white border-[#15803D]'
+                      : 'bg-white text-[#111827] border-[#E5E7EB] hover:border-[#15803D]'
                   }`}
                 >
                   <div className="font-display font-bold text-xs">All {make} Models</div>
                   <div
                     className={`text-[10px] mt-0.5 ${
-                      selectedModelId === 'all' ? 'text-[#07080A]/80' : 'text-white/60'
+                      selectedModelId === 'all' ? 'text-emerald-100' : 'text-[#6B7280]'
                     }`}
                   >
                     Full {make} Catalog
@@ -349,10 +341,10 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
                         setSelectedModelId(v.id);
                         onSelectVehicleModel(v);
                       }}
-                      className={`px-4 py-2.5 rounded-2xl text-left border transition-all cursor-pointer shrink-0 ${
+                      className={`px-4 py-2.5 rounded-xl text-left border transition-all cursor-pointer shrink-0 ${
                         active
-                          ? 'bg-[#C99A1C] text-[#07080A] border-[#C99A1C]'
-                          : 'bg-white/[0.05] text-white border-white/15 hover:border-white/40'
+                          ? 'bg-[#15803D] text-white border-[#15803D]'
+                          : 'bg-white text-[#111827] border-[#E5E7EB] hover:border-[#15803D]'
                       }`}
                     >
                       <div className="font-display font-bold text-xs flex items-center gap-1.5">
@@ -361,7 +353,7 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
                       </div>
                       <div
                         className={`text-[10px] mt-0.5 ${
-                          active ? 'text-[#07080A]/80' : 'text-white/60'
+                          active ? 'text-emerald-100' : 'text-[#6B7280]'
                         }`}
                       >
                         {v.generation}
@@ -376,7 +368,7 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
       </section>
 
       {/* 3. Toolbar: View Mode (Buyable Store vs Original Archive) + Category Pills */}
-      <section className="bg-[#F5F5F7] border-b border-[#E5E5EA] sticky top-[92px] z-20">
+      <section className="bg-[#F5F7FA] border-b border-[#E5E7EB] sticky top-[96px] z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
             <button

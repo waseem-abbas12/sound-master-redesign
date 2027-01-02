@@ -74,13 +74,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [newSku, setNewSku] = useState({
     title: '',
     microSpec: '',
-    pillar: 'audio-tech' as Product['pillar'],
-    subCategory: 'Android Multimedia Panels',
+    pillar: 'interior-accessories' as Product['pillar'],
+    subCategory: 'Floor Mats (5D / 7D / 9D / TPE)',
     brand: 'Sound Master Studio',
-    price: 45000,
+    price: 18500,
     stockQty: 12,
+    weightKg: 4.2,
+    shippingTier: 'bulky_mats' as Product['shippingTier'],
     badge: 'New Arrival',
-    image: '/images/product-panel-kit.webp',
+    image: '/images/product-tpe-mats.webp',
   });
 
   const loadData = useCallback(async (authToken: string) => {
@@ -166,11 +168,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     id: string,
     price: number,
     stockQty: number,
-    inStockF10: boolean
+    inStockF10: boolean,
+    weightKg: number,
+    shippingTier: Product['shippingTier']
   ) => {
     try {
-      await updateAdminProduct(token, id, { price, stockQty, inStockF10 });
-      notify('Product updated in database');
+      await updateAdminProduct(token, id, { price, stockQty, inStockF10, weightKg, shippingTier });
+      notify('Product pricing, stock & parcel shipping updated in DB');
       await loadData(token);
       onCatalogMutated();
     } catch (err) {
@@ -186,13 +190,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       setNewSku({
         title: '',
         microSpec: '',
-        pillar: 'audio-tech',
-        subCategory: 'Android Multimedia Panels',
+        pillar: 'interior-accessories',
+        subCategory: 'Floor Mats (5D / 7D / 9D / TPE)',
         brand: 'Sound Master Studio',
-        price: 45000,
+        price: 18500,
         stockQty: 12,
+        weightKg: 4.2,
+        shippingTier: 'bulky_mats',
         badge: 'New Arrival',
-        image: '/images/product-panel-kit.webp',
+        image: '/images/product-tpe-mats.webp',
       });
       notify('New SKU created and synced to live storefront!');
       await loadData(token);
@@ -614,11 +620,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   }
                   className="px-3.5 py-2.5 rounded-xl border border-[#E5E5EA] text-xs"
                 >
-                  <option value="audio-tech">Audio &amp; Tech</option>
-                  <option value="interior-protection">Interior &amp; Mats</option>
-                  <option value="lighting-electrical">Lighting</option>
-                  <option value="exterior-4x4">Exterior &amp; 4x4</option>
-                  <option value="car-care-tools">Car Care</option>
+                  <option value="interior-accessories">Interior Accessories</option>
+                  <option value="exterior-accessories">Exterior Accessories</option>
+                  <option value="lighting-electrical">Car LEDs &amp; Lighting</option>
+                  <option value="audio-tech">Audio, Multimedia &amp; Electronics</option>
+                  <option value="car-care-detailing">Car Care, PPF &amp; Detailing</option>
+                  <option value="key-gadgets-security">Key Covers, Gadgets &amp; Security</option>
                 </select>
                 <input
                   required
@@ -629,6 +636,32 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   onChange={(e) => setNewSku({ ...newSku, price: Number(e.target.value) })}
                   className="px-3.5 py-2.5 rounded-xl border border-[#E5E5EA] text-xs"
                 />
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    required
+                    type="number"
+                    step="0.1"
+                    min={0.1}
+                    placeholder="Weight (kg)"
+                    value={newSku.weightKg}
+                    onChange={(e) => setNewSku({ ...newSku, weightKg: Number(e.target.value) })}
+                    className="px-3 py-2.5 rounded-xl border border-[#E5E5EA] text-xs"
+                  />
+                  <select
+                    value={newSku.shippingTier}
+                    onChange={(e) =>
+                      setNewSku({
+                        ...newSku,
+                        shippingTier: e.target.value as Product['shippingTier'],
+                      })
+                    }
+                    className="px-2.5 py-2.5 rounded-xl border border-[#E5E5EA] text-xs"
+                  >
+                    <option value="standard">Standard Parcel</option>
+                    <option value="bulky_mats">Bulky (Floor Mats)</option>
+                    <option value="heavy_bodykit">Heavy Bodykit/Crate</option>
+                  </select>
+                </div>
                 <button
                   type="submit"
                   className="px-4 py-2.5 rounded-xl bg-[#0F766E] text-white text-xs font-semibold cursor-pointer"
@@ -726,6 +759,16 @@ const OrderRowEditor: React.FC<{
           <span className="font-bold text-xs tabular-nums text-[#141416]">
             {formatPKR(order.total)}
           </span>
+          {order.advanceRequired && (
+            <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">
+              Advance Req: {formatPKR(order.advanceAmount || 1000)}
+            </span>
+          )}
+          {typeof order.totalWeightKg === 'number' && order.totalWeightKg > 0 && (
+            <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 text-[10px] font-mono-tech">
+              {order.totalWeightKg}kg
+            </span>
+          )}
         </div>
         <div className="text-xs text-[#141416] font-medium">
           {order.customerName} ({order.customerPhone}) — {order.city}
@@ -786,11 +829,22 @@ const OrderRowEditor: React.FC<{
 
 const ProductRowEditor: React.FC<{
   product: Product;
-  onSave: (id: string, price: number, stockQty: number, inStockF10: boolean) => void;
+  onSave: (
+    id: string,
+    price: number,
+    stockQty: number,
+    inStockF10: boolean,
+    weightKg: number,
+    shippingTier: Product['shippingTier']
+  ) => void;
 }> = ({ product, onSave }) => {
   const [price, setPrice] = useState(product.price);
   const [stockQty, setStockQty] = useState(product.stockQty ?? 15);
   const [inStock, setInStock] = useState(product.inStockF10);
+  const [weightKg, setWeightKg] = useState(product.weightKg ?? 0.9);
+  const [shippingTier, setShippingTier] = useState<Product['shippingTier']>(
+    product.shippingTier || 'standard'
+  );
 
   return (
     <div className="p-4 rounded-2xl bg-white border border-[#E5E5EA] flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -804,7 +858,9 @@ const ProductRowEditor: React.FC<{
           <div className="text-xs sm:text-sm font-semibold text-[#141416] truncate">
             {product.title}
           </div>
-          <div className="text-[11px] text-[#6E6E73]">{product.brand}</div>
+          <div className="text-[11px] text-[#6E6E73]">
+            {product.brand} · {product.subCategory}
+          </div>
         </div>
       </div>
 
@@ -820,13 +876,33 @@ const ProductRowEditor: React.FC<{
           />
         </label>
         <label className="text-[11px] text-[#6E6E73] flex items-center gap-1">
+          kg
+          <input
+            type="number"
+            step="0.1"
+            min={0.1}
+            value={weightKg}
+            onChange={(e) => setWeightKg(Number(e.target.value))}
+            className="w-14 px-2 py-1.5 rounded-lg border border-[#E5E5EA] text-xs font-semibold tabular-nums text-[#141416]"
+          />
+        </label>
+        <select
+          value={shippingTier}
+          onChange={(e) => setShippingTier(e.target.value as Product['shippingTier'])}
+          className="px-2 py-1.5 rounded-lg border border-[#E5E5EA] bg-[#F8F9FA] text-[11px] font-semibold text-[#141416]"
+        >
+          <option value="standard">Std Ship</option>
+          <option value="bulky_mats">Bulky Mats</option>
+          <option value="heavy_bodykit">Heavy Kit</option>
+        </select>
+        <label className="text-[11px] text-[#6E6E73] flex items-center gap-1">
           Qty
           <input
             type="number"
             min={0}
             value={stockQty}
             onChange={(e) => setStockQty(Number(e.target.value))}
-            className="w-16 px-2 py-1.5 rounded-lg border border-[#E5E5EA] text-xs font-semibold tabular-nums text-[#141416]"
+            className="w-14 px-2 py-1.5 rounded-lg border border-[#E5E5EA] text-xs font-semibold tabular-nums text-[#141416]"
           />
         </label>
         <label className="text-[11px] flex items-center gap-1 cursor-pointer px-2">
@@ -834,13 +910,13 @@ const ProductRowEditor: React.FC<{
             type="checkbox"
             checked={inStock}
             onChange={(e) => setInStock(e.target.checked)}
-            className="accent-[#0F766E]"
+            className="accent-[#15803D]"
           />
           In Stock
         </label>
         <button
-          onClick={() => onSave(product.id, price, stockQty, inStock)}
-          className="px-3.5 py-1.5 rounded-full bg-[#141416] hover:bg-[#8F6A05] text-white text-xs font-semibold cursor-pointer"
+          onClick={() => onSave(product.id, price, stockQty, inStock, weightKg, shippingTier)}
+          className="px-3.5 py-1.5 rounded-full bg-[#15803D] hover:bg-[#166534] text-white text-xs font-semibold cursor-pointer"
         >
           Update
         </button>

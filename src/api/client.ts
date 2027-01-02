@@ -91,6 +91,8 @@ export async function createOrder(payload: {
   address: string;
   vehicleConfirm: string;
   fulfillmentMode: 'cod' | 'f10-install';
+  paymentMethod?: 'cod' | 'advance_transfer' | 'f10_pay_at_bay';
+  paymentRef?: string;
   slotWindow?: string;
   items: { productId: string; variantId: string; qty: number; audioTrim?: string }[];
 }) {
@@ -101,6 +103,10 @@ export async function createOrder(payload: {
       courier: string;
       trackingCn: string;
       status: string;
+      paymentMethod: string;
+      advanceRequired: boolean;
+      advanceAmount: number;
+      totalWeightKg: number;
       subtotal: number;
       shippingFee: number;
       total: number;
@@ -209,7 +215,13 @@ export async function updateAdminBooking(
 export async function updateAdminProduct(
   token: string,
   id: string,
-  payload: { price: number; stockQty: number; inStockF10: boolean }
+  payload: {
+    price: number;
+    stockQty: number;
+    inStockF10: boolean;
+    weightKg?: number;
+    shippingTier?: Product['shippingTier'];
+  }
 ) {
   return apiRequest<{ ok: boolean }>(`/api/admin/products/${encodeURIComponent(id)}`, {
     method: 'PATCH',
@@ -228,6 +240,8 @@ export async function createAdminProduct(
     brand: string;
     price: number;
     stockQty: number;
+    weightKg?: number;
+    shippingTier?: Product['shippingTier'];
     badge?: string;
     image: string;
   }

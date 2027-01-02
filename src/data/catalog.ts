@@ -1,4 +1,5 @@
 import { BundlePack, PillarId, Product } from '../types';
+import { inferShippingProfile } from '../utils/shipping.js';
 import { ORIGINAL_PRICED_PRODUCTS } from './originalPricedProducts.js';
 
 export interface PillarMeta {
@@ -11,43 +12,52 @@ export interface PillarMeta {
 
 export const PILLARS: PillarMeta[] = [
   {
-    id: 'audio-tech',
-    name: 'Audio & Smart Cabin Tech',
-    shortName: 'Audio & Tech',
-    description: 'QLED Android multimedia panels, Wireless CarPlay AI boxes, DSP audio & 4K dashcams with zero-splice OEM couplers.',
-    countLabel: '142 Verified SKUs',
+    id: 'interior-accessories',
+    name: 'Interior Accessories',
+    shortName: 'Interior',
+    description: '5D/7D/9D Floor Mats, TPE trunk trays, center consoles, sunshades, seat covers & cabin essentials.',
+    countLabel: '238 Verified SKUs · Bulky Parcel Class',
   },
   {
-    id: 'interior-protection',
-    name: 'Interior & Precision Armor',
-    shortName: 'Interior & Protection',
-    description: 'Laser-measured odorless TPE mats, 9D leatherette liners, trunk trays, 9H screen glass & smart key shells.',
-    countLabel: '238 Verified SKUs',
+    id: 'exterior-accessories',
+    name: 'Exterior Accessories',
+    shortName: 'Exterior & 4x4',
+    description: 'Door visors/air press, waterproof car top covers, body kits, front grills, mud flaps & 4x4 pickup gear.',
+    countLabel: '175 Verified SKUs',
   },
   {
     id: 'lighting-electrical',
-    name: 'Lighting & Electrical',
-    shortName: 'Lighting & Electrical',
-    description: 'CAN-bus error-free Bi-LED projectors, high-lumen fog kits & app-controlled fiber-optic ambient cabin lighting.',
+    name: 'Car LEDs & Lighting',
+    shortName: 'LEDs & Lighting',
+    description: 'High-lumen H4/H7/H11 headlight LEDs, Bi-LED projectors, sequential lamps & ambient interior kits.',
     countLabel: '84 Verified SKUs',
   },
   {
-    id: 'exterior-4x4',
-    name: 'Exterior Styling & 4x4 Overland',
-    shortName: 'Exterior & 4x4',
-    description: 'OEM-grade Legender kits, injection air-press visors, JAC T9 / Shark 6 / Revo roller shutters & off-road armor.',
-    countLabel: '156 Verified SKUs',
+    id: 'audio-tech',
+    name: 'Car Audio, Multimedia & Electronics',
+    shortName: 'Audio & QLED',
+    description: 'Android LCD panels & frames, component speakers, DSP amps, subwoofers, damping sheets, 4K dashcams & inflators.',
+    countLabel: '142 Verified SKUs · Zero-Splice',
   },
   {
-    id: 'car-care-tools',
-    name: 'Car Care & Studio Tools',
-    shortName: 'Car Care & Tools',
-    description: 'Cordless turbo blowers, ceramic sealants, plush microfibers & cabin maintenance essentials.',
+    id: 'car-care-detailing',
+    name: 'Car Care, PPF & Detailing',
+    shortName: 'Car Care & PPF',
+    description: 'PPF & vinyl wraps, SiO2 ceramic coatings, cabin cleaners, cordless blowers & 1200 GSM microfiber kits.',
     countLabel: '89 Verified SKUs',
+  },
+  {
+    id: 'key-gadgets-security',
+    name: 'Key Covers, Gadgets & Security',
+    shortName: 'Keys & Security',
+    description: 'Silicone, TPU & alloy smart key covers, 9H anti-glare screen glass, GPS trackers & fast mobile mounts.',
+    countLabel: '62 Verified SKUs',
   },
 ];
 
-export const STUDIO_PRODUCTS: Product[] = [
+type RawStudioProduct = Omit<Product, 'weightKg' | 'shippingTier'>;
+
+export const STUDIO_PRODUCTS_RAW: RawStudioProduct[] = [
   {
     id: 'sm-lc200-tesla-panel',
     handle: 'toyota-land-cruiser-lc200-qled-android-panel',
@@ -196,7 +206,7 @@ export const STUDIO_PRODUCTS: Product[] = [
     handle: 'haval-h6-hev-3d-tpe-all-weather-mats',
     title: 'Haval H6 / H6 HEV (2021–2026) Laser-Fit 3D TPE Floor Mats',
     microSpec: 'Odorless 3.5mm TPE · Raised Spill Walls · OEM Clip Locks',
-    pillar: 'interior-protection',
+    pillar: 'interior-accessories',
     subCategory: 'TPE All-Weather Floor Mats',
     pdpType: 'fitment',
     brand: 'TXR Precision Fit',
@@ -256,7 +266,7 @@ export const STUDIO_PRODUCTS: Product[] = [
     handle: 'byd-atto-3-laser-fit-tpe-mats-trunk-tray',
     title: 'BYD Atto 3 (2024–2027) Custom-Fit TPE Floor & Trunk Liners',
     microSpec: 'Zero-Odor EV Grade · RHD Exact Mold · Waterproof',
-    pillar: 'interior-protection',
+    pillar: 'interior-accessories',
     subCategory: 'TPE All-Weather Floor Mats',
     pdpType: 'fitment',
     brand: 'TXR Precision Fit',
@@ -306,7 +316,7 @@ export const STUDIO_PRODUCTS: Product[] = [
     handle: 'byd-atto-2-tpe-trunk-cargo-tray',
     title: 'BYD Atto 2 (2025–2027) Raised-Lip TPE Trunk Cargo Tray',
     microSpec: 'Exact Boot Contour · Raised Spill Lip · Washable',
-    pillar: 'interior-protection',
+    pillar: 'interior-accessories',
     subCategory: 'Trunk & Cargo Trays',
     pdpType: 'fitment',
     brand: 'TXR Precision Fit',
@@ -345,7 +355,7 @@ export const STUDIO_PRODUCTS: Product[] = [
     handle: 'suzuki-cultus-2017-2026-tpe-floor-mats',
     title: 'Suzuki Cultus (2017–2026) Custom-Fit TPE Floor Mats (3-Pc)',
     microSpec: 'VXR / VXL / AGS Fit · Waterproof 3D Lip · Easy Rinse',
-    pillar: 'interior-protection',
+    pillar: 'interior-accessories',
     subCategory: 'TPE All-Weather Floor Mats',
     pdpType: 'fitment',
     brand: 'TXR Precision Fit',
@@ -621,7 +631,7 @@ export const STUDIO_PRODUCTS: Product[] = [
     handle: 'toyota-fortuner-legender-sequential-led-headlamps',
     title: 'Toyota Fortuner (2017–2025) Legender Sequential Bi-LED Headlamps',
     microSpec: 'Plug & Play Socket · Sequential DRL · OEM Fitment',
-    pillar: 'exterior-4x4',
+    pillar: 'exterior-accessories',
     subCategory: 'Body Kits, Spoilers & Diffusers',
     pdpType: 'tech',
     brand: 'OEM Style Conversion',
@@ -664,7 +674,7 @@ export const STUDIO_PRODUCTS: Product[] = [
     handle: 'jac-t9-byd-shark6-aluminum-roller-shutter',
     title: 'BYD Shark 6 / JAC T9 / Revo Heavy-Duty Aluminum Roller Shutter',
     microSpec: 'Weather-Sealed Lock · Matte Black Powder Coat · Clamp-On',
-    pillar: 'exterior-4x4',
+    pillar: 'exterior-accessories',
     subCategory: '4x4 Off-Road Armor, Snorkels & Racks',
     pdpType: 'fitment',
     brand: 'Overland Studio Spec',
@@ -712,7 +722,7 @@ export const STUDIO_PRODUCTS: Product[] = [
     handle: 'oem-injection-air-press-window-visors-chrome',
     title: 'Injection-Molded OEM Air Press Window Visors (4-Pc)',
     microSpec: '3M VHB Pre-Applied · Smoked Acrylic · Wind-Noise Free',
-    pillar: 'exterior-4x4',
+    pillar: 'exterior-accessories',
     subCategory: 'Window Visors & Air Press',
     pdpType: 'fitment',
     brand: 'Sound Master Exterior',
@@ -767,7 +777,7 @@ export const STUDIO_PRODUCTS: Product[] = [
     handle: 'cordless-turbo-car-dryer-microfiber-care-kit',
     title: 'Studio Cordless Turbo Jet Car Blower + Plush Drying Kit',
     microSpec: 'Touchless Emblem Drying · 130,000 RPM · Dual Battery',
-    pillar: 'car-care-tools',
+    pillar: 'car-care-detailing',
     subCategory: 'Detailing Tools & Chemistry',
     pdpType: 'fitment',
     brand: 'Sound Master Care',
@@ -1002,7 +1012,7 @@ export const STUDIO_PRODUCTS: Product[] = [
     handle: '9h-anti-glare-matte-tempered-infotainment-glass',
     title: '9H Anti-Glare Matte Tempered Glass Screen Guard (BYD / Haval / Civic)',
     microSpec: 'Zero Glare · Oleophobic · Bubble-Free Frame',
-    pillar: 'interior-protection',
+    pillar: 'key-gadgets-security',
     subCategory: 'Screen Protectors & Key Gear',
     pdpType: 'fitment',
     brand: 'Studio Fitment Lab',
@@ -1046,7 +1056,7 @@ export const STUDIO_PRODUCTS: Product[] = [
     handle: 'precision-alloy-alcantara-smart-key-shell-pack',
     title: 'Precision Alloy + Alcantara Smart Key Shell + MagSafe Vent Mount',
     microSpec: 'Zero Signal Loss · CNC Aluminum · Gold Ring Mount',
-    pillar: 'interior-protection',
+    pillar: 'key-gadgets-security',
     subCategory: 'Screen Protectors & Key Gear',
     pdpType: 'fitment',
     brand: 'Studio Fitment Lab',
@@ -1090,7 +1100,7 @@ export const STUDIO_PRODUCTS: Product[] = [
     handle: 'forged-carbon-aero-front-splitter-diffuser-kit',
     title: 'Aero Gloss Black / Forged Carbon 3-Pc Front Splitter & Spoiler Kit',
     microSpec: 'High-Impact ABS · Bolt-On Brackets · Wind-Tunnel Profile',
-    pillar: 'exterior-4x4',
+    pillar: 'exterior-accessories',
     subCategory: 'Body Kits, Spoilers & Diffusers',
     pdpType: 'fitment',
     brand: 'Studio Aero Lab',
@@ -1142,7 +1152,7 @@ export const STUDIO_PRODUCTS: Product[] = [
     handle: 'dual-cylinder-cordless-tyre-inflator-sio2-ceramic-kit',
     title: 'Dual-Cylinder Cordless Tyre Inflator + SiO2 Ceramic Sealant Kit',
     microSpec: 'Auto-Stop 150 PSI · Dual Motor · 6-Month Ceramic Hydrophobicity',
-    pillar: 'car-care-tools',
+    pillar: 'car-care-detailing',
     subCategory: 'Detailing Tools & Chemistry',
     pdpType: 'fitment',
     brand: 'Studio Care Lab',
@@ -1183,6 +1193,15 @@ export const STUDIO_PRODUCTS: Product[] = [
   },
 ];
 
+export const STUDIO_PRODUCTS: Product[] = STUDIO_PRODUCTS_RAW.map((p) => {
+  const ship = inferShippingProfile(p.pillar, p.subCategory, p.title);
+  return {
+    ...p,
+    weightKg: ship.weightKg,
+    shippingTier: ship.shippingTier,
+  };
+});
+
 export const PRODUCTS: Product[] = [
   ...STUDIO_PRODUCTS,
   ...ORIGINAL_PRICED_PRODUCTS,
@@ -1204,7 +1223,7 @@ export const BUNDLE_PACKS: BundlePack[] = [
     bundlePrice: 26900,
     individualPrice: 31500,
     image: '/images/product-tpe-mats.webp',
-    pillar: 'interior-protection',
+    pillar: 'interior-accessories',
     compatibleVehicles: ['byd-atto3-24-27', 'haval-h6-21-24', 'haval-h6-25-27', 'deepal-s07-24-27', 'honda-civic-xi-22-26'],
   },
   {
@@ -1255,7 +1274,7 @@ export const BUNDLE_PACKS: BundlePack[] = [
     bundlePrice: 198000,
     individualPrice: 216000,
     image: '/images/product-roller-shutter.webp',
-    pillar: 'exterior-4x4',
+    pillar: 'exterior-accessories',
     compatibleVehicles: ['byd-shark6-25-27', 'jac-t9-24-27', 'toyota-revo-16-27', 'toyota-fortuner-17-27'],
   },
   {

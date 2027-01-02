@@ -47,7 +47,9 @@ const StudioInvoiceModal = lazy(() =>
   import('./components/StudioInvoiceModal').then((m) => ({ default: m.StudioInvoiceModal }))
 );
 import { BUNDLE_PACKS, PILLARS, PRODUCTS, STUDIO_TESTIMONIALS } from './data/catalog';
+import { normalizeLegacyPillar } from './data/categories';
 import { VEHICLE_MAKES, VEHICLES } from './data/vehicles';
+import { inferShippingProfile } from './utils/shipping';
 import {
   BundlePack,
   CartItem,
@@ -75,7 +77,7 @@ function parsePathToView(pathname: string, productsList: Product[]): {
   if (clean === '/') return { view: 'home', pillar: 'all' };
   if (clean === '/shop') return { view: 'shop', pillar: 'all' };
   if (clean.startsWith('/shop/')) {
-    const pSlug = clean.slice('/shop/'.length) as PillarId;
+    const pSlug = normalizeLegacyPillar(clean.slice('/shop/'.length));
     if (PILLARS.some((pl) => pl.id === pSlug)) {
       return { view: 'shop', pillar: pSlug };
     }
@@ -292,6 +294,8 @@ export function App() {
           price: variant.price,
           image: product.image,
           qty: 1,
+          weightKg: product.weightKg,
+          shippingTier: product.shippingTier,
           fulfillment: mode,
           audioTrim,
         },
@@ -322,6 +326,7 @@ export function App() {
           price: bundle.bundlePrice,
           image: bundle.image,
           qty: 1,
+          ...inferShippingProfile(bundle.pillar, bundle.name, bundle.name),
           fulfillment: fulfillmentMode,
         },
       ];
@@ -389,6 +394,8 @@ export function App() {
             price: entry.variant.price,
             image: entry.product.image,
             qty: 1,
+            weightKg: entry.product.weightKg,
+            shippingTier: entry.product.shippingTier,
             fulfillment: entry.mode,
           });
         }
@@ -435,7 +442,7 @@ export function App() {
       {/* Studio Scroll Progress Hairline */}
       <div className="fixed top-0 left-0 right-0 h-[2px] z-50 pointer-events-none bg-transparent print:hidden">
         <div
-          className="h-full bg-[#C99A1C] transition-[width] duration-150"
+          className="h-full bg-[#15803D] transition-[width] duration-150"
           style={{ width: `${scrollPct}%` }}
         />
       </div>
@@ -475,6 +482,10 @@ export function App() {
               showToast(`Locked fitment: ${g.make} ${g.model}`);
             }}
             onSelectMake={handleSelectMakeFromBrandGrid}
+            onSelectCategorySearch={(pillar, subQuery) => {
+              setSearchQuery(subQuery || '');
+              handleNavigate('shop', pillar);
+            }}
             onNavigate={handleNavigate}
             onOpenGarage={() => setGarageModalOpen(true)}
             onSelectProduct={handleSelectProduct}
@@ -530,6 +541,10 @@ export function App() {
               searchQuery={searchQuery}
               onClearSearch={() => setSearchQuery('')}
               onChangePillar={(pillar) => handleNavigate('shop', pillar)}
+              onSelectCategorySearch={(pillar, subQuery) => {
+                setSearchQuery(subQuery || '');
+                handleNavigate('shop', pillar);
+              }}
               onOpenGarage={() => setGarageModalOpen(true)}
               onSelectProduct={handleSelectProduct}
               onQuickAdd={handleQuickAdd}
@@ -671,14 +686,14 @@ export function App() {
 
       {/* Slim Floating Compare Dock (Only visible when items added to Compare) */}
       {compareIds.length > 0 && !compareModalOpen && !cartOpen && !codModalOpen && (
-        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-full bg-[#07080A] border border-[#C99A1C]/50 text-white shadow-2xl flex items-center gap-3 print:hidden">
-          <Scale className="w-4 h-4 text-[#E8C868]" />
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-full bg-[#111827] border border-[#15803D]/60 text-white shadow-2xl flex items-center gap-3 print:hidden">
+          <Scale className="w-4 h-4 text-[#4ADE80]" />
           <span className="text-xs font-semibold">
             {compareIds.length} {compareIds.length === 1 ? 'item' : 'items'} selected
           </span>
           <button
             onClick={() => setCompareModalOpen(true)}
-            className="px-3.5 py-1 rounded-full bg-[#C99A1C] text-[#07080A] text-xs font-bold cursor-pointer"
+            className="px-3.5 py-1 rounded-full bg-[#15803D] text-white text-xs font-bold cursor-pointer hover:bg-[#166534]"
           >
             Compare Specs
           </button>

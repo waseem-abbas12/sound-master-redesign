@@ -9,8 +9,15 @@ import type {
   Product,
   ProductVariant,
   ReviewRecord,
+  ShippingTier,
   VehicleOption,
 } from '../src/types.js';
+import { normalizeLegacyPillar } from '../src/data/categories.js';
+import {
+  calculateAdvancePolicy,
+  calculateCartShipping,
+  inferShippingProfile,
+} from '../src/utils/shipping.js';
 import { DbAdapter, getDb } from './db.js';
 
 const ADMIN_SECRET = process.env.ADMIN_SECRET || 'soundmaster-f10-studio-hmac-key-2027';
@@ -42,13 +49,17 @@ function verifyAdminToken(authHeader?: string): string | null {
 }
 
 function mapProductRow(r: Record<string, unknown>): Product {
+  const pillar = String(r.pillar) as Product['pillar'];
+  const subCategory = String(r.sub_category);
+  const title = String(r.title);
+  const fallbackShip = inferShippingProfile(pillar, subCategory, title);
   return {
     id: String(r.id),
     handle: String(r.handle),
-    title: String(r.title),
+    title,
     microSpec: String(r.micro_spec),
-    pillar: r.pillar as Product['pillar'],
-    subCategory: String(r.sub_category),
+    pillar,
+    subCategory,
     pdpType: r.pdp_type as Product['pdpType'],
     brand: String(r.brand),
     price: Number(r.price),
@@ -57,6 +68,8 @@ function mapProductRow(r: Record<string, unknown>): Product {
     gallery: JSON.parse(String(r.gallery_json)),
     compatibleVehicles: JSON.parse(String(r.compatible_vehicles_json)),
     specTier: String(r.spec_tier),
+    weightKg: Number(r.weight_kg ?? fallbackShip.weightKg),
+    shippingTier: (r.shipping_tier as ShippingTier) || fallbackShip.shippingTier,
     inStockF10: Number(r.in_stock_f10) === 1,
     stockQty: Number(r.stock_qty ?? 0),
     isFeatured: Number(r.is_featured) === 1,
@@ -110,6 +123,11 @@ async function fetchOrdersWithItems(db: DbAdapter): Promise<OrderRecord[]> {
     courier: o.courier as OrderRecord['courier'],
     trackingCn: String(o.tracking_cn),
     status: o.status as OrderRecord['status'],
+    paymentMethod: (o.payment_method as OrderRecord['paymentMethod']) || 'cod',
+    advanceRequired: Number(o.advance_required ?? 0) === 1,
+    advanceAmount: Number(o.advance_amount ?? 0),
+    totalWeightKg: Number(o.total_weight_kg ?? 1),
+    paymentRef: o.payment_ref ? String(o.payment_ref) : undefined,
     subtotal: Number(o.subtotal),
     shippingFee: Number(o.shipping_fee),
     total: Number(o.total),
@@ -254,7 +272,8 @@ app.get('/products', async (c) => {
   let list = rows.map(mapProductRow);
 
   if (pillar && pillar !== 'all') {
-    list = list.filter((p) => p.pillar === pillar);
+    const normalizedPillar = normalizeLegacyPillar(pillar);
+    list = list.filter((p) => p.pillar === normalizedPillar);
   }
 
   if (vehicleId) {
@@ -381,6 +400,8 @@ const orderSchema = z.object({
   address: z.string().max(250).default('F-10 Studio Pickup'),
   vehicleConfirm: z.string().min(2).max(120),
   fulfillmentMode: z.enum(['cod', 'f10-install']),
+  paymentMethod: z.enum(['cod', 'advance_transfer', 'f10_pay_at_bay']).optional(),
+  paymentRef: z.string().max(80).optional(),
   slotWindow: z.string().max(80).optional(),
   items: z
     .array(
@@ -407,7 +428,7 @@ app.post('/orders', async (c) => {
     return c.json({ error: 'Please enter a complete street delivery address.' }, 400);
   }
 
-  // Authoritative server-side price resolution (prevents client price tampering!)
+  // Authoritative server-side price, weight & shipping resolution
   const resolvedItems: {
     productId: string;
     variantId: string;
@@ -415,6 +436,10 @@ app.post('/orders', async (c) => {
     variantLabel: string;
     unitPrice: number;
     qty: number;
+    weightKg: number;
+    shippingTier: ShippingTier;
+    pillar: string;
+    subCategory: string;
     audioTrim?: string;
     image: string;
   }[] = [];
@@ -428,13 +453,19 @@ app.post('/orders', async (c) => {
       if (!bRow) return c.json({ error: `Bundle not found: ${reqItem.productId}` }, 400);
       const price = Number(bRow.bundle_price);
       if (price <= 0) return c.json({ error: 'Invalid bundle price' }, 400);
+      const bName = String(bRow.name);
+      const bShip = inferShippingProfile(String(bRow.pillar), bName, bName);
       resolvedItems.push({
         productId: String(bRow.id),
         variantId: 'pack',
-        title: String(bRow.name),
+        title: bName,
         variantLabel: String(bRow.vehicle_tag),
         unitPrice: price,
         qty: reqItem.qty,
+        weightKg: bShip.weightKg,
+        shippingTier: bShip.shippingTier,
+        pillar: String(bRow.pillar),
+        subCategory: bName,
         image: String(bRow.image),
       });
       continue;
@@ -462,14 +493,22 @@ app.post('/orders', async (c) => {
     if (!variant || variant.price <= 0) {
       return c.json({ error: `Invalid pricing on ${String(pRow.title)}` }, 400);
     }
+    const pTitle = String(pRow.title);
+    const pPillar = String(pRow.pillar);
+    const pSub = String(pRow.sub_category);
+    const fallbackShip = inferShippingProfile(pPillar, pSub, pTitle);
 
     resolvedItems.push({
       productId: String(pRow.id),
       variantId: variant.id,
-      title: String(pRow.title),
+      title: pTitle,
       variantLabel: variant.label,
       unitPrice: Number(variant.price),
       qty: reqItem.qty,
+      weightKg: Number(pRow.weight_kg ?? fallbackShip.weightKg),
+      shippingTier: (pRow.shipping_tier as ShippingTier) || fallbackShip.shippingTier,
+      pillar: pPillar,
+      subCategory: pSub,
       audioTrim: reqItem.audioTrim,
       image: String(pRow.image),
     });
@@ -486,8 +525,18 @@ app.post('/orders', async (c) => {
   }
 
   const subtotal = resolvedItems.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
-  const shippingFee = d.fulfillmentMode === 'f10-install' || subtotal >= 7500 ? 0 : 350;
+  const shipCalc = calculateCartShipping(resolvedItems, d.fulfillmentMode, d.city);
+  const advCalc = calculateAdvancePolicy(subtotal, d.fulfillmentMode);
+  const shippingFee = shipCalc.shippingFee;
   const total = subtotal + shippingFee;
+  const effectivePaymentMethod =
+    d.fulfillmentMode === 'f10-install'
+      ? 'f10_pay_at_bay'
+      : advCalc.advanceRequired
+      ? 'advance_transfer'
+      : d.paymentMethod === 'advance_transfer'
+      ? 'advance_transfer'
+      : 'cod';
 
   const orderNo = `SM-${Math.floor(105000 + Math.random() * 890000)}`;
   const courier =
@@ -506,9 +555,10 @@ app.post('/orders', async (c) => {
   await db.run(
     `INSERT INTO orders (
       order_no, customer_name, customer_phone, city, address, vehicle_confirm,
-      fulfillment_mode, slot_window, courier, tracking_cn, status, subtotal, shipping_fee, total,
-      created_at, updated_at
-    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
+      fulfillment_mode, slot_window, courier, tracking_cn, status,
+      payment_method, advance_required, advance_amount, total_weight_kg, payment_ref,
+      subtotal, shipping_fee, total, created_at, updated_at
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)`,
     [
       orderNo,
       d.customerName.trim(),
@@ -523,6 +573,11 @@ app.post('/orders', async (c) => {
       courier,
       trackingCn,
       status,
+      effectivePaymentMethod,
+      advCalc.advanceRequired ? 1 : 0,
+      advCalc.advanceAmount,
+      shipCalc.totalWeightKg,
+      d.paymentRef?.trim() || '',
       subtotal,
       shippingFee,
       total,
@@ -563,6 +618,10 @@ app.post('/orders', async (c) => {
         courier,
         trackingCn,
         status,
+        paymentMethod: effectivePaymentMethod,
+        advanceRequired: advCalc.advanceRequired,
+        advanceAmount: advCalc.advanceAmount,
+        totalWeightKg: shipCalc.totalWeightKg,
         subtotal,
         shippingFee,
         total,
@@ -900,6 +959,8 @@ app.patch('/admin/products/:id', async (c) => {
     price: z.number().int().min(100, 'Price must be at least Rs. 100 (Rs. 0 guardrail)'),
     stockQty: z.number().int().min(0).max(9999),
     inStockF10: z.boolean(),
+    weightKg: z.number().min(0.1).max(150).optional(),
+    shippingTier: z.enum(['standard', 'bulky_mats', 'heavy_bodykit']).optional(),
   });
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
@@ -907,7 +968,10 @@ app.patch('/admin/products/:id', async (c) => {
   }
 
   const db = await getDb();
-  const row = await db.get<{ variants_json: string }>('SELECT variants_json FROM products WHERE id = $1', [id]);
+  const row = await db.get<{ variants_json: string; weight_kg: number; shipping_tier: string }>(
+    'SELECT variants_json, weight_kg, shipping_tier FROM products WHERE id = $1',
+    [id]
+  );
   if (!row) return c.json({ error: 'Product not found' }, 404);
 
   const variants: ProductVariant[] = JSON.parse(row.variants_json);
@@ -917,13 +981,15 @@ app.patch('/admin/products/:id', async (c) => {
 
   await db.run(
     `UPDATE products
-     SET price = $1, stock_qty = $2, in_stock_f10 = $3, variants_json = $4, updated_at = $5
-     WHERE id = $6`,
+     SET price = $1, stock_qty = $2, in_stock_f10 = $3, variants_json = $4, weight_kg = $5, shipping_tier = $6, updated_at = $7
+     WHERE id = $8`,
     [
       parsed.data.price,
       parsed.data.stockQty,
       parsed.data.inStockF10 ? 1 : 0,
       JSON.stringify(variants),
+      parsed.data.weightKg ?? Number(row.weight_kg ?? 0.9),
+      parsed.data.shippingTier ?? String(row.shipping_tier || 'standard'),
       new Date().toISOString(),
       id,
     ]
@@ -940,16 +1006,19 @@ app.post('/admin/products', async (c) => {
     title: z.string().min(4).max(120),
     microSpec: z.string().min(3).max(100),
     pillar: z.enum([
-      'audio-tech',
-      'interior-protection',
+      'interior-accessories',
+      'exterior-accessories',
       'lighting-electrical',
-      'exterior-4x4',
-      'car-care-tools',
+      'audio-tech',
+      'car-care-detailing',
+      'key-gadgets-security',
     ]),
     subCategory: z.string().min(2).max(80),
     brand: z.string().min(2).max(60),
     price: z.number().int().min(100),
     stockQty: z.number().int().min(1).max(999).default(12),
+    weightKg: z.number().min(0.1).max(150).default(1.2),
+    shippingTier: z.enum(['standard', 'bulky_mats', 'heavy_bodykit']).default('standard'),
     badge: z.string().max(40).optional(),
     image: z.string().min(3).default('/images/product-panel-kit.webp'),
   });
@@ -980,14 +1049,14 @@ app.post('/admin/products', async (c) => {
   await db.run(
     `INSERT INTO products (
       id, handle, title, micro_spec, pillar, sub_category, pdp_type, brand, price, compare_at,
-      image, gallery_json, compatible_vehicles_json, spec_tier, in_stock_f10, stock_qty, is_featured,
+      image, gallery_json, compatible_vehicles_json, spec_tier, weight_kg, shipping_tier, in_stock_f10, stock_qty, is_featured,
       badge, summary, highlights_json, specs_json, in_the_box_json, variants_json,
       has_audio_trim_check, warranty_label, install_time, updated_at
     ) VALUES (
       $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
-      $11, $12, $13, $14, $15, $16, $17,
-      $18, $19, $20, $21, $22, $23,
-      $24, $25, $26, $27
+      $11, $12, $13, $14, $15, $16, $17, $18, $19,
+      $20, $21, $22, $23, $24, $25,
+      $26, $27, $28, $29
     )`,
     [
       id,
@@ -1004,6 +1073,8 @@ app.post('/admin/products', async (c) => {
       JSON.stringify([d.image]),
       JSON.stringify('universal'),
       'Studio Spec',
+      d.weightKg,
+      d.shippingTier,
       1,
       d.stockQty,
       1,
@@ -1013,7 +1084,7 @@ app.post('/admin/products', async (c) => {
         'Verified specification & pre-dispatch inspection at F-10 Markaz',
         '7-Day Fitment Match Guarantee across Pakistan',
       ]),
-      JSON.stringify({ Brand: d.brand.trim(), Category: d.subCategory.trim(), Spec: d.microSpec.trim() }),
+      JSON.stringify({ Brand: d.brand.trim(), Category: d.subCategory.trim(), Spec: d.microSpec.trim(), Parcel: `${d.weightKg}kg (${d.shippingTier})` }),
       JSON.stringify([d.title.trim(), 'Warranty & Fitment Card']),
       JSON.stringify(variants),
       0,

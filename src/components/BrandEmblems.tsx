@@ -206,6 +206,20 @@ export const BrandEmblem: React.FC<{ make: string; className?: string }> = ({
           </text>
         </svg>
       );
+    case 'Proton':
+      return (
+        <svg viewBox="0 0 56 56" className={className} fill="none" stroke="currentColor" strokeWidth="2.2">
+          <path d="M12 12H44L38 42L28 48L18 42L12 12Z" />
+          <circle cx="28" cy="26" r="8" />
+        </svg>
+      );
+    case 'Peugeot':
+      return (
+        <svg viewBox="0 0 52 56" className={className} fill="none" stroke="currentColor" strokeWidth="2.2">
+          <path d="M10 10H42L37 42L26 50L15 42L10 10Z" />
+          <path d="M22 20L32 22L28 32L20 36L22 20Z" strokeLinejoin="round" />
+        </svg>
+      );
     default:
       return (
         <svg viewBox="0 0 48 48" className={className} fill="none" stroke="currentColor" strokeWidth="2.2">

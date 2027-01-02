@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
+  AlertTriangle,
   ArrowRight,
+  Building2,
   Calendar,
   CheckCircle2,
   MapPin,
   MessageCircle,
+  Package,
   Printer,
   ShieldCheck,
   Truck,
@@ -15,6 +18,11 @@ import {
 import { createOrder } from '../api/client';
 import { CartItem, GarageSelection } from '../types';
 import { formatPKR } from '../utils/format';
+import {
+  ADVANCE_PAYMENT_THRESHOLD,
+  calculateAdvancePolicy,
+  calculateCartShipping,
+} from '../utils/shipping';
 import { InvoiceData } from './StudioInvoiceModal';
 
 interface CodBookingModalProps {
@@ -60,6 +68,8 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
     garage ? `${garage.make} ${garage.model} (${garage.generation})` : ''
   );
   const [slotWindow, setSlotWindow] = useState('Today · 2:00 PM – 5:00 PM');
+  const [paymentMethod, setPaymentMethod] = useState<'cod' | 'advance_transfer'>('cod');
+  const [paymentRef, setPaymentRef] = useState('');
   const [agreedTerms, setAgreedTerms] = useState(true);
 
   const [submitting, setSubmitting] = useState(false);
@@ -69,6 +79,9 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
     courier: string;
     trackingCn: string;
     status: string;
+    advanceRequired: boolean;
+    advanceAmount: number;
+    totalWeightKg: number;
     subtotal: number;
     shippingFee: number;
     total: number;
@@ -76,17 +89,26 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
     snapshotItems: { title: string; variantLabel: string; unitPrice: number; qty: number }[];
   } | null>(null);
 
+  const subtotal = items.reduce((a, b) => a + b.price * b.qty, 0);
+  const shipCalc = calculateCartShipping(items, fulfillmentMode, city);
+  const advCalc = calculateAdvancePolicy(subtotal, fulfillmentMode);
+  const shipping = shipCalc.shippingFee;
+  const total = subtotal + shipping;
+  const codRestricted = fulfillmentMode === 'cod' && subtotal > ADVANCE_PAYMENT_THRESHOLD;
+
   useEffect(() => {
     if (garage && !vehicleConfirm) {
       setVehicleConfirm(`${garage.make} ${garage.model} (${garage.generation})`);
     }
   }, [garage, vehicleConfirm]);
 
-  if (!open) return null;
+  useEffect(() => {
+    if (codRestricted) {
+      setPaymentMethod('advance_transfer');
+    }
+  }, [codRestricted]);
 
-  const subtotal = items.reduce((a, b) => a + b.price * b.qty, 0);
-  const shipping = fulfillmentMode === 'f10-install' || subtotal >= 7500 ? 0 : 350;
-  const total = subtotal + shipping;
+  if (!open) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,6 +125,13 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
         address: fulfillmentMode === 'f10-install' ? 'F-10 Studio Installation' : address,
         vehicleConfirm,
         fulfillmentMode,
+        paymentMethod:
+          fulfillmentMode === 'f10-install'
+            ? 'f10_pay_at_bay'
+            : codRestricted
+            ? 'advance_transfer'
+            : paymentMethod,
+        paymentRef: paymentRef.trim() || undefined,
         slotWindow: fulfillmentMode === 'f10-install' ? slotWindow : undefined,
         items: items.map((i) => ({
           productId: i.productId,
@@ -123,6 +152,9 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
         courier: res.order.courier,
         trackingCn: res.order.trackingCn,
         status: res.order.status,
+        advanceRequired: res.order.advanceRequired,
+        advanceAmount: res.order.advanceAmount,
+        totalWeightKg: res.order.totalWeightKg,
         subtotal: res.order.subtotal,
         shippingFee: res.order.shippingFee,
         total: res.order.total,
@@ -140,7 +172,8 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
   const whatsappSummaryHref = `https://wa.me/923444555572?text=${encodeURIComponent(
     `Assalam-o-Alaikum Sound Master! Order ${confirmedOrder?.orderNo || ''}\n` +
       `Tracking CN: ${confirmedOrder?.trackingCn || ''} (${confirmedOrder?.courier || ''})\n` +
-      `Mode: ${fulfillmentMode === 'f10-install' ? `F-10 Studio Install (${slotWindow})` : `Nationwide COD (${city})`}\n` +
+      `Mode: ${fulfillmentMode === 'f10-install' ? `F-10 Studio Install (${slotWindow})` : `Courier (${city} · ${confirmedOrder?.totalWeightKg || shipCalc.totalWeightKg}kg)`}\n` +
+      `${confirmedOrder?.advanceRequired ? `Advance Payment Required: ${formatPKR(confirmedOrder.advanceAmount)}\n` : ''}` +
       `Name: ${name}\nPhone: ${phone}\nVehicle: ${vehicleConfirm}\n` +
       `Items: ${confirmedOrder?.snapshotSummary || ''}\nTotal: ${formatPKR(
         confirmedOrder?.total ?? total
@@ -149,22 +182,16 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div
-        className="fixed inset-0 bg-black/65 backdrop-blur-xs"
-        onClick={() => {
-          setConfirmedOrder(null);
-          onClose();
-        }}
-      />
+      <div className="fixed inset-0 bg-black/55 backdrop-blur-xs" onClick={onClose} />
 
-      <div className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-[#E5E5EA] overflow-hidden max-h-[92vh] flex flex-col">
-        {/* Top Bar */}
-        <div className="px-6 py-4 bg-[#0B0C0E] text-white flex items-center justify-between">
+      <div className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-[#E5E7EB] overflow-hidden max-h-[92vh] flex flex-col">
+        {/* Forest Green Studio Header */}
+        <div className="px-6 py-4 bg-[#14532D] text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             {fulfillmentMode === 'f10-install' ? (
-              <Wrench className="w-5 h-5 text-[#E8C868]" />
+              <Wrench className="w-5 h-5 text-emerald-200" />
             ) : (
-              <Truck className="w-5 h-5 text-[#E8C868]" />
+              <Truck className="w-5 h-5 text-emerald-200" />
             )}
             <div>
               <h2 className="font-display font-bold text-base">
@@ -172,12 +199,12 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
                   ? `Order Saved — ${confirmedOrder.orderNo}`
                   : fulfillmentMode === 'f10-install'
                   ? 'Reserve F-10 Markaz Studio Bay'
-                  : '1-Step Cash on Delivery Checkout'}
+                  : 'Checkout & Weight-Calculated Shipping'}
               </h2>
-              <p className="text-[11px] text-white/70">
+              <p className="text-[11px] text-emerald-100">
                 {fulfillmentMode === 'f10-install'
-                  ? 'Shop 11-A, Basement, Plot 2-H, Capital Business Center, F-10 Markaz'
-                  : '60-second WhatsApp fitment verification before courier dispatch'}
+                  ? 'Shop 11-A, Basement, Capital Business Center, F-10 Markaz'
+                  : 'Orders above Rs. 5,000 require initial advance confirmation before dispatch'}
               </p>
             </div>
           </div>
@@ -186,7 +213,7 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
               setConfirmedOrder(null);
               onClose();
             }}
-            className="p-1.5 rounded-full hover:bg-white/10 cursor-pointer"
+            className="p-1.5 rounded-full hover:bg-white/15 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -194,40 +221,55 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
 
         {confirmedOrder ? (
           <div className="p-6 sm:p-8 text-center space-y-5 overflow-y-auto">
-            <div className="w-16 h-16 rounded-full bg-[#F0FDFA] border border-[#0F766E]/30 flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-8 h-8 text-[#0F766E]" />
+            <div className="w-16 h-16 rounded-full bg-[#DCFCE7] border border-[#15803D]/30 flex items-center justify-center mx-auto">
+              <CheckCircle2 className="w-8 h-8 text-[#15803D]" />
             </div>
             <div>
-              <h3 className="font-display font-bold text-2xl text-[#141416]">
+              <h3 className="font-display font-bold text-2xl text-[#111827]">
                 Thank You, {name || 'Driver'}!
               </h3>
-              <p className="text-sm text-[#6E6E73] mt-1">
-                Order <span className="font-mono-tech font-bold text-[#141416]">{confirmedOrder.orderNo}</span>{' '}
-                is saved in our database for{' '}
-                <span className="font-semibold text-[#141416]">{vehicleConfirm}</span>.
+              <p className="text-sm text-[#4B5563] mt-1">
+                Order <span className="font-mono-tech font-bold text-[#111827]">{confirmedOrder.orderNo}</span>{' '}
+                is saved for{' '}
+                <span className="font-semibold text-[#111827]">{vehicleConfirm}</span>.
               </p>
-              <div className="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5F5F7] border border-[#E5E5EA] font-mono-tech text-xs text-[#141416]">
+              <div className="mt-2 inline-flex flex-wrap justify-center items-center gap-2 px-3 py-1 rounded-full bg-[#F5F7FA] border border-[#E5E7EB] font-mono-tech text-xs text-[#111827]">
                 <span>{confirmedOrder.courier}</span>
                 <span>·</span>
                 <span>CN: {confirmedOrder.trackingCn}</span>
                 <span>·</span>
-                <span className="font-bold">{formatPKR(confirmedOrder.total)}</span>
+                <span>{confirmedOrder.totalWeightKg}kg</span>
+                <span>·</span>
+                <span className="font-bold text-[#15803D]">{formatPKR(confirmedOrder.total)}</span>
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#F5F5F7] border border-[#E5E5EA] text-left text-xs space-y-1.5">
-              <div className="font-bold text-[#141416]">What Happens Next:</div>
+            {confirmedOrder.advanceRequired && (
+              <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-left text-xs text-amber-950 space-y-1">
+                <div className="font-bold">
+                  Initial Advance Required: {formatPKR(confirmedOrder.advanceAmount)} (Remaining{' '}
+                  {formatPKR(confirmedOrder.total - confirmedOrder.advanceAmount)} COD)
+                </div>
+                <p>
+                  Please share your Bank IBFT / Raast / JazzCash transfer screenshot to WhatsApp{' '}
+                  <strong>0344-4555572</strong> referencing <strong>{confirmedOrder.orderNo}</strong> to trigger dispatch.
+                </p>
+              </div>
+            )}
+
+            <div className="p-4 rounded-2xl bg-[#F5F7FA] border border-[#E5E7EB] text-left text-xs space-y-1.5 text-[#374151]">
+              <div className="font-bold text-[#111827]">Next Steps:</div>
               {fulfillmentMode === 'f10-install' ? (
                 <>
                   <div>1. Your bay slot ({slotWindow}) is reserved at F-10 Markaz.</div>
-                  <div>2. Technician prepares the exact zero-splice OEM couplers before you arrive.</div>
-                  <div>3. Pay only after testing everything inside your car.</div>
+                  <div>2. Technician stages your exact vehicle couplers &amp; mats before arrival.</div>
+                  <div>3. Pay after inspecting everything inside your car.</div>
                 </>
               ) : (
                 <>
-                  <div>1. Our F-10 technician confirms your car model/year on WhatsApp within 15 mins.</div>
-                  <div>2. Electronics orders receive a live bench-test video before {confirmedOrder.courier} pickup.</div>
-                  <div>3. Track live milestones directly on our Track Order page anytime.</div>
+                  <div>1. Technician verifies your car trim on WhatsApp within 15 minutes.</div>
+                  <div>2. Electronics orders receive a live bench-test video prior to courier pickup.</div>
+                  <div>3. Track order status live on our Track Order page anytime.</div>
                 </>
               )}
             </div>
@@ -240,7 +282,7 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
                   onClose();
                   onTrackCreatedOrder(ord);
                 }}
-                className="flex-1 py-3.5 px-4 rounded-full bg-[#141416] hover:bg-[#8F6A05] text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="flex-1 py-3.5 px-4 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 Track Order Live
                 <ArrowRight className="w-4 h-4" />
@@ -263,7 +305,7 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
                     items: confirmedOrder.snapshotItems,
                   });
                 }}
-                className="py-3.5 px-4 rounded-full border border-[#E5E5EA] hover:border-[#141416] text-[#141416] font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                className="py-3.5 px-4 rounded-xl border border-[#E5E7EB] hover:border-[#15803D] text-[#111827] font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Printer className="w-4 h-4" />
                 Invoice PDF
@@ -272,7 +314,7 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
                 href={whatsappSummaryHref}
                 target="_blank"
                 rel="noreferrer"
-                className="flex-1 py-3.5 px-4 rounded-full bg-[#0F766E] hover:bg-[#0d645d] text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5"
+                className="flex-1 py-3.5 px-4 rounded-xl bg-[#111827] hover:bg-[#1f2937] text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5"
               >
                 <MessageCircle className="w-4 h-4" />
                 WhatsApp
@@ -280,41 +322,49 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4">
+          <form onSubmit={handleSubmit} className="p-5 sm:p-6 overflow-y-auto space-y-4">
             {error && (
-              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-[#D92D20] flex items-center gap-2">
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-[#DC2626] flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
-            {/* Compact Item Summary */}
-            <div className="p-3 rounded-2xl bg-[#F5F5F7] border border-[#E5E5EA] flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <img
-                  src={items[0]?.image}
-                  alt={items[0]?.title || 'Selected upgrade'}
-                  className="w-14 h-14 rounded-xl bg-[#EAEAEF] object-cover border border-[#E5E5EA] shrink-0"
-                />
-                <div className="min-w-0">
-                  <div className="text-xs font-semibold text-[#141416] truncate">
-                    {items.length === 1
-                      ? items[0].title
-                      : `${items[0].title} + ${items.length - 1} more`}
+            {/* Live Order & Parcel Weight Summary */}
+            <div className="p-3.5 rounded-2xl bg-[#F5F7FA] border border-[#E5E7EB] space-y-2">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <img
+                    src={items[0]?.image}
+                    alt={items[0]?.title || 'Selected item'}
+                    className="w-12 h-12 rounded-xl bg-white object-cover border border-[#E5E7EB] shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-[#111827] truncate">
+                      {items.length === 1
+                        ? items[0].title
+                        : `${items[0].title} + ${items.length - 1} more`}
+                    </div>
+                    <div className="text-[11px] text-[#4B5563] flex items-center gap-1 mt-0.5">
+                      <Package className="w-3 h-3 text-[#15803D]" />
+                      {shipCalc.tierLabel} · {shipCalc.totalWeightKg} kg
+                    </div>
                   </div>
-                  <div className="text-[11px] text-[#6E6E73]">
-                    {shipping === 0 ? 'Free Shipping / Pickup' : `Includes Rs. ${shipping} Courier`}
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="text-sm font-bold tabular-nums text-[#15803D]">
+                    {formatPKR(total)}
+                  </div>
+                  <div className="text-[10px] text-[#6B7280] tabular-nums">
+                    Ship: {shipping === 0 ? 'Rs. 0 (Studio)' : formatPKR(shipping)}
                   </div>
                 </div>
               </div>
-              <div className="text-sm font-bold tabular-nums text-[#141416] shrink-0">
-                {formatPKR(total)}
-              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[#141416] mb-1">
+                <label className="block text-xs font-semibold text-[#111827] mb-1">
                   Full Name *
                 </label>
                 <input
@@ -323,11 +373,11 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Hamza Tariq"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E5EA] text-sm focus:outline-none focus:border-[#141416]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm focus:outline-none focus:border-[#15803D]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#141416] mb-1">
+                <label className="block text-xs font-semibold text-[#111827] mb-1">
                   WhatsApp Mobile *
                 </label>
                 <input
@@ -336,14 +386,14 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="03XX-XXXXXXX"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E5EA] text-sm focus:outline-none focus:border-[#141416]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm focus:outline-none focus:border-[#15803D]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#141416] mb-1">
-                Confirm Your Car Make, Model &amp; Year *
+              <label className="block text-xs font-semibold text-[#111827] mb-1">
+                Confirm Car Make, Model &amp; Year *
               </label>
               <input
                 required
@@ -351,48 +401,112 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
                 value={vehicleConfirm}
                 onChange={(e) => setVehicleConfirm(e.target.value)}
                 placeholder="e.g. 2024 Haval H6 HEV / 2025 BYD Atto 3"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#0F766E]/40 bg-[#F0FDFA]/40 text-sm focus:outline-none focus:border-[#0F766E]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#15803D]/40 bg-[#F0FDF4]/50 text-sm focus:outline-none focus:border-[#15803D]"
               />
-              <p className="text-[11px] text-[#6E6E73] mt-1">
-                Prevents wrong mold or coupler dispatch before packing.
-              </p>
             </div>
 
             {fulfillmentMode === 'cod' ? (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                <div>
-                  <label className="block text-xs font-semibold text-[#141416] mb-1">
-                    City *
-                  </label>
-                  <select
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-[#E5E5EA] text-sm bg-white focus:outline-none focus:border-[#141416]"
-                  >
-                    {PAKISTAN_CITIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#111827] mb-1">
+                      City (Affects Rate) *
+                    </label>
+                    <select
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl border border-[#E5E7EB] text-sm bg-white focus:outline-none focus:border-[#15803D]"
+                    >
+                      {PAKISTAN_CITIES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#111827] mb-1">
+                      Delivery Street Address *
+                    </label>
+                    <input
+                      required
+                      type="text"
+                      value={address}
+                      onChange={(e) => setAddress(e.target.value)}
+                      placeholder="House, Street, Sector / Phase"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm focus:outline-none focus:border-[#15803D]"
+                    />
+                  </div>
                 </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#141416] mb-1">
-                    Delivery Street Address *
-                  </label>
-                  <input
-                    required
-                    type="text"
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                    placeholder="House, Street, Sector / Phase"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E5EA] text-sm focus:outline-none focus:border-[#141416]"
-                  />
-                </div>
-              </div>
+
+                {/* Rule 1: Rs. 5,000+ Advance Payment Notice & Enforcement */}
+                {codRestricted ? (
+                  <div className="p-4 rounded-2xl bg-red-50 border border-red-200 space-y-3">
+                    <div className="flex items-start gap-2 text-xs text-red-900">
+                      <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
+                      <div>
+                        <strong className="block text-[#DC2626] mb-0.5">
+                          Partial Advance Required (Orders &gt; Rs. 5,000)
+                        </strong>
+                        Note: Cash on Delivery (COD) is not available for orders exceeding Rs. 5,000. An initial advance payment of{' '}
+                        <strong>{formatPKR(advCalc.advanceAmount)}</strong> is required to confirm your order.
+                      </div>
+                    </div>
+
+                    <div className="p-3 rounded-xl bg-white border border-red-200/80 text-xs space-y-1 text-[#111827]">
+                      <div className="font-bold flex items-center gap-1.5 text-[#15803D]">
+                        <Building2 className="w-3.5 h-3.5" />
+                        Official Sound Master Advance Channels
+                      </div>
+                      <div>• Raast / IBFT / Meezan Bank · Title: SOUND MASTER F-10</div>
+                      <div>• JazzCash / EasyPaisa Desk: 0344-4555572</div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-semibold text-[#111827] mb-1">
+                        Payment Reference / Note (Optional — or send screenshot on WhatsApp)
+                      </label>
+                      <input
+                        type="text"
+                        value={paymentRef}
+                        onChange={(e) => setPaymentRef(e.target.value)}
+                        placeholder="e.g. Meezan IBFT Ref #88412 or Will send on WhatsApp"
+                        className="w-full px-3 py-2 rounded-xl border border-red-200 bg-white text-xs focus:outline-none focus:border-[#15803D]"
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMethod('cod')}
+                      className={`p-3 rounded-xl border text-left text-xs cursor-pointer ${
+                        paymentMethod === 'cod'
+                          ? 'border-[#15803D] bg-[#F0FDF4] text-[#14532D]'
+                          : 'border-[#E5E7EB]'
+                      }`}
+                    >
+                      <div className="font-bold">Cash on Delivery (COD)</div>
+                      <div className="text-[10px] opacity-80">Allowed for orders ≤ Rs. 5,000</div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMethod('advance_transfer')}
+                      className={`p-3 rounded-xl border text-left text-xs cursor-pointer ${
+                        paymentMethod === 'advance_transfer'
+                          ? 'border-[#15803D] bg-[#F0FDF4] text-[#14532D]'
+                          : 'border-[#E5E7EB]'
+                      }`}
+                    >
+                      <div className="font-bold">Online / Raast Transfer</div>
+                      <div className="text-[10px] opacity-80">Bank IBFT / JazzCash / EasyPaisa</div>
+                    </button>
+                  </div>
+                )}
+              </>
             ) : (
               <div>
-                <label className="block text-xs font-semibold text-[#141416] mb-1">
+                <label className="block text-xs font-semibold text-[#111827] mb-1">
                   Preferred F-10 Bay Installation Window *
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -407,8 +521,8 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
                       onClick={() => setSlotWindow(slot)}
                       className={`p-2.5 rounded-xl border text-xs font-medium text-left flex items-center gap-1.5 cursor-pointer ${
                         slotWindow === slot
-                          ? 'border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]'
-                          : 'border-[#E5E5EA] text-[#141416]'
+                          ? 'border-[#15803D] bg-[#F0FDF4] text-[#14532D]'
+                          : 'border-[#E5E7EB] text-[#111827]'
                       }`}
                     >
                       <Calendar className="w-3.5 h-3.5 shrink-0" />
@@ -416,36 +530,38 @@ export const CodBookingModal: React.FC<CodBookingModalProps> = ({
                     </button>
                   ))}
                 </div>
-                <div className="mt-2 text-[11px] text-[#6E6E73] flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-[#8F6A05]" />
-                  Shop 11-A, Basement, Plot 2-H, Capital Business Center, F-10 Markaz
+                <div className="mt-2 text-[11px] text-[#6B7280] flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#15803D]" />
+                  Shop 11-A, Basement, Capital Business Center, F-10 Markaz
                 </div>
               </div>
             )}
 
-            <label className="flex items-start gap-2.5 text-xs text-[#6E6E73] cursor-pointer pt-1">
+            <label className="flex items-start gap-2.5 text-xs text-[#6B7280] cursor-pointer pt-1">
               <input
                 type="checkbox"
                 checked={agreedTerms}
                 onChange={(e) => setAgreedTerms(e.target.checked)}
                 required
-                className="mt-0.5 accent-[#141416]"
+                className="mt-0.5 accent-[#15803D]"
               />
               <span>
-                I confirm my vehicle details and agree to Sound Master&apos;s 7-Day Fitment Match Guarantee &amp; transparent warranty terms.
+                I confirm my vehicle details and understand the shipping class &amp; Rs. 5,000+ advance policy.
               </span>
             </label>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-4 px-6 rounded-full bg-[#141416] hover:bg-[#8F6A05] disabled:opacity-50 text-white font-display font-semibold text-sm sm:text-base transition-colors cursor-pointer flex items-center justify-center gap-2"
+              className="w-full py-3.5 px-6 rounded-xl bg-[#15803D] hover:bg-[#166534] disabled:opacity-50 text-white font-display font-bold text-sm sm:text-base transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-sm"
             >
-              <ShieldCheck className="w-4 h-4 text-[#E8C868]" />
+              <ShieldCheck className="w-4 h-4" />
               {submitting
-                ? 'Saving Order to Studio Database...'
+                ? 'Saving Order to Database...'
                 : fulfillmentMode === 'f10-install'
-                ? `Confirm F-10 Bay Booking — ${formatPKR(total)}`
+                ? `Confirm F-10 Bay Slot — ${formatPKR(total)}`
+                : codRestricted
+                ? `Place Order (${formatPKR(advCalc.advanceAmount)} Advance) — ${formatPKR(total)}`
                 : `Confirm COD Order — ${formatPKR(total)}`}
             </button>
           </form>

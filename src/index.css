@@ -3,21 +3,22 @@
 @layer base {
   :root {
     --sm-bg-primary: #ffffff;
-    --sm-bg-surface: #f5f5f7;
-    --sm-bg-carbon: #07080a;
-    --sm-ink-primary: #141416;
-    --sm-ink-muted: #6e6e73;
-    --sm-gold-accent: #c99a1c;
-    --sm-gold-text: #8f6a05;
-    --sm-fit-verified: #0f766e;
-    --sm-alert-red: #d92d20;
-    --sm-border-subtle: #e5e5ea;
+    --sm-bg-surface: #f5f7fa;
+    --sm-bg-subtle: #f8f9fa;
+    --sm-ink-primary: #111827;
+    --sm-ink-muted: #4b5563;
+    --sm-brand-green: #15803d;
+    --sm-brand-green-dark: #14532d;
+    --sm-alert-red: #dc2626;
+    --sm-border-subtle: #e5e7eb;
   }
 
   html,
   body {
     scroll-behavior: smooth;
     overflow-x: clip;
+    background-color: #ffffff;
+    color: #111827;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
@@ -56,14 +57,7 @@
   animation: eqPulse 1.4s ease-in-out infinite;
 }
 
-.bg-studio-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-/* Subtle luxury scrollbar */
+/* Subtle clean light scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -72,9 +66,9 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d1d1d6;
+  background: #cbd5e1;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #a1a1a6;
+  background: #94a3b8;
 }

@@ -19,6 +19,7 @@ import { PILLARS } from '../data/catalog';
 import { VEHICLE_MAKES } from '../data/vehicles';
 import { GarageSelection, PillarId, Product, VehicleOption } from '../types';
 import { ArchiveQuickModal } from './ArchiveQuickModal';
+import { CategoryMegaMenu } from './CategoryMegaMenu';
 import { ProductCard } from './ProductCard';
 import { StudioImage } from './StudioImage';
 
@@ -32,6 +33,7 @@ interface ShopCatalogViewProps {
   searchQuery: string;
   onClearSearch: () => void;
   onChangePillar: (pillar: PillarId) => void;
+  onSelectCategorySearch?: (pillar: PillarId, query?: string) => void;
   onOpenGarage: () => void;
   onSelectProduct: (product: Product) => void;
   onQuickAdd: (product: Product) => void;
@@ -58,6 +60,7 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
   searchQuery,
   onClearSearch,
   onChangePillar,
+  onSelectCategorySearch,
   onOpenGarage,
   onSelectProduct,
   onQuickAdd,
@@ -343,10 +346,22 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
         </div>
       </section>
 
-      {/* Faceted Sidebar + Product Grid */}
+      {/* Faceted Sidebar + Category Mega-Menu + Product Grid */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <aside className="lg:col-span-3 space-y-6">
-          <div className="p-5 rounded-3xl bg-[#F5F5F7] border border-[#E5E5EA] space-y-5">
+        <aside className="lg:col-span-3 space-y-5">
+          <CategoryMegaMenu
+            activePillar={activePillar}
+            onSelectCategory={(pillar, subQuery) => {
+              if (onSelectCategorySearch) {
+                onSelectCategorySearch(pillar, subQuery);
+              } else {
+                onChangePillar(pillar);
+              }
+              setArchivePage(1);
+            }}
+          />
+
+          <div className="p-5 rounded-2xl bg-[#F5F7FA] border border-[#E5E7EB] space-y-5">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#161618]">
                 <SlidersHorizontal className="w-3.5 h-3.5" />

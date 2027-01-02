@@ -1,10 +1,13 @@
 export type PillarId =
   | 'all'
-  | 'audio-tech'
-  | 'interior-protection'
+  | 'interior-accessories'
+  | 'exterior-accessories'
   | 'lighting-electrical'
-  | 'exterior-4x4'
-  | 'car-care-tools';
+  | 'audio-tech'
+  | 'car-care-detailing'
+  | 'key-gadgets-security';
+
+export type ShippingTier = 'standard' | 'bulky_mats' | 'heavy_bodykit';
 
 export type PageView =
   | 'home'
@@ -60,6 +63,11 @@ export interface Product {
   image: string;
   gallery: string[];
   compatibleVehicles: string[] | 'universal';
+  compatibleMakes?: string[];
+  compatibleModels?: string[];
+  modelYears?: string;
+  weightKg: number;
+  shippingTier: ShippingTier;
   specTier: string;
   inStockF10: boolean;
   stockQty?: number;
@@ -87,6 +95,8 @@ export interface BundlePack {
   image: string;
   pillar: Exclude<PillarId, 'all'>;
   compatibleVehicles: string[] | 'universal';
+  weightKg?: number;
+  shippingTier?: ShippingTier;
 }
 
 export interface CartItem {
@@ -98,6 +108,8 @@ export interface CartItem {
   price: number;
   image: string;
   qty: number;
+  weightKg?: number;
+  shippingTier?: ShippingTier;
   fitmentNote?: string;
   fulfillment: 'cod' | 'f10-install';
   audioTrim?: string;
@@ -146,6 +158,11 @@ export interface OrderRecord {
   address: string;
   vehicleConfirm: string;
   fulfillmentMode: 'cod' | 'f10-install';
+  paymentMethod?: 'cod' | 'advance_transfer' | 'f10_pay_at_bay';
+  advanceRequired?: boolean;
+  advanceAmount?: number;
+  totalWeightKg?: number;
+  paymentRef?: string;
   slotWindow?: string;
   courier: 'PostEx' | 'Trax' | 'TCS' | 'Leopards' | 'F-10 Studio';
   trackingCn: string;

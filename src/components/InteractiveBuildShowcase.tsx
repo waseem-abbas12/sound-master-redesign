@@ -94,10 +94,7 @@ export const InteractiveBuildShowcase: React.FC<{
   );
 
   const selectedProduct = useMemo(() => {
-    return (
-      products.find((p) => p.id === activeZone.productId) ||
-      products[0]
-    );
+    return products.find((p) => p.id === activeZone.productId) || products[0];
   }, [activeZone, products]);
 
   const visibleHotspots = useMemo(() => {
@@ -116,28 +113,19 @@ export const InteractiveBuildShowcase: React.FC<{
   if (!selectedProduct) return null;
 
   return (
-    <section className="relative bg-[#07080A] text-white py-16 lg:py-20 border-b border-white/10 overflow-hidden">
-      <div
-        className="absolute inset-x-0 top-0 h-96 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(ellipse 75% 55% at 35% 15%, rgba(201,154,28,0.14), transparent 72%)',
-        }}
-      />
-
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
-        {/* Header Row */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+    <section className="bg-white py-12 lg:py-16 border-b border-[#E5E7EB]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-7">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
-            <span className="font-mono-tech text-xs font-semibold uppercase tracking-[0.18em] text-[#E8C868] inline-flex items-center gap-1.5">
+            <span className="font-mono-tech text-xs font-bold uppercase tracking-[0.14em] text-[#15803D] inline-flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5" />
-              04 / INTERACTIVE VEHICLE BUILD SHOWCASE
+              INTERACTIVE UPGRADE MAP
             </span>
-            <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-tight mt-1">
+            <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#111827] tracking-tight mt-1">
               Click Any Cabin or Exterior Zone
             </h2>
-            <p className="text-xs sm:text-sm text-white/70 mt-1 max-w-xl">
-              Inspect exact zero-splice upgrades on our studio crossover build—from A8 Pro DSP audio and Bi-LED laser optics to 3D TPE floor armor.
+            <p className="text-xs sm:text-sm text-[#4B5563] mt-1 max-w-xl">
+              Tap hotspots directly on our studio SUV build to inspect DSP audio, Bi-LED projectors, CarPlay AI boxes, and bulky floor mat fitment.
             </p>
           </div>
 
@@ -146,15 +134,15 @@ export const InteractiveBuildShowcase: React.FC<{
               { id: 'all', label: 'All 6 Zones' },
               { id: 'audio', label: 'DSP & Acoustic' },
               { id: 'tech', label: 'Smart Cabin' },
-              { id: 'armor', label: 'Optics & Armor' },
+              { id: 'armor', label: 'Optics & Mats' },
             ].map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => handleSelectPreset(tab.id as typeof presetFilter)}
                 className={`px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-all border ${
                   presetFilter === tab.id
-                    ? 'bg-[#C99A1C] text-[#07080A] border-[#C99A1C]'
-                    : 'bg-white/[0.06] text-white/80 border-white/15 hover:bg-white/15'
+                    ? 'bg-[#15803D] text-white border-[#15803D]'
+                    : 'bg-[#F5F7FA] text-[#374151] border-[#E5E7EB] hover:border-[#15803D]'
                 }`}
               >
                 {tab.label}
@@ -163,74 +151,70 @@ export const InteractiveBuildShowcase: React.FC<{
           </div>
         </div>
 
-        {/* 7/5 Interactive Stage + Live Zone Inspector */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Interactive Car Studio Canvas */}
+          {/* Interactive Vehicle Canvas */}
           <div className="lg:col-span-7 flex flex-col gap-3">
-            <div className="relative rounded-3xl overflow-hidden border border-white/15 bg-[#0D0F14] aspect-[16/10] sm:aspect-[16/9] lg:aspect-auto lg:min-h-[450px] shadow-2xl group flex-1">
+            <div className="relative rounded-3xl overflow-hidden border border-[#E5E7EB] bg-[#F5F7FA] aspect-[16/10] sm:aspect-[16/9] lg:aspect-auto lg:min-h-[430px] shadow-md group flex-1">
               <StudioImage
                 src="/images/hero-garage-hotspot.webp"
-                alt="Sound Master Studio Crossover Interactive Upgrade Map"
+                alt="Sound Master Vehicle Upgrade Hotspot Map"
                 width={1280}
                 height={720}
                 className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#07080A]/85 via-transparent to-[#07080A]/25 pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15 pointer-events-none" />
 
-              {/* Top Left Studio Telemetry Pill */}
-              <div className="absolute top-3 left-3 sm:top-4 sm:left-4 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-black/70 backdrop-blur-md border border-white/15 font-mono-tech text-[9px] sm:text-[10px] text-[#E8C868] flex items-center gap-1.5 sm:gap-2 max-w-[85%]">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                <span className="truncate">F-10 STUDIO SPEC · TAP HOTSPOTS</span>
+              <div className="absolute top-3 left-3 sm:top-4 sm:left-4 px-3 py-1 rounded-full bg-white/95 border border-[#E5E7EB] font-mono-tech text-[10px] font-bold text-[#15803D] flex items-center gap-1.5 shadow-sm">
+                <span className="w-2 h-2 rounded-full bg-[#15803D] animate-pulse shrink-0" />
+                TAP ZONE PINS TO INSPECT
               </div>
 
-            {/* Interactive Pulsing Gold Hotspot Pins */}
-            {visibleHotspots.map((spot) => {
-              const isSelected = spot.id === activePinId;
-              return (
-                <button
-                  key={spot.id}
-                  type="button"
-                  aria-label={`Inspect ${spot.label}`}
-                  onClick={() => setActivePinId(spot.id)}
-                  style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
-                  className="absolute -translate-x-1/2 -translate-y-1/2 z-10 cursor-pointer group/pin focus:outline-none"
-                >
-                  <span
-                    className={`relative flex items-center justify-center rounded-full transition-all duration-300 ${
-                      isSelected
-                        ? 'w-9 h-9 bg-[#C99A1C] text-[#07080A] ring-4 ring-[#C99A1C]/35 scale-110 shadow-[0_0_24px_rgba(201,154,28,0.8)]'
-                        : 'w-7 h-7 bg-black/80 text-[#E8C868] border border-[#E8C868]/70 hover:scale-110 hover:bg-[#C99A1C] hover:text-[#07080A]'
-                    }`}
+              {visibleHotspots.map((spot) => {
+                const isSelected = spot.id === activePinId;
+                return (
+                  <button
+                    key={spot.id}
+                    type="button"
+                    aria-label={`Inspect ${spot.label}`}
+                    onClick={() => setActivePinId(spot.id)}
+                    style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
+                    className="absolute -translate-x-1/2 -translate-y-1/2 z-10 cursor-pointer group/pin focus:outline-none"
                   >
-                    {!isSelected && (
-                      <span className="absolute inset-0 rounded-full animate-ping bg-[#E8C868]/35" />
-                    )}
-                    <Plus className={`w-3.5 h-3.5 transition-transform ${isSelected ? 'rotate-45' : ''}`} />
-                  </span>
+                    <span
+                      className={`relative flex items-center justify-center rounded-full transition-all duration-300 ${
+                        isSelected
+                          ? 'w-9 h-9 bg-[#15803D] text-white ring-4 ring-white/80 scale-110 shadow-lg'
+                          : 'w-7 h-7 bg-white text-[#15803D] border-2 border-[#15803D] hover:scale-110 hover:bg-[#15803D] hover:text-white shadow-md'
+                      }`}
+                    >
+                      {!isSelected && (
+                        <span className="absolute inset-0 rounded-full animate-ping bg-[#15803D]/35" />
+                      )}
+                      <Plus className={`w-3.5 h-3.5 transition-transform ${isSelected ? 'rotate-45' : ''}`} />
+                    </span>
 
-                  <span
-                    className={`hidden sm:inline-block absolute left-1/2 -translate-x-1/2 top-full mt-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap backdrop-blur-md transition-opacity ${
-                      isSelected
-                        ? 'bg-[#C99A1C] text-[#07080A] opacity-100 shadow-lg'
-                        : 'bg-black/80 text-white border border-white/15 opacity-0 group-hover/pin:opacity-100'
-                    }`}
-                  >
-                    {spot.label}
-                  </span>
-                </button>
-              );
-            })}
+                    <span
+                      className={`hidden sm:inline-block absolute left-1/2 -translate-x-1/2 top-full mt-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap shadow-md transition-opacity ${
+                        isSelected
+                          ? 'bg-[#15803D] text-white opacity-100'
+                          : 'bg-white text-[#111827] border border-[#E5E7EB] opacity-0 group-hover/pin:opacity-100'
+                      }`}
+                    >
+                      {spot.label}
+                    </span>
+                  </button>
+                );
+              })}
 
-            {/* Bottom Quick Zone Strip (Clean Bar below Car on Mobile; Overlay on Tablet/Desktop) */}
               <div className="hidden sm:flex absolute inset-x-3 bottom-3 items-center gap-1.5 overflow-x-auto no-scrollbar">
                 {VEHICLE_HOTSPOTS.map((spot) => (
                   <button
                     key={spot.id}
                     onClick={() => setActivePinId(spot.id)}
-                    className={`px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap backdrop-blur-md transition-colors cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                       activePinId === spot.id
-                        ? 'bg-[#C99A1C] text-[#07080A] font-bold'
-                        : 'bg-black/65 text-white/80 border border-white/15 hover:bg-black/85'
+                        ? 'bg-[#15803D] text-white shadow-md'
+                        : 'bg-white/95 text-[#111827] border border-[#E5E7EB] hover:border-[#15803D]'
                     }`}
                   >
                     {spot.zoneTag}
@@ -244,10 +228,10 @@ export const InteractiveBuildShowcase: React.FC<{
                 <button
                   key={spot.id}
                   onClick={() => setActivePinId(spot.id)}
-                  className={`px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     activePinId === spot.id
-                      ? 'bg-[#C99A1C] text-[#07080A] font-bold'
-                      : 'bg-white/[0.06] text-white/80 border border-white/15'
+                      ? 'bg-[#15803D] text-white'
+                      : 'bg-[#F5F7FA] text-[#374151] border border-[#E5E7EB]'
                   }`}
                 >
                   {spot.zoneTag}
@@ -256,14 +240,14 @@ export const InteractiveBuildShowcase: React.FC<{
             </div>
           </div>
 
-          {/* Dark-Glass Hardware Inspector Card */}
-          <div className="lg:col-span-5 rounded-3xl bg-white/[0.04] backdrop-blur-xl border border-white/15 p-5 sm:p-6 flex flex-col justify-between gap-5 shadow-2xl">
-            <div className="space-y-4">
+          {/* Light Hardware Inspector Card */}
+          <div className="lg:col-span-5 rounded-3xl bg-[#F8F9FA] border border-[#E5E7EB] p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-sm">
+            <div className="space-y-3.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="px-2.5 py-1 rounded-full bg-[#C99A1C]/20 border border-[#C99A1C]/45 font-mono-tech text-[10px] font-semibold text-[#E8C868] uppercase">
+                <span className="px-2.5 py-1 rounded-full bg-[#DCFCE7] border border-[#15803D]/25 font-mono-tech text-[10px] font-bold text-[#166534] uppercase">
                   Zone: {activeZone.zoneTag}
                 </span>
-                <span className="text-[11px] text-emerald-400 inline-flex items-center gap-1 font-medium">
+                <span className="text-[11px] text-[#15803D] inline-flex items-center gap-1 font-semibold">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   Zero-Splice Fit
                 </span>
@@ -271,7 +255,7 @@ export const InteractiveBuildShowcase: React.FC<{
 
               <div
                 onClick={() => onSelectProduct(selectedProduct)}
-                className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#16181E] border border-white/10 cursor-pointer group"
+                className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-white border border-[#E5E7EB] cursor-pointer group"
               >
                 <StudioImage
                   src={selectedProduct.image}
@@ -281,40 +265,39 @@ export const InteractiveBuildShowcase: React.FC<{
                   className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
                 />
                 {selectedProduct.installTime && (
-                  <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-[10px] font-mono-tech text-white">
+                  <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full bg-white/95 border border-[#E5E7EB] text-[10px] font-mono-tech font-semibold text-[#111827]">
                     {selectedProduct.installTime}
                   </span>
                 )}
               </div>
 
-              <div className="space-y-1.5">
-                <div className="text-[11px] font-mono-tech text-white/55 uppercase">
+              <div className="space-y-1">
+                <div className="text-[11px] font-mono-tech font-bold text-[#15803D] uppercase">
                   {selectedProduct.subCategory}
                 </div>
                 <h3
                   onClick={() => onSelectProduct(selectedProduct)}
-                  className="font-display font-bold text-lg sm:text-xl text-white hover:text-[#E8C868] transition-colors cursor-pointer leading-snug"
+                  className="font-display font-bold text-lg text-[#111827] hover:text-[#15803D] transition-colors cursor-pointer leading-snug"
                 >
                   {selectedProduct.title}
                 </h3>
-                <p className="text-xs text-white/70 leading-relaxed line-clamp-2">
+                <p className="text-xs text-[#4B5563] leading-relaxed line-clamp-2">
                   {selectedProduct.summary}
                 </p>
               </div>
 
-              {/* Compact Spec Highlights */}
               <div className="grid grid-cols-2 gap-2 pt-1">
                 {Object.entries(selectedProduct.specs)
                   .slice(0, 2)
                   .map(([k, v]) => (
                     <div
                       key={k}
-                      className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10"
+                      className="p-2.5 rounded-xl bg-white border border-[#E5E7EB]"
                     >
-                      <div className="font-mono-tech text-[10px] text-[#E8C868] uppercase">
+                      <div className="font-mono-tech text-[10px] font-bold text-[#15803D] uppercase">
                         {k}
                       </div>
-                      <div className="text-[11px] font-medium text-white/90 truncate mt-0.5">
+                      <div className="text-[11px] font-semibold text-[#111827] truncate mt-0.5">
                         {v}
                       </div>
                     </div>
@@ -322,37 +305,37 @@ export const InteractiveBuildShowcase: React.FC<{
               </div>
             </div>
 
-            <div className="pt-4 border-t border-white/10 space-y-3">
+            <div className="pt-4 border-t border-[#E5E7EB] space-y-3">
               <div className="flex items-end justify-between">
                 <div>
-                  <div className="text-[11px] text-white/50">Studio Installed / COD Price</div>
+                  <div className="text-[11px] text-[#6B7280]">Studio Price ({selectedProduct.weightKg}kg Parcel)</div>
                   <div className="flex items-baseline gap-2">
-                    <span className="font-display font-bold text-2xl text-white tabular-nums">
+                    <span className="font-display font-bold text-2xl text-[#111827] tabular-nums">
                       {formatPKR(selectedProduct.price)}
                     </span>
                     {selectedProduct.compareAt && (
-                      <span className="text-xs text-white/40 line-through tabular-nums">
+                      <span className="text-xs text-[#9CA3AF] line-through tabular-nums">
                         {formatPKR(selectedProduct.compareAt)}
                       </span>
                     )}
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-mono-tech text-emerald-300">
+                <span className="px-2.5 py-1 rounded-full bg-[#DCFCE7] border border-[#15803D]/25 text-[10px] font-mono-tech font-bold text-[#166534]">
                   In Stock F-10
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={() => onQuickAdd(selectedProduct)}
-                  className="py-3 px-4 rounded-full bg-[#C99A1C] hover:bg-[#dfa924] text-[#07080A] font-display font-bold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-lg"
+                  className="py-2.5 px-4 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white font-display font-bold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-xs"
                 >
                   <Plus className="w-4 h-4" />
-                  Add Zone Upgrade
+                  Add to Cart
                 </button>
                 <button
                   onClick={() => onSelectProduct(selectedProduct)}
-                  className="py-3 px-4 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  className="py-2.5 px-4 rounded-xl bg-white hover:bg-[#111827] hover:text-white border border-[#E5E7EB] text-[#111827] font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
                   Full Specs
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -361,16 +344,16 @@ export const InteractiveBuildShowcase: React.FC<{
 
               <button
                 onClick={onBookStudio}
-                className="w-full py-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-[11px] text-white/75 flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                className="w-full py-2 rounded-xl bg-white hover:bg-[#F0FDF4] border border-[#E5E7EB] text-[11px] font-semibold text-[#374151] flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
                 {activeZone.preset === 'audio' ? (
-                  <Volume2 className="w-3.5 h-3.5 text-[#E8C868]" />
+                  <Volume2 className="w-3.5 h-3.5 text-[#15803D]" />
                 ) : activeZone.preset === 'tech' ? (
-                  <Cpu className="w-3.5 h-3.5 text-[#E8C868]" />
+                  <Cpu className="w-3.5 h-3.5 text-[#15803D]" />
                 ) : (
-                  <Sparkles className="w-3.5 h-3.5 text-[#E8C868]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#15803D]" />
                 )}
-                Book Complete Multi-Zone Fitment at F-10 Markaz Bay
+                Book F-10 Markaz Installation Bay
               </button>
             </div>
           </div>

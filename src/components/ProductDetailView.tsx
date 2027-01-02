@@ -206,7 +206,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                 <span className="text-xs font-medium text-[#161618]">
                   Check exact fitment for your vehicle ({compatibleModelsText})
                 </span>
-                <span className="text-xs font-semibold text-[#8F6A05] shrink-0 ml-2">
+                <span className="text-xs font-semibold text-[#15803D] shrink-0 ml-2">
                   Select Car →
                 </span>
               </button>
@@ -214,7 +214,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
 
             {/* Single Clean H1 Title & Price */}
             <div>
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#8F6A05]">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#15803D]">
                 {product.brand}
               </div>
               <h1 className="font-display font-bold text-2xl sm:text-3xl text-[#161618] tracking-tight mt-1">
@@ -316,11 +316,11 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                   }`}
                 >
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[#161618]">
-                    <Truck className="w-3.5 h-3.5 text-[#8F6A05]" />
-                    Nationwide COD
+                    <Truck className="w-3.5 h-3.5 text-[#15803D]" />
+                    Nationwide Delivery
                   </div>
                   <div className="text-[11px] text-[#6E6E73] mt-1">
-                    2–4 Days · Pre-tested &amp; labeled harness
+                    2–4 Days · Weight-calculated ({product.weightKg ?? 1.2}kg)
                   </div>
                 </button>
 
@@ -354,7 +354,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                     product.hasAudioTrimCheck ? audioTrim : undefined
                   )
                 }
-                className="w-full py-4 px-6 rounded-full bg-[#161618] hover:bg-[#8F6A05] text-white font-display font-semibold text-sm sm:text-base transition-colors cursor-pointer shadow-sm"
+                className="w-full py-4 px-6 rounded-full bg-[#15803D] hover:bg-[#166534] text-white font-display font-semibold text-sm sm:text-base transition-colors cursor-pointer shadow-sm"
               >
                 {fulfillment === 'f10-install'
                   ? `Book F-10 Install & Add — ${formatPKR(selectedVariant.price)}`
@@ -388,7 +388,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <Cpu className="w-5 h-5 text-[#8F6A05] shrink-0 mt-0.5" />
+            <Cpu className="w-5 h-5 text-[#15803D] shrink-0 mt-0.5" />
             <div>
               <div className="text-xs font-bold text-[#161618]">Spec-Truth Standard</div>
               <div className="text-[11px] text-[#6E6E73] mt-0.5">
@@ -406,7 +406,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <Sparkles className="w-5 h-5 text-[#8F6A05] shrink-0 mt-0.5" />
+            <Sparkles className="w-5 h-5 text-[#15803D] shrink-0 mt-0.5" />
             <div>
               <div className="text-xs font-bold text-[#161618]">7-Day Fitment Guarantee</div>
               <div className="text-[11px] text-[#6E6E73] mt-0.5">
@@ -466,7 +466,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
           <div className="lg:col-span-5 space-y-6">
             <div className="p-6 rounded-3xl bg-[#F5F5F7] border border-[#E5E5EA] space-y-4">
               <div className="flex items-center gap-2">
-                <Box className="w-5 h-5 text-[#8F6A05]" />
+                <Box className="w-5 h-5 text-[#15803D]" />
                 <h3 className="font-display font-bold text-lg text-[#161618]">
                   What&apos;s Included in the Box
                 </h3>

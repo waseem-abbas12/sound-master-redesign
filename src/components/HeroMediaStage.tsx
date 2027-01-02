@@ -166,7 +166,7 @@ export const HeroModeControls: React.FC<{
               onClick={() => onChangeMode(item.id as HeroMode)}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                 active
-                  ? 'bg-[#C99A1C] text-[#07080A] shadow-sm'
+                  ? 'bg-[#15803D] text-white shadow-sm'
                   : 'text-white/80 hover:text-white'
               }`}
             >

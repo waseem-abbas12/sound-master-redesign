@@ -34,7 +34,7 @@ export const ArchiveQuickModal: React.FC<{
             height={600}
             className="w-full h-full max-h-64 object-contain rounded-xl"
           />
-          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/75 border border-[#C99A1C]/40 font-mono-tech text-[10px] text-[#E8C868]">
+          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 border border-[#15803D]/30 font-mono-tech text-[10px] text-[#15803D] font-bold">
             {item.m}
           </span>
         </div>
@@ -43,7 +43,7 @@ export const ArchiveQuickModal: React.FC<{
         <div className="sm:col-span-7 p-6 flex flex-col justify-between space-y-5">
           <div className="space-y-3">
             <div className="flex items-start justify-between gap-2">
-              <span className="text-[10px] font-mono-tech font-bold uppercase tracking-wider text-[#8F6A05]">
+              <span className="text-[10px] font-mono-tech font-bold uppercase tracking-wider text-[#15803D]">
                 ORIGINAL SOUNDMASTERISB.PK ARCHIVE
               </span>
               <button
@@ -65,7 +65,7 @@ export const ArchiveQuickModal: React.FC<{
                 {item.s}
               </span>
               {item.pr && (
-                <span className="px-2.5 py-1 rounded-full bg-[#C99A1C]/20 text-xs font-bold text-[#8F6A05] tabular-nums">
+                <span className="px-2.5 py-1 rounded-full bg-[#DCFCE7] text-xs font-bold text-[#15803D] tabular-nums">
                   Verified Price: {formatPKR(item.pr)}
                 </span>
               )}
@@ -78,10 +78,10 @@ export const ArchiveQuickModal: React.FC<{
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#0F766E] shrink-0" />
-                <span>Zero-Splice F-10 Markaz Installation or Verified COD</span>
+                <span>Zero-Splice F-10 Markaz Installation or Verified Order</span>
               </div>
               <div className="flex items-center gap-2">
-                <Truck className="w-4 h-4 text-[#8F6A05] shrink-0" />
+                <Truck className="w-4 h-4 text-[#15803D] shrink-0" />
                 <span>Pre-dispatch vehicle year trim verification via WhatsApp</span>
               </div>
             </div>
@@ -92,7 +92,7 @@ export const ArchiveQuickModal: React.FC<{
               href={`https://wa.me/923444555572?text=${encodeURIComponent(waText)}`}
               target="_blank"
               rel="noreferrer"
-              className="w-full py-3 px-4 rounded-full bg-[#128C7E] hover:bg-[#0e7569] text-white font-display font-bold text-xs inline-flex items-center justify-center gap-2 transition-colors"
+              className="w-full py-3 px-4 rounded-full bg-[#15803D] hover:bg-[#166534] text-white font-display font-bold text-xs inline-flex items-center justify-center gap-2 transition-colors"
             >
               <MessageCircle className="w-4 h-4" />
               Confirm Fitment &amp; Order on WhatsApp (0344-4555572)
@@ -105,9 +105,9 @@ export const ArchiveQuickModal: React.FC<{
                   onClose();
                   onBookStudio();
                 }}
-                className="py-2.5 px-3 rounded-full bg-[#141416] hover:bg-[#8F6A05] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                className="py-2.5 px-3 rounded-full bg-[#111827] hover:bg-[#15803D] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <Wrench className="w-3.5 h-3.5 text-[#E8C868]" />
+                <Wrench className="w-3.5 h-3.5 text-[#4ADE80]" />
                 Book F-10 Bay
               </button>
               <a

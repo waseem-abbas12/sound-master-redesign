@@ -131,6 +131,8 @@ async function ensureSchemaAndSeed(db: DbAdapter): Promise<void> {
       gallery_json TEXT NOT NULL,
       compatible_vehicles_json TEXT NOT NULL,
       spec_tier TEXT NOT NULL,
+      weight_kg REAL NOT NULL DEFAULT 0.9,
+      shipping_tier TEXT NOT NULL DEFAULT 'standard',
       in_stock_f10 INTEGER NOT NULL DEFAULT 1,
       stock_qty INTEGER NOT NULL DEFAULT 15,
       is_featured INTEGER NOT NULL DEFAULT 0,
@@ -173,6 +175,11 @@ async function ensureSchemaAndSeed(db: DbAdapter): Promise<void> {
       courier TEXT NOT NULL,
       tracking_cn TEXT NOT NULL,
       status TEXT NOT NULL,
+      payment_method TEXT DEFAULT 'cod',
+      advance_required INTEGER DEFAULT 0,
+      advance_amount INTEGER DEFAULT 0,
+      total_weight_kg REAL DEFAULT 1.0,
+      payment_ref TEXT,
       subtotal INTEGER NOT NULL,
       shipping_fee INTEGER NOT NULL,
       total INTEGER NOT NULL,
@@ -231,6 +238,23 @@ async function ensureSchemaAndSeed(db: DbAdapter): Promise<void> {
     );
   `);
 
+  const alterMigrations = [
+    `ALTER TABLE products ADD COLUMN weight_kg REAL NOT NULL DEFAULT 0.9`,
+    `ALTER TABLE products ADD COLUMN shipping_tier TEXT NOT NULL DEFAULT 'standard'`,
+    `ALTER TABLE orders ADD COLUMN payment_method TEXT DEFAULT 'cod'`,
+    `ALTER TABLE orders ADD COLUMN advance_required INTEGER DEFAULT 0`,
+    `ALTER TABLE orders ADD COLUMN advance_amount INTEGER DEFAULT 0`,
+    `ALTER TABLE orders ADD COLUMN total_weight_kg REAL DEFAULT 1.0`,
+    `ALTER TABLE orders ADD COLUMN payment_ref TEXT`,
+  ];
+  for (const sql of alterMigrations) {
+    try {
+      await db.exec(sql);
+    } catch {
+      // column already exists
+    }
+  }
+
   // Upsert vehicles & prune stale duplicate SKUs if upgrading existing DB
   const existingVehicles = await db.all<{ id: string }>('SELECT id FROM vehicles');
   const existingVehicleIds = new Set(existingVehicles.map((r) => r.id));
@@ -258,25 +282,32 @@ async function ensureSchemaAndSeed(db: DbAdapter): Promise<void> {
   try {
     for (const p of SEED_PRODUCTS) {
       if (existingProductIds.has(p.id)) {
-        if (p.id.startsWith('orig-')) {
-          await db.run(
-            `UPDATE products SET title = $1, compatible_vehicles_json = $2, micro_spec = $3 WHERE id = $4`,
-            [p.title, JSON.stringify(p.compatibleVehicles), p.microSpec, p.id]
-          );
-        }
+        await db.run(
+          `UPDATE products SET title = $1, pillar = $2, sub_category = $3, compatible_vehicles_json = $4, micro_spec = $5, weight_kg = $6, shipping_tier = $7 WHERE id = $8`,
+          [
+            p.title,
+            p.pillar,
+            p.subCategory,
+            JSON.stringify(p.compatibleVehicles),
+            p.microSpec,
+            p.weightKg,
+            p.shippingTier,
+            p.id,
+          ]
+        );
         continue;
       }
       await db.run(
         `INSERT INTO products (
           id, handle, title, micro_spec, pillar, sub_category, pdp_type, brand, price, compare_at,
-          image, gallery_json, compatible_vehicles_json, spec_tier, in_stock_f10, stock_qty, is_featured,
+          image, gallery_json, compatible_vehicles_json, spec_tier, weight_kg, shipping_tier, in_stock_f10, stock_qty, is_featured,
           badge, summary, highlights_json, specs_json, in_the_box_json, variants_json,
           has_audio_trim_check, warranty_label, install_time, updated_at
         ) VALUES (
           $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
-          $11, $12, $13, $14, $15, $16, $17,
-          $18, $19, $20, $21, $22, $23,
-          $24, $25, $26, $27
+          $11, $12, $13, $14, $15, $16, $17, $18, $19,
+          $20, $21, $22, $23, $24, $25,
+          $26, $27, $28, $29
         )`,
         [
           p.id,
@@ -293,6 +324,8 @@ async function ensureSchemaAndSeed(db: DbAdapter): Promise<void> {
           JSON.stringify(p.gallery),
           JSON.stringify(p.compatibleVehicles),
           p.specTier,
+          p.weightKg ?? 0.9,
+          p.shippingTier ?? 'standard',
           p.inStockF10 ? 1 : 0,
           p.stockQty ?? 18,
           p.isFeatured ? 1 : 0,
