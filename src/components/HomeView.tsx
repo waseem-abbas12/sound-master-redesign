@@ -28,6 +28,7 @@ import { formatPKR } from '../utils/format';
 import { BeforeAfterSlider } from './BeforeAfterSlider';
 import { CabinConfigurator } from './CabinConfigurator';
 import { CockpitSimulator } from './CockpitSimulator';
+import { HeroMediaStage } from './HeroMediaStage';
 import { ProductCard } from './ProductCard';
 import {
   HotDealsSection,
@@ -215,43 +216,50 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <div className="absolute inset-0 bg-gradient-to-t from-[#07080A] via-transparent to-[#07080A]/30" />
         </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 lg:pt-28 pb-12 sm:pb-16 space-y-12 lg:space-y-16">
-          {/* Editorial Headline Block (Zero Bulky White Box Obscuring Cockpit!) */}
-          <div className="max-w-2xl space-y-6">
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-[#C99A1C]/40 font-mono-tech text-[11px] text-[#E8C868]">
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  studioStatus.open ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
-                }`}
-              />
-              {studioStatus.label}
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 lg:pt-20 pb-10 sm:pb-14 space-y-10 lg:space-y-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left 6 Cols: Editorial Headline & Studio CTAs */}
+            <div className="lg:col-span-6 space-y-5">
+              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-[#C99A1C]/40 font-mono-tech text-[11px] text-[#E8C868]">
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    studioStatus.open ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
+                  }`}
+                />
+                {studioStatus.label}
+              </div>
+
+              <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-[56px] tracking-[-0.035em] leading-[1.04]">
+                Precision Upgrades. <br />
+                <span className="text-[#E8C868]">Zero Compromise.</span>
+              </h1>
+
+              <p className="text-sm sm:text-base text-white/85 max-w-xl leading-relaxed">
+                2K QLED Android systems, Snapdragon CarPlay AI boxes, and laser-scanned TPE armor engineered for Pakistan&apos;s NEVs, SUVs, and sedans—installed without cutting a single factory wire.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  onClick={() => onNavigate('shop', 'all')}
+                  className="px-7 py-3.5 rounded-full bg-[#C99A1C] hover:bg-[#d8a724] text-[#07080A] font-display font-bold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer shadow-lg"
+                >
+                  Explore Studio Catalog
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+
+                <button
+                  onClick={() => onNavigate('studio')}
+                  className="px-7 py-3.5 rounded-full bg-black/50 hover:bg-black/75 border border-white/25 text-white font-semibold text-sm inline-flex items-center gap-2 backdrop-blur-md transition-colors cursor-pointer"
+                >
+                  <Wrench className="w-4 h-4 text-[#E8C868]" />
+                  Book F-10 Bay
+                </button>
+              </div>
             </div>
 
-            <h1 className="font-display font-bold text-4xl sm:text-6xl lg:text-[64px] tracking-[-0.035em] leading-[1.03]">
-              Precision Upgrades. <br />
-              <span className="text-[#E8C868]">Zero Compromise.</span>
-            </h1>
-
-            <p className="text-sm sm:text-lg text-white/85 max-w-xl leading-relaxed">
-              2K QLED Android systems, Snapdragon CarPlay AI boxes, and laser-scanned TPE armor engineered for Pakistan&apos;s NEVs, SUVs, and sedans—installed without cutting a single factory wire.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button
-                onClick={() => onNavigate('shop', 'all')}
-                className="px-7 py-3.5 rounded-full bg-[#C99A1C] hover:bg-[#d8a724] text-[#07080A] font-display font-bold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer shadow-lg"
-              >
-                Explore Studio Catalog
-                <ArrowRight className="w-4 h-4" />
-              </button>
-
-              <button
-                onClick={() => onNavigate('studio')}
-                className="px-7 py-3.5 rounded-full bg-black/50 hover:bg-black/75 border border-white/25 text-white font-semibold text-sm inline-flex items-center gap-2 backdrop-blur-md transition-colors cursor-pointer"
-              >
-                <Wrench className="w-4 h-4 text-[#E8C868]" />
-                Book F-10 Bay
-              </button>
+            {/* Right 6 Cols: Interactive 3D WebGL · Motion Reel · Studio Photo Stage */}
+            <div className="lg:col-span-6">
+              <HeroMediaStage />
             </div>
           </div>
 
