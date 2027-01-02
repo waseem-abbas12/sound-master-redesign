@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, Car, CheckCircle2, ExternalLink, MessageCircle, Search, X } from 'lucide-react';
 import originalArchiveRaw from '../data/originalArchive.json';
+import { VEHICLE_MAKES } from '../data/vehicles';
 import { GarageSelection, Product, VehicleOption } from '../types';
 import { formatPKR } from '../utils/format';
 
@@ -24,6 +25,7 @@ interface SearchModalProps {
   onClose: () => void;
   onSelectProduct: (product: Product) => void;
   onSelectVehicle: (vehicleId: string) => void;
+  onSelectBrand?: (make: string) => void;
 }
 
 export const SearchModal: React.FC<SearchModalProps> = ({
@@ -34,6 +36,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   onClose,
   onSelectProduct,
   onSelectVehicle,
+  onSelectBrand,
 }) => {
   const [query, setQuery] = useState('');
 
@@ -110,6 +113,33 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         {/* Split Results: Vehicles Left + Products & Archive Right */}
         <div className="grid grid-cols-1 md:grid-cols-12 max-h-[70vh] overflow-y-auto">
           <div className="md:col-span-5 p-5 bg-[#F5F5F7]/60 border-b md:border-b-0 md:border-r border-[#E5E5EA]">
+            {onSelectBrand &&
+              query.trim().length >= 2 &&
+              VEHICLE_MAKES.some((m) =>
+                m.toLowerCase().includes(query.trim().toLowerCase())
+              ) && (
+                <div className="mb-4 pb-3 border-b border-[#E5E5EA]">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8F6A05] mb-2">
+                    Dedicated Brand Showroom Pages
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {VEHICLE_MAKES.filter((m) =>
+                      m.toLowerCase().includes(query.trim().toLowerCase())
+                    ).map((make) => (
+                      <button
+                        key={make}
+                        onClick={() => {
+                          onSelectBrand(make);
+                          onClose();
+                        }}
+                        className="px-3 py-1.5 rounded-full bg-[#141416] text-[#E8C868] text-xs font-bold cursor-pointer hover:bg-[#8F6A05] hover:text-white transition-colors"
+                      >
+                        Open {make} Page →
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73] mb-3">
               Matching Vehicles (Lock Fitment)
             </div>

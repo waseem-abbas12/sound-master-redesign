@@ -9,6 +9,7 @@ export type PillarId =
 export type PageView =
   | 'home'
   | 'shop'
+  | 'brand'
   | 'product'
   | 'studio'
   | 'track'

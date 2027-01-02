@@ -1,12 +1,14 @@
 import React from 'react';
 import { Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
+import { VEHICLE_MAKES } from '../data/vehicles';
 import { PageView, PillarId } from '../types';
 
 interface FooterProps {
   onNavigate: (view: PageView, pillar?: PillarId) => void;
+  onSelectBrand?: (make: string) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
+export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectBrand }) => {
   return (
     <footer className="bg-[#0B0C0E] text-white border-t border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 md:grid-cols-12 gap-10">
@@ -118,6 +120,25 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </div>
         </div>
       </div>
+
+      {onSelectBrand && (
+        <div className="border-t border-white/10">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center gap-2 text-[11px]">
+            <span className="text-white/45 font-mono-tech uppercase tracking-wider mr-1">
+              Brand Pages:
+            </span>
+            {VEHICLE_MAKES.map((make) => (
+              <button
+                key={make}
+                onClick={() => onSelectBrand(make)}
+                className="px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-[#C99A1C] text-white/75 hover:text-[#07080A] font-medium transition-colors cursor-pointer"
+              >
+                {make}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/50">

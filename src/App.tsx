@@ -8,6 +8,7 @@ import {
   fetchVehicles,
 } from './api/client';
 import { AdminDashboard } from './components/AdminDashboard';
+import { BrandShowroomPage } from './components/BrandShowroomPage';
 import { CartDrawer } from './components/CartDrawer';
 import { CodBookingModal } from './components/CodBookingModal';
 import { CompareModal } from './components/CompareModal';
@@ -21,8 +22,8 @@ import { SearchModal } from './components/SearchModal';
 import { ShopCatalogView } from './components/ShopCatalogView';
 import { InvoiceData, StudioInvoiceModal } from './components/StudioInvoiceModal';
 import { AboutContactPage, F10StudioPage, TrackOrderPage } from './components/SubPages';
-import { BUNDLE_PACKS, PRODUCTS, STUDIO_TESTIMONIALS } from './data/catalog';
-import { VEHICLES } from './data/vehicles';
+import { BUNDLE_PACKS, PILLARS, PRODUCTS, STUDIO_TESTIMONIALS } from './data/catalog';
+import { VEHICLE_MAKES, VEHICLES } from './data/vehicles';
 import {
   BundlePack,
   CartItem,
@@ -35,14 +36,32 @@ import {
   VehicleOption,
 } from './types';
 
+function resolveBrandFromSlug(slug: string): string | undefined {
+  const cleanSlug = decodeURIComponent(slug).trim().toLowerCase();
+  return VEHICLE_MAKES.find((m) => m.toLowerCase().replace(/\s+/g, '-') === cleanSlug);
+}
+
 function parsePathToView(pathname: string, productsList: Product[]): {
   view: PageView;
   pillar: PillarId;
   product?: Product;
+  brand?: string;
 } {
   const clean = pathname.replace(/\/+$/, '') || '/';
   if (clean === '/') return { view: 'home', pillar: 'all' };
   if (clean === '/shop') return { view: 'shop', pillar: 'all' };
+  if (clean.startsWith('/shop/')) {
+    const pSlug = clean.slice('/shop/'.length) as PillarId;
+    if (PILLARS.some((pl) => pl.id === pSlug)) {
+      return { view: 'shop', pillar: pSlug };
+    }
+    return { view: 'shop', pillar: 'all' };
+  }
+  if (clean.startsWith('/brand/')) {
+    const bSlug = clean.slice('/brand/'.length);
+    const matched = resolveBrandFromSlug(bSlug);
+    if (matched) return { view: 'brand', pillar: 'all', brand: matched };
+  }
   if (clean === '/studio') return { view: 'studio', pillar: 'all' };
   if (clean === '/track') return { view: 'track', pillar: 'all' };
   if (clean === '/about') return { view: 'about', pillar: 'all' };
@@ -77,6 +96,7 @@ export function App() {
   const initialRoute = parsePathToView(window.location.pathname, PRODUCTS);
   const [activeView, setActiveView] = useState<PageView>(initialRoute.view);
   const [activePillar, setActivePillar] = useState<PillarId>(initialRoute.pillar);
+  const [activeBrand, setActiveBrand] = useState<string>(initialRoute.brand || 'Toyota');
   const [searchQuery, setSearchQuery] = useState('');
   const [trackOrderSeed, setTrackOrderSeed] = useState<string>('');
   const [selectedProduct, setSelectedProduct] = useState<Product>(
@@ -142,6 +162,7 @@ export function App() {
       const next = parsePathToView(window.location.pathname, products);
       setActiveView(next.view);
       setActivePillar(next.pillar);
+      if (next.brand) setActiveBrand(next.brand);
       if (next.product) setSelectedProduct(next.product);
     };
     window.addEventListener('popstate', onPopState);
@@ -200,9 +221,11 @@ export function App() {
   const handleNavigate = (view: PageView, pillar: PillarId = 'all') => {
     setActiveView(view);
     setActivePillar(pillar);
+    const shopPath = pillar === 'all' ? '/shop' : `/shop/${pillar}`;
     const routeMap: Record<PageView, string> = {
       home: '/',
-      shop: '/shop',
+      shop: shopPath,
+      brand: `/brand/${activeBrand.toLowerCase().replace(/\s+/g, '-')}`,
       product: `/product/${selectedProduct.handle}`,
       studio: '/studio',
       track: '/track',
@@ -361,20 +384,10 @@ export function App() {
   };
 
   const handleSelectMakeFromBrandGrid = (make: string) => {
-    const match = vehicles.find((v) => v.make === make);
-    if (match) {
-      setGarage({
-        vehicleId: match.id,
-        make: match.make,
-        model: match.model,
-        generation: match.generation,
-        trim: match.trims[0],
-      });
-      showToast(`Brand selected: ${match.make} (${match.model})`);
-    }
-    setActiveView('shop');
-    setActivePillar('all');
-    pushPath('/shop');
+    const resolved = resolveBrandFromSlug(make) || make;
+    setActiveBrand(resolved);
+    setActiveView('brand');
+    pushPath(`/brand/${resolved.toLowerCase().replace(/\s+/g, '-')}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -405,6 +418,7 @@ export function App() {
       <Header
         activeView={activeView}
         activePillar={activePillar}
+        activeBrand={activeBrand}
         garage={garage}
         cartCount={cartCount}
         searchQuery={searchQuery}
@@ -413,6 +427,7 @@ export function App() {
         onSearchSubmit={handleSearchSubmit}
         onSelectProduct={handleSelectProduct}
         onSelectVehicleById={handleSelectVehicleById}
+        onSelectBrand={handleSelectMakeFromBrandGrid}
         onNavigate={handleNavigate}
         onJumpHotDeals={handleJumpHotDeals}
         onOpenGarage={() => setGarageModalOpen(true)}
@@ -445,6 +460,34 @@ export function App() {
           />
         )}
 
+        {activeView === 'brand' && (
+          <BrandShowroomPage
+            make={activeBrand}
+            products={products}
+            bundles={bundles}
+            vehicles={vehicles}
+            garage={garage}
+            compareIds={compareIds}
+            onToggleCompare={handleToggleCompare}
+            onSelectBrand={handleSelectMakeFromBrandGrid}
+            onSelectVehicleModel={(v) => {
+              setGarage({
+                vehicleId: v.id,
+                make: v.make,
+                model: v.model,
+                generation: v.generation,
+                trim: v.trims[0],
+              });
+              showToast(`Locked fitment: ${v.make} ${v.model}`);
+            }}
+            onSelectProduct={handleSelectProduct}
+            onQuickAdd={handleQuickAdd}
+            onAddBundle={handleAddBundle}
+            onBookStudio={() => handleNavigate('studio')}
+            onBackHome={() => handleNavigate('home')}
+          />
+        )}
+
         {activeView === 'shop' && (
           <ShopCatalogView
             activePillar={activePillar}
@@ -455,7 +498,7 @@ export function App() {
             onToggleCompare={handleToggleCompare}
             searchQuery={searchQuery}
             onClearSearch={() => setSearchQuery('')}
-            onChangePillar={setActivePillar}
+            onChangePillar={(pillar) => handleNavigate('shop', pillar)}
             onOpenGarage={() => setGarageModalOpen(true)}
             onSelectProduct={handleSelectProduct}
             onQuickAdd={handleQuickAdd}
@@ -502,7 +545,10 @@ export function App() {
         )}
       </main>
 
-      <Footer onNavigate={handleNavigate} />
+      <Footer
+        onNavigate={handleNavigate}
+        onSelectBrand={handleSelectMakeFromBrandGrid}
+      />
 
       {/* Modals & Drawers */}
       <GarageModal
@@ -524,6 +570,7 @@ export function App() {
         onClose={() => setSearchModalOpen(false)}
         onSelectProduct={handleSelectProduct}
         onSelectVehicle={handleSelectVehicleById}
+        onSelectBrand={handleSelectMakeFromBrandGrid}
       />
 
       <CartDrawer

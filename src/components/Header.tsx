@@ -12,12 +12,14 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
+import { VEHICLE_MAKES } from '../data/vehicles';
 import { GarageSelection, PageView, PillarId, Product, VehicleOption } from '../types';
 import { formatPKR } from '../utils/format';
 
 interface HeaderProps {
   activeView: PageView;
   activePillar: PillarId;
+  activeBrand?: string;
   garage: GarageSelection | null;
   cartCount: number;
   searchQuery: string;
@@ -26,6 +28,7 @@ interface HeaderProps {
   onSearchSubmit: (query: string) => void;
   onSelectProduct: (product: Product) => void;
   onSelectVehicleById: (vehicleId: string) => void;
+  onSelectBrand: (make: string) => void;
   onNavigate: (view: PageView, pillar?: PillarId) => void;
   onJumpHotDeals: () => void;
   onOpenGarage: () => void;
@@ -36,6 +39,7 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   activeView,
   activePillar,
+  activeBrand,
   garage,
   cartCount,
   searchQuery,
@@ -44,6 +48,7 @@ export const Header: React.FC<HeaderProps> = ({
   onSearchSubmit,
   onSelectProduct,
   onSelectVehicleById,
+  onSelectBrand,
   onNavigate,
   onJumpHotDeals,
   onOpenGarage,
@@ -51,6 +56,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenCart,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [brandsMenuOpen, setBrandsMenuOpen] = useState(false);
   const [localQuery, setLocalQuery] = useState(searchQuery);
   const [searchFocused, setSearchFocused] = useState(false);
   const searchWrapRef = useRef<HTMLDivElement>(null);
@@ -63,6 +69,7 @@ export const Header: React.FC<HeaderProps> = ({
     const handleClickOutside = (e: MouseEvent) => {
       if (searchWrapRef.current && !searchWrapRef.current.contains(e.target as Node)) {
         setSearchFocused(false);
+        setBrandsMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -198,6 +205,21 @@ export const Header: React.FC<HeaderProps> = ({
               <Flame className="w-3.5 h-3.5 shrink-0" />
               Hot Deals
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setBrandsMenuOpen((v) => !v);
+                setSearchFocused(false);
+              }}
+              className={`px-2.5 py-1.5 rounded-lg text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer inline-flex items-center gap-1 ${
+                activeView === 'brand' || brandsMenuOpen
+                  ? 'bg-[#161618] text-white'
+                  : 'text-[#161618] hover:bg-[#F5F5F7]'
+              }`}
+            >
+              Brands
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${brandsMenuOpen ? 'rotate-180' : ''}`} />
+            </button>
             {navItems.map((item) => {
               const isActive =
                 (item.view === 'studio' && activeView === 'studio') ||
@@ -297,11 +319,75 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           </div>
 
+          {/* Desktop 16-Brand Showroom Switcher Popover */}
+          {brandsMenuOpen && (
+            <div className="absolute left-3 right-3 sm:left-6 sm:right-6 top-full mt-1 bg-[#0B0D11] text-white rounded-3xl shadow-2xl border border-[#C99A1C]/40 p-5 z-50">
+              <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
+                <span className="font-mono-tech text-[11px] uppercase tracking-wider text-[#E8C868]">
+                  Select Dedicated Automaker Showroom (/brand/…)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setBrandsMenuOpen(false)}
+                  className="text-xs text-white/60 hover:text-white cursor-pointer"
+                >
+                  Close ✕
+                </button>
+              </div>
+              <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-9 gap-2">
+                {VEHICLE_MAKES.map((make) => (
+                  <button
+                    key={make}
+                    type="button"
+                    onClick={() => {
+                      setBrandsMenuOpen(false);
+                      onSelectBrand(make);
+                    }}
+                    className={`px-3 py-2 rounded-xl text-xs font-semibold text-left border transition-colors cursor-pointer ${
+                      activeView === 'brand' && activeBrand === make
+                        ? 'bg-[#C99A1C] text-[#07080A] border-[#C99A1C]'
+                        : 'bg-white/[0.06] text-white border-white/10 hover:border-[#C99A1C] hover:text-[#E8C868]'
+                    }`}
+                  >
+                    {make}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Live Predictive Dropdown */}
           {searchFocused && (
             <div className="absolute left-3 right-3 sm:left-6 sm:right-6 top-full mt-1 bg-white rounded-3xl shadow-2xl border border-[#E5E5EA] overflow-hidden z-50">
               <div className="grid grid-cols-1 md:grid-cols-12 max-h-[60vh] overflow-y-auto">
                 <div className="md:col-span-4 p-4 bg-[#F5F5F7]/70 border-b md:border-b-0 md:border-r border-[#E5E5EA]">
+                  {localQuery.trim().length >= 2 &&
+                    VEHICLE_MAKES.some((m) =>
+                      m.toLowerCase().includes(localQuery.trim().toLowerCase())
+                    ) && (
+                      <div className="mb-3 pb-3 border-b border-[#E5E5EA]">
+                        <div className="font-mono-tech text-[10px] font-bold uppercase tracking-wider text-[#8F6A05] mb-1.5">
+                          Brand Showrooms
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {VEHICLE_MAKES.filter((m) =>
+                            m.toLowerCase().includes(localQuery.trim().toLowerCase())
+                          ).map((m) => (
+                            <button
+                              key={m}
+                              type="button"
+                              onClick={() => {
+                                setSearchFocused(false);
+                                onSelectBrand(m);
+                              }}
+                              className="px-2.5 py-1 rounded-full bg-[#141416] text-[#E8C868] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              {m} Page →
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   <div className="font-mono-tech text-[10px] font-bold uppercase tracking-wider text-[#6E6E73] mb-2">
                     Matching Vehicles
                   </div>
@@ -412,6 +498,26 @@ export const Header: React.FC<HeaderProps> = ({
                     {item.label}
                   </button>
                 ))}
+              </div>
+
+              <div className="mt-4 pt-4 border-t border-[#E5E5EA]">
+                <div className="px-3 text-[10px] font-mono-tech uppercase tracking-wider text-[#8F6A05] mb-2">
+                  Shop by Car Brand Page
+                </div>
+                <div className="grid grid-cols-3 gap-1.5 px-2">
+                  {VEHICLE_MAKES.map((m) => (
+                    <button
+                      key={m}
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        onSelectBrand(m);
+                      }}
+                      className="px-2 py-1.5 rounded-lg bg-[#F5F5F7] hover:bg-[#141416] hover:text-white text-[11px] font-semibold text-center cursor-pointer transition-colors"
+                    >
+                      {m}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div className="mt-6 pt-4 border-t border-[#E5E5EA] space-y-1">
