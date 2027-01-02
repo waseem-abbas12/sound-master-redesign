@@ -1,9 +1,44 @@
 import React, { useMemo, useState } from 'react';
-import { Car, CheckCircle2, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
+import {
+  Archive,
+  Car,
+  CheckCircle2,
+  ExternalLink,
+  MessageCircle,
+  RotateCcw,
+  Search,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
+import originalArchiveRaw from '../data/originalArchive.json';
 import { PILLARS } from '../data/catalog';
 import { VEHICLE_MAKES } from '../data/vehicles';
 import { GarageSelection, PillarId, Product, VehicleOption } from '../types';
 import { ProductCard } from './ProductCard';
+import { StudioImage } from './StudioImage';
+
+interface ArchiveItem {
+  h: string;
+  t: string;
+  i: string;
+  p: string;
+  s: string;
+  m: string;
+  pr?: number;
+}
+
+interface ArchiveCollection {
+  h: string;
+  t: string;
+  c: number;
+}
+
+const ARCHIVE_DATA = originalArchiveRaw as {
+  collections: ArchiveCollection[];
+  items: ArchiveItem[];
+};
+
+const ARCHIVE_MAKES = Array.from(new Set(ARCHIVE_DATA.items.map((x) => x.m))).sort();
 
 interface ShopCatalogViewProps {
   activePillar: PillarId;
@@ -34,11 +69,13 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
   onSelectProduct,
   onQuickAdd,
 }) => {
+  const [catalogMode, setCatalogMode] = useState<'priced' | 'archive'>('priced');
   const [onlyFitMyCar, setOnlyFitMyCar] = useState(Boolean(garage));
   const [includeUniversal, setIncludeUniversal] = useState(true);
   const [makeFilter, setMakeFilter] = useState<string>('All');
   const [maxPrice, setMaxPrice] = useState<number>(250000);
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc'>('featured');
+  const [archivePage, setArchivePage] = useState(1);
 
   const activePillarMeta = PILLARS.find((p) => p.id === activePillar);
 
@@ -80,47 +117,132 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
     if (sortBy === 'price-desc') list.sort((a, b) => b.price - a.price);
 
     return list;
-  }, [products, vehicles, activePillar, garage, onlyFitMyCar, includeUniversal, makeFilter, maxPrice, searchQuery, sortBy]);
+  }, [
+    products,
+    vehicles,
+    activePillar,
+    garage,
+    onlyFitMyCar,
+    includeUniversal,
+    makeFilter,
+    maxPrice,
+    searchQuery,
+    sortBy,
+  ]);
+
+  const filteredArchive = useMemo(() => {
+    let list = ARCHIVE_DATA.items;
+    if (activePillar !== 'all') {
+      list = list.filter((item) => item.p === activePillar);
+    }
+    if (garage && onlyFitMyCar) {
+      const mk = garage.make.toLowerCase();
+      list = list.filter(
+        (item) =>
+          item.m.toLowerCase() === mk ||
+          (includeUniversal && item.m === 'Universal')
+      );
+    } else if (makeFilter !== 'All') {
+      list = list.filter((item) => item.m === makeFilter);
+    }
+    const q = searchQuery.trim().toLowerCase();
+    if (q) {
+      list = list.filter((item) =>
+        `${item.t} ${item.s} ${item.m} ${item.h}`.toLowerCase().includes(q)
+      );
+    }
+    return list;
+  }, [activePillar, garage, onlyFitMyCar, includeUniversal, makeFilter, searchQuery]);
+
+  const pageSize = 36;
+  const totalArchivePages = Math.max(1, Math.ceil(filteredArchive.length / pageSize));
+  const safePage = Math.min(archivePage, totalArchivePages);
+  const visibleArchive = filteredArchive.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+  const handleResetFilters = () => {
+    onChangePillar('all');
+    setMakeFilter('All');
+    setMaxPrice(250000);
+    setOnlyFitMyCar(false);
+    setArchivePage(1);
+  };
 
   return (
     <div className="bg-white min-h-[75vh]">
-      {/* Clean Collection Header (Single Semantic H1) */}
+      {/* Clean Collection Header */}
       <section className="bg-[#F5F5F7] border-b border-[#E5E5EA] py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-[#8F6A05]">
-                {activePillarMeta ? activePillarMeta.countLabel : 'All Verified Studio SKUs'}
+                {catalogMode === 'priced'
+                  ? activePillarMeta
+                    ? activePillarMeta.countLabel
+                    : `${products.length} Priced Online SKUs · Instant Checkout`
+                  : `${ARCHIVE_DATA.items.length} Original SoundMasterISB.pk SKUs · ${ARCHIVE_DATA.collections.length} Collections`}
               </div>
               <h1 className="font-display font-bold text-2xl sm:text-4xl text-[#161618] tracking-tight mt-1">
-                {activePillarMeta ? activePillarMeta.name : 'All Precision Upgrades'}
+                {activePillarMeta ? activePillarMeta.name : 'Complete Sound Master Catalog'}
               </h1>
               <p className="text-sm text-[#6E6E73] mt-1.5 max-w-2xl">
                 {activePillarMeta
                   ? activePillarMeta.description
-                  : 'Curated Android QLED units, CarPlay AI boxes, laser-fit TPE mats, Bi-LED lighting & 4x4 armor—zero clutter, verified PKR specs.'}
+                  : 'Shop instant-checkout studio flagships & 53 verified homepage deals, or browse the complete 706-SKU SoundMasterISB.pk inventory.'}
               </p>
             </div>
 
-            <button
-              onClick={onOpenGarage}
-              className={`px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold inline-flex items-center gap-2 border cursor-pointer transition-colors ${
-                garage
-                  ? 'bg-[#F0FDFA] border-[#0F766E]/40 text-[#0F766E]'
-                  : 'bg-[#161618] text-white border-[#161618]'
-              }`}
-            >
-              <Car className="w-4 h-4" />
-              {garage
-                ? `Active Garage: ${garage.make} ${garage.model}`
-                : 'Select Your Car to Filter Exact Fit'}
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* Toggle between 75 Instant-Checkout SKUs vs 706 Full Original Directory */}
+              <div className="inline-flex p-1 rounded-full bg-white border border-[#E5E5EA] shadow-xs">
+                <button
+                  onClick={() => setCatalogMode('priced')}
+                  className={`px-3.5 py-2 rounded-full text-xs font-bold cursor-pointer transition-colors ${
+                    catalogMode === 'priced'
+                      ? 'bg-[#141416] text-white'
+                      : 'text-[#6E6E73] hover:text-[#161618]'
+                  }`}
+                >
+                  Buyable Store ({products.length})
+                </button>
+                <button
+                  onClick={() => {
+                    setCatalogMode('archive');
+                    setArchivePage(1);
+                  }}
+                  className={`px-3.5 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                    catalogMode === 'archive'
+                      ? 'bg-[#C99A1C] text-[#07080A]'
+                      : 'text-[#6E6E73] hover:text-[#161618]'
+                  }`}
+                >
+                  <Archive className="w-3.5 h-3.5" />
+                  All {ARCHIVE_DATA.items.length} Original SKUs
+                </button>
+              </div>
+
+              <button
+                onClick={onOpenGarage}
+                className={`px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold inline-flex items-center gap-2 border cursor-pointer transition-colors ${
+                  garage
+                    ? 'bg-[#F0FDFA] border-[#0F766E]/40 text-[#0F766E]'
+                    : 'bg-[#161618] text-white border-[#161618]'
+                }`}
+              >
+                <Car className="w-4 h-4" />
+                {garage
+                  ? `Active Garage: ${garage.make} ${garage.model}`
+                  : 'Select Car'}
+              </button>
+            </div>
           </div>
 
           {/* Pillar Tabs */}
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-2 pb-1">
             <button
-              onClick={() => onChangePillar('all')}
+              onClick={() => {
+                onChangePillar('all');
+                setArchivePage(1);
+              }}
               className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                 activePillar === 'all'
                   ? 'bg-[#161618] text-white'
@@ -132,7 +254,10 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
             {PILLARS.map((pillar) => (
               <button
                 key={pillar.id}
-                onClick={() => onChangePillar(pillar.id)}
+                onClick={() => {
+                  onChangePillar(pillar.id);
+                  setArchivePage(1);
+                }}
                 className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                   activePillar === pillar.id
                     ? 'bg-[#161618] text-white'
@@ -148,7 +273,6 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
 
       {/* Faceted Sidebar + Product Grid */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Sidebar Filters (Replaces Broken Availability+Price-Only Drawer) */}
         <aside className="lg:col-span-3 space-y-6">
           <div className="p-5 rounded-3xl bg-[#F5F5F7] border border-[#E5E5EA] space-y-5">
             <div className="flex items-center justify-between">
@@ -157,11 +281,7 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
                 Precision Filters
               </span>
               <button
-                onClick={() => {
-                  setMakeFilter('All');
-                  setMaxPrice(250000);
-                  setOnlyFitMyCar(false);
-                }}
+                onClick={handleResetFilters}
                 className="text-[11px] font-medium text-[#6E6E73] hover:text-[#161618] inline-flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" />
@@ -169,7 +289,6 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
               </button>
             </div>
 
-            {/* Garage Fitment Switch */}
             {garage && (
               <div className="p-3.5 rounded-2xl bg-white border border-[#0F766E]/30 space-y-2.5">
                 <label className="flex items-center justify-between gap-2 text-xs font-semibold text-[#0F766E] cursor-pointer">
@@ -180,17 +299,23 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
                   <input
                     type="checkbox"
                     checked={onlyFitMyCar}
-                    onChange={(e) => setOnlyFitMyCar(e.target.checked)}
+                    onChange={(e) => {
+                      setOnlyFitMyCar(e.target.checked);
+                      setArchivePage(1);
+                    }}
                     className="accent-[#0F766E]"
                   />
                 </label>
                 {onlyFitMyCar && (
                   <label className="flex items-center justify-between gap-2 text-[11px] text-[#6E6E73] cursor-pointer">
-                    <span>Include Universal Care &amp; Dashcams</span>
+                    <span>Include Universal Gear</span>
                     <input
                       type="checkbox"
                       checked={includeUniversal}
-                      onChange={(e) => setIncludeUniversal(e.target.checked)}
+                      onChange={(e) => {
+                        setIncludeUniversal(e.target.checked);
+                        setArchivePage(1);
+                      }}
                       className="accent-[#161618]"
                     />
                   </label>
@@ -198,7 +323,6 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
               </div>
             )}
 
-            {/* Make Filter */}
             <div>
               <label className="block text-xs font-semibold text-[#161618] mb-2">
                 Vehicle Make
@@ -208,11 +332,12 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
                 onChange={(e) => {
                   setMakeFilter(e.target.value);
                   setOnlyFitMyCar(false);
+                  setArchivePage(1);
                 }}
                 className="w-full px-3 py-2 rounded-xl bg-white border border-[#E5E5EA] text-xs font-medium text-[#161618]"
               >
                 <option value="All">All Vehicle Makes</option>
-                {VEHICLE_MAKES.map((m) => (
+                {(catalogMode === 'archive' ? ARCHIVE_MAKES : VEHICLE_MAKES).map((m) => (
                   <option key={m} value={m}>
                     {m}
                   </option>
@@ -220,54 +345,87 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
               </select>
             </div>
 
-            {/* Price Ceiling */}
-            <div>
-              <div className="flex justify-between text-xs font-semibold text-[#161618] mb-2">
-                <span>Max Budget</span>
-                <span className="tabular-nums text-[#8F6A05]">
-                  Rs. {maxPrice.toLocaleString('en-PK')}
-                </span>
-              </div>
-              <input
-                type="range"
-                min={10000}
-                max={250000}
-                step={5000}
-                value={maxPrice}
-                onChange={(e) => setMaxPrice(Number(e.target.value))}
-                className="w-full accent-[#161618]"
-              />
-              <div className="flex justify-between text-[10px] text-[#6E6E73] mt-1">
-                <span>Rs. 10,000</span>
-                <span>Rs. 250,000+</span>
-              </div>
-            </div>
+            {catalogMode === 'priced' && (
+              <>
+                <div>
+                  <div className="flex justify-between text-xs font-semibold text-[#161618] mb-2">
+                    <span>Max Budget</span>
+                    <span className="tabular-nums text-[#8F6A05]">
+                      Rs. {maxPrice.toLocaleString('en-PK')}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={5000}
+                    max={250000}
+                    step={5000}
+                    value={maxPrice}
+                    onChange={(e) => setMaxPrice(Number(e.target.value))}
+                    className="w-full accent-[#161618]"
+                  />
+                  <div className="flex justify-between text-[10px] text-[#6E6E73] mt-1">
+                    <span>Rs. 5,000</span>
+                    <span>Rs. 250,000+</span>
+                  </div>
+                </div>
 
-            {/* Sort */}
-            <div>
-              <label className="block text-xs font-semibold text-[#161618] mb-2">
-                Sort By
-              </label>
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#E5E5EA] text-xs font-medium text-[#161618]"
+                <div>
+                  <label className="block text-xs font-semibold text-[#161618] mb-2">
+                    Sort By
+                  </label>
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-[#E5E5EA] text-xs font-medium text-[#161618]"
+                  >
+                    <option value="featured">Studio Recommended</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                  </select>
+                </div>
+              </>
+            )}
+
+            <div className="p-3.5 rounded-2xl bg-[#07080A] text-white space-y-2">
+              <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[#E8C868]">
+                706-SKU Original Archive
+              </div>
+              <p className="text-[11px] text-white/75 leading-relaxed">
+                Can&apos;t find a niche trim part in instant checkout? Switch to the 706 Original SKUs tab to browse every SoundMasterISB.pk item.
+              </p>
+              <button
+                onClick={() => {
+                  setCatalogMode(catalogMode === 'priced' ? 'archive' : 'priced');
+                  setArchivePage(1);
+                }}
+                className="w-full py-2 rounded-full bg-[#C99A1C] text-[#07080A] text-xs font-bold cursor-pointer"
               >
-                <option value="featured">Studio Recommended</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-              </select>
+                {catalogMode === 'priced'
+                  ? `Switch to ${ARCHIVE_DATA.items.length} Original SKUs`
+                  : `Back to ${products.length} Priced SKUs`}
+              </button>
             </div>
           </div>
         </aside>
 
-        {/* Product Grid */}
         <div className="lg:col-span-9">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs text-[#6E6E73]">
             <span>
-              Showing <strong className="text-[#161618]">{filteredProducts.length}</strong> verified upgrades
+              {catalogMode === 'priced' ? (
+                <>
+                  Showing <strong className="text-[#161618]">{filteredProducts.length}</strong>{' '}
+                  instant-checkout upgrades
+                </>
+              ) : (
+                <>
+                  Showing <strong className="text-[#161618]">{visibleArchive.length}</strong> of{' '}
+                  <strong className="text-[#161618]">{filteredArchive.length}</strong> original{' '}
+                  soundmasterisb.pk SKUs (Page {safePage}/{totalArchivePages})
+                </>
+              )}
               {garage && onlyFitMyCar ? ` for ${garage.make} ${garage.model}` : ''}
             </span>
+
             {searchQuery.trim() && (
               <button
                 onClick={onClearSearch}
@@ -280,39 +438,138 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
             )}
           </div>
 
-          {filteredProducts.length === 0 ? (
-            <div className="p-12 rounded-3xl bg-[#F5F5F7] border border-[#E5E5EA] text-center space-y-3">
-              <div className="font-display font-bold text-lg text-[#161618]">
-                No upgrades match this narrow filter combination
+          {catalogMode === 'priced' ? (
+            filteredProducts.length === 0 ? (
+              <div className="p-12 rounded-3xl bg-[#F5F5F7] border border-[#E5E5EA] text-center space-y-3">
+                <div className="font-display font-bold text-lg text-[#161618]">
+                  No priced store match — {filteredArchive.length} items found in Original 706 Archive
+                </div>
+                <p className="text-xs text-[#6E6E73]">
+                  Switch to All {ARCHIVE_DATA.items.length} Original SKUs or reset filters.
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  {filteredArchive.length > 0 && (
+                    <button
+                      onClick={() => setCatalogMode('archive')}
+                      className="px-5 py-2.5 rounded-full bg-[#C99A1C] text-[#07080A] text-xs font-bold cursor-pointer"
+                    >
+                      View {filteredArchive.length} Matches in Original Archive
+                    </button>
+                  )}
+                  <button
+                    onClick={handleResetFilters}
+                    className="px-5 py-2.5 rounded-full bg-[#161618] text-white text-xs font-semibold cursor-pointer"
+                  >
+                    Show All Upgrades
+                  </button>
+                </div>
               </div>
-              <p className="text-xs text-[#6E6E73]">
-                Try switching to All Categories or raising your budget ceiling.
-              </p>
-              <button
-                onClick={() => {
-                  onChangePillar('all');
-                  setMakeFilter('All');
-                  setMaxPrice(250000);
-                  setOnlyFitMyCar(false);
-                }}
-                className="px-5 py-2.5 rounded-full bg-[#161618] text-white text-xs font-semibold cursor-pointer"
-              >
-                Show All Verified Upgrades
-              </button>
-            </div>
+            ) : (
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
+                {filteredProducts.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    garage={garage}
+                    isCompared={compareIds.includes(product.id)}
+                    onToggleCompare={onToggleCompare}
+                    onSelect={onSelectProduct}
+                    onQuickAdd={onQuickAdd}
+                  />
+                ))}
+              </div>
+            )
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
-              {filteredProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  garage={garage}
-                  isCompared={compareIds.includes(product.id)}
-                  onToggleCompare={onToggleCompare}
-                  onSelect={onSelectProduct}
-                  onQuickAdd={onQuickAdd}
-                />
-              ))}
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
+                {visibleArchive.map((item) => {
+                  const waText = `Hi Sound Master F-10, I want live price & COD/install details for: ${item.t} (https://soundmasterisb.pk/products/${item.h})`;
+                  return (
+                    <div
+                      key={item.h}
+                      className="group bg-white rounded-2xl border border-[#E5E5EA] hover:border-[#C99A1C] hover:shadow-lg transition-all overflow-hidden flex flex-col justify-between"
+                    >
+                      <div className="relative aspect-[4/3] bg-[#F5F5F7] overflow-hidden">
+                        <StudioImage
+                          src={item.i}
+                          alt={item.t}
+                          width={500}
+                          height={375}
+                          className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-300"
+                        />
+                        <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#07080A]/85 text-white text-[10px] font-semibold">
+                          {item.m}
+                        </span>
+                        {item.pr && (
+                          <span className="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-[#C99A1C] text-[#07080A] text-[10px] font-bold tabular-nums">
+                            Rs. {item.pr.toLocaleString('en-PK')}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
+                        <div>
+                          <div className="text-[10px] font-mono-tech uppercase text-[#8F6A05] truncate">
+                            {item.s}
+                          </div>
+                          <h3 className="font-display font-bold text-xs sm:text-sm text-[#161618] line-clamp-2 mt-0.5">
+                            {item.t}
+                          </h3>
+                        </div>
+
+                        <div className="pt-2.5 border-t border-[#E5E5EA] flex items-center gap-1.5">
+                          <a
+                            href={`https://wa.me/923444555572?text=${encodeURIComponent(waText)}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="flex-1 py-2 px-3 rounded-full bg-[#128C7E] hover:bg-[#0e7569] text-white text-[11px] font-bold inline-flex items-center justify-center gap-1 transition-colors"
+                          >
+                            <MessageCircle className="w-3.5 h-3.5" />
+                            Order / Quote
+                          </a>
+                          <a
+                            href={`https://soundmasterisb.pk/products/${item.h}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="p-2 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#161618]"
+                            title="Open Original Product Page"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {totalArchivePages > 1 && (
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+                  <button
+                    disabled={safePage <= 1}
+                    onClick={() => {
+                      setArchivePage((p) => Math.max(1, p - 1));
+                      window.scrollTo({ top: 180, behavior: 'smooth' });
+                    }}
+                    className="px-4 py-2 rounded-full border border-[#E5E5EA] text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                  >
+                    ← Prev
+                  </button>
+                  <span className="px-3 text-xs font-mono-tech text-[#6E6E73]">
+                    Page {safePage} of {totalArchivePages}
+                  </span>
+                  <button
+                    disabled={safePage >= totalArchivePages}
+                    onClick={() => {
+                      setArchivePage((p) => Math.min(totalArchivePages, p + 1));
+                      window.scrollTo({ top: 180, behavior: 'smooth' });
+                    }}
+                    className="px-4 py-2 rounded-full bg-[#141416] text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                  >
+                    Next Page →
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>

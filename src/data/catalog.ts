@@ -1,4 +1,5 @@
 import { BundlePack, PillarId, Product } from '../types';
+import { ORIGINAL_PRICED_PRODUCTS } from './originalPricedProducts.js';
 
 export interface PillarMeta {
   id: Exclude<PillarId, 'all'>;
@@ -46,7 +47,7 @@ export const PILLARS: PillarMeta[] = [
   },
 ];
 
-export const PRODUCTS: Product[] = [
+export const STUDIO_PRODUCTS: Product[] = [
   {
     id: 'sm-lc200-tesla-panel',
     handle: 'toyota-land-cruiser-lc200-qled-android-panel',
@@ -1180,6 +1181,11 @@ export const PRODUCTS: Product[] = [
       },
     ],
   },
+];
+
+export const PRODUCTS: Product[] = [
+  ...STUDIO_PRODUCTS,
+  ...ORIGINAL_PRICED_PRODUCTS,
 ];
 
 export const BUNDLE_PACKS: BundlePack[] = [

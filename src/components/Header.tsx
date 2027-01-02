@@ -169,21 +169,21 @@ export const Header: React.FC<HeaderProps> = ({
 
             <button
               onClick={() => handleNav('home')}
-              className="flex items-center gap-2 text-left group cursor-pointer shrink-0"
+              className="flex items-center gap-2.5 text-left group cursor-pointer shrink-0"
             >
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#18191E] to-[#07080A] flex items-center justify-center border border-[#C99A1C]/60 shadow-sm shrink-0">
-                <svg viewBox="0 0 28 28" className="w-5 h-5 text-[#E8C868]" fill="none" stroke="currentColor" strokeWidth="1.9">
-                  <path d="M5 18L8 9L14 14L20 9L23 18H5Z" strokeLinejoin="round" />
-                  <path d="M6 22H22" strokeLinecap="round" />
-                  <path d="M14 5V8M9 6.5L10.5 8.5M19 6.5L17.5 8.5" strokeLinecap="round" opacity="0.85" />
-                </svg>
-              </div>
+              <img
+                src="/images/soundmaster-logo.webp"
+                alt="Sound Master Official Logo"
+                width={40}
+                height={40}
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover border border-[#C99A1C]/70 shadow-sm shrink-0 bg-[#0A0D18]"
+              />
               <div className="leading-none">
                 <div className="font-display font-bold tracking-tight text-[#161618] text-xs sm:text-base whitespace-nowrap">
                   SOUND MASTER
                 </div>
-                <div className="text-[9px] font-semibold tracking-wider uppercase text-[#6E6E73] hidden sm:block mt-0.5 whitespace-nowrap">
-                  Smart Cabin &amp; Precision Auto
+                <div className="text-[9px] font-semibold tracking-wider uppercase text-[#8F6A05] hidden sm:block mt-0.5 whitespace-nowrap">
+                  Adorning Your Vehicle · F-10
                 </div>
               </div>
             </button>

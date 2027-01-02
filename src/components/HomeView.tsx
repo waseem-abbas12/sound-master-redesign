@@ -633,6 +633,65 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
           ))}
         </div>
+
+        {/* Original Sound Master F-10 Visual Builds & Real Inventory Strip */}
+        <div className="mt-14 pt-10 border-t border-[#E5E5EA] space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span className="font-mono-tech text-xs font-semibold uppercase tracking-[0.16em] text-[#8F6A05]">
+                ORIGINAL SOUNDMASTERISB.PK GALLERY · @SOUNDMASTERF10
+              </span>
+              <h3 className="font-display font-bold text-xl sm:text-2xl text-[#141416] mt-1">
+                From Our Original Storefront &amp; F-10 Showcase
+              </h3>
+            </div>
+            <button
+              onClick={() => onNavigate('shop', 'all')}
+              className="px-5 py-2.5 rounded-full bg-[#141416] hover:bg-[#8F6A05] text-white text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer self-start sm:self-auto"
+            >
+              Browse All 706 Original SKUs
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              {
+                src: 'https://soundmasterisb.pk/cdn/shop/files/FB_IMG_1606068427559.jpg?v=1772117051&width=800',
+                label: 'Drive Your Way · Bi-LED Optics',
+              },
+              {
+                src: 'https://soundmasterisb.pk/cdn/shop/files/FB_IMG_1597695316143.jpg?v=1772117069&width=800',
+                label: 'Sound Master Studio Showcase',
+              },
+              {
+                src: 'https://soundmasterisb.pk/cdn/shop/files/FB_IMG_1606068459493.jpg?v=1772117085&width=800',
+                label: 'F-10 Islamabad Custom Build',
+              },
+              {
+                src: 'https://soundmasterisb.pk/cdn/shop/files/1000514534-9.jpg?v=1773465271&width=800',
+                label: 'Genuine Floor Armor & Accessories',
+              },
+            ].map((item) => (
+              <div
+                key={item.src}
+                onClick={() => onNavigate('shop', 'all')}
+                className="group relative aspect-square rounded-2xl overflow-hidden bg-[#0D0F14] border border-[#E5E5EA] cursor-pointer"
+              >
+                <StudioImage
+                  src={item.src}
+                  alt={item.label}
+                  width={600}
+                  height={600}
+                  className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
+                />
+                <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/85 via-black/40 to-transparent">
+                  <div className="text-[11px] font-semibold text-white truncate">{item.label}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
     </div>
   );

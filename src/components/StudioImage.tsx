@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 interface StudioImageProps {
   src: string;
@@ -18,13 +18,25 @@ export const StudioImage: React.FC<StudioImageProps> = ({
   height = 600,
 }) => {
   const [retries, setRetries] = useState(0);
-  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
 
-  const resolvedSrc = retries > 0 ? `${src}?r=${retries}` : src;
+  useEffect(() => {
+    setRetries(0);
+    setFailed(false);
+  }, [src]);
+
+  const fallbackSrc = '/images/product-panel-kit.webp';
+  const resolvedSrc = failed
+    ? fallbackSrc
+    : retries > 0
+      ? `${src}${src.includes('?') ? '&' : '?'}r=${retries}`
+      : src;
 
   const handleError = () => {
-    if (retries < 2) {
-      setTimeout(() => setRetries((r) => r + 1), 350 * (retries + 1));
+    if (retries < 1) {
+      setTimeout(() => setRetries((r) => r + 1), 350);
+    } else if (!failed) {
+      setFailed(true);
     }
   };
 
@@ -36,9 +48,8 @@ export const StudioImage: React.FC<StudioImageProps> = ({
       height={height}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
-      onLoad={() => setLoaded(true)}
       onError={handleError}
-      className={`transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'} ${className}`}
+      className={className}
     />
   );
 };

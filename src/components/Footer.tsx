@@ -12,10 +12,19 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 md:grid-cols-12 gap-10">
         {/* Col 1: Brand Lockup & NAP */}
         <div className="md:col-span-5 space-y-4">
-          <div>
-            <div className="font-display font-bold text-lg tracking-tight">SOUND MASTER</div>
-            <div className="text-xs text-[#E8C868] font-medium">
-              Smart Cabin, Audio &amp; Precision Auto Upgrades
+          <div className="flex items-center gap-3">
+            <img
+              src="/images/soundmaster-logo.webp"
+              alt="Sound Master Official Crest"
+              width={48}
+              height={48}
+              className="w-12 h-12 rounded-full object-cover border border-[#C99A1C]/60 bg-[#0A0D18] shrink-0"
+            />
+            <div>
+              <div className="font-display font-bold text-lg tracking-tight">SOUND MASTER</div>
+              <div className="text-xs text-[#E8C868] font-medium">
+                Adorning Your Vehicle · F-10 Markaz Islamabad
+              </div>
             </div>
           </div>
           <p className="text-xs text-white/65 leading-relaxed max-w-sm">
