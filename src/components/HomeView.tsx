@@ -29,7 +29,13 @@ import { BeforeAfterSlider } from './BeforeAfterSlider';
 import { CabinConfigurator } from './CabinConfigurator';
 import { CockpitSimulator } from './CockpitSimulator';
 import { HeroBackgroundMedia, HeroMode, HeroModeControls } from './HeroMediaStage';
-import { HotDealsSection, ShopByBrandSection } from './ShopByBrandAndDeals';
+import { InteractiveBuildShowcase } from './InteractiveBuildShowcase';
+import {
+  BestSellersShowcase,
+  HotDealsSection,
+  ShopByBrandSection,
+  ShopByCategoryStrip,
+} from './ShopByBrandAndDeals';
 import { StudioImage } from './StudioImage';
 
 interface HomeViewProps {
@@ -82,10 +88,13 @@ function getStudioStatusPKT(): { open: boolean; label: string } {
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({
+  garage,
   products,
   bundles,
   reviews,
   vehicles,
+  compareIds,
+  onToggleCompare,
   onReviewCreated,
   onSelectGarage,
   onSelectMake,
@@ -317,10 +326,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
       </section>
 
-      {/* 3. SHOP BY BRAND (16 Authentic Vector Automaker Logos) */}
+      {/* 3. SHOP BY CATEGORY (10 Flagship Studio Departments w/ Dedicated Photography) */}
+      <ShopByCategoryStrip
+        onSelectPillar={(pillar) => onNavigate('shop', pillar)}
+        onExploreAll={() => onNavigate('shop', 'all')}
+      />
+
+      {/* 4. SHOP BY BRAND (16 Authentic Vector Automaker Logos) */}
       <ShopByBrandSection onSelectMake={onSelectMake} />
 
-      {/* 4. HOT DEALS (Focused 4-Card Luxury Row + Live PKT Cutoff) */}
+      {/* 5. HOT DEALS (Focused Deal Row + Live PKT Cutoff) */}
       <HotDealsSection
         products={products}
         onSelectProduct={onSelectProduct}
@@ -328,102 +343,32 @@ export const HomeView: React.FC<HomeViewProps> = ({
         onViewAllDeals={() => onNavigate('shop', 'all')}
       />
 
-      {/* 5. THREE WORLDS BENTO (Clean Curated Upgrade Pillars) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-          <div>
-            <span className="font-mono-tech text-xs font-semibold uppercase tracking-[0.16em] text-[#8F6A05]">
-              03 / CURATED ARCHITECTURE
-            </span>
-            <h2 className="font-display font-bold text-2xl sm:text-4xl text-[#141416] tracking-tight mt-1">
-              Three Worlds of Precision Upgrade
-            </h2>
-          </div>
-          <button
-            onClick={() => onNavigate('shop', 'all')}
-            className="text-xs sm:text-sm font-semibold text-[#141416] hover:text-[#8F6A05] inline-flex items-center gap-1 cursor-pointer"
-          >
-            Browse All 14+ Flagships <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
+      {/* 6. INTERACTIVE VEHICLE BUILD HOTSPOTS (Porsche-Style Zone Explorer) */}
+      <InteractiveBuildShowcase
+        products={products}
+        onSelectProduct={onSelectProduct}
+        onQuickAdd={onQuickAdd}
+        onBookStudio={() => onNavigate('studio')}
+      />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div
-            onClick={() => onNavigate('shop', 'audio-tech')}
-            className="lg:col-span-7 group relative rounded-3xl overflow-hidden bg-[#111317] border border-[#E5E5EA] min-h-[340px] sm:min-h-[410px] cursor-pointer flex flex-col justify-end"
-          >
-            <StudioImage
-              src="/images/product-panel-kit.webp"
-              alt="Smart Cabin & Infotainment Systems"
-              width={900}
-              height={675}
-              className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#07080A]/90 via-[#07080A]/25 to-transparent" />
-            <div className="relative p-6 sm:p-8 text-white space-y-2">
-              <span className="inline-block px-2.5 py-1 rounded-full bg-[#C99A1C] text-[#07080A] text-[10px] font-bold">
-                Zero-Splice OEM Harness
-              </span>
-              <h3 className="font-display font-bold text-2xl sm:text-3xl">
-                Smart Cabin &amp; Infotainment
-              </h3>
-              <p className="text-xs sm:text-sm text-white/80 max-w-md">
-                2K QLED Android panels, Snapdragon Wireless CarPlay AI boxes &amp; 4K supercapacitor dashcams.
-              </p>
-            </div>
-          </div>
+      {/* 7. BEST SELLERS & FLAGSHIP LINEUP (Filterable Storefront Grid on Homepage) */}
+      <BestSellersShowcase
+        products={products}
+        garage={garage}
+        compareIds={compareIds}
+        onToggleCompare={onToggleCompare}
+        onSelectProduct={onSelectProduct}
+        onQuickAdd={onQuickAdd}
+        onViewAll={(pillar) => onNavigate('shop', pillar)}
+      />
 
-          <div className="lg:col-span-5 grid grid-cols-1 gap-5">
-            <div
-              onClick={() => onNavigate('shop', 'interior-protection')}
-              className="group relative rounded-3xl overflow-hidden bg-[#F5F5F7] border border-[#E5E5EA] min-h-[195px] cursor-pointer flex flex-col justify-end"
-            >
-              <StudioImage
-                src="/images/product-tpe-mats.webp"
-                alt="Precision Fit & Cabin Armor"
-                width={700}
-                height={525}
-                className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#07080A]/88 via-[#07080A]/20 to-transparent" />
-              <div className="relative p-6 text-white space-y-1">
-                <h3 className="font-display font-bold text-xl">Precision Fit &amp; Cabin Armor</h3>
-                <p className="text-xs text-white/80">
-                  Laser-scanned 3D TPE floor mats, 9D stitched liners &amp; trunk trays.
-                </p>
-              </div>
-            </div>
-
-            <div
-              onClick={() => onNavigate('shop', 'exterior-4x4')}
-              className="group relative rounded-3xl overflow-hidden bg-[#111317] border border-[#E5E5EA] min-h-[195px] cursor-pointer flex flex-col justify-end"
-            >
-              <StudioImage
-                src="/images/product-roller-shutter.webp"
-                alt="Optics, 4x4 & Overland Studio"
-                width={700}
-                height={525}
-                className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#07080A]/90 via-[#07080A]/25 to-transparent" />
-              <div className="relative p-6 text-white space-y-1">
-                <h3 className="font-display font-bold text-xl">4x4 Overland &amp; Laser Optics</h3>
-                <p className="text-xs text-white/80">
-                  Aluminum pickup roller shutters, Bi-LED projectors &amp; Legender kits.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. UNIFIED INTERACTIVE STUDIO LAB (3 Experiences in 1 Clean Tabbed Section — Zero Bloat!) */}
+      {/* 8. UNIFIED INTERACTIVE STUDIO LAB (3 Experiences in 1 Clean Tabbed Section) */}
       <section className="bg-[#07080A] text-white border-y border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#E8C868] inline-flex items-center gap-1.5">
               <Sliders className="w-3.5 h-3.5" />
-              04 / INTERACTIVE STUDIO LAB
+              06 / INTERACTIVE STUDIO LAB
             </span>
             <h2 className="font-display font-bold text-2xl sm:text-3xl tracking-tight mt-1">
               Test Every System Before You Visit F-10
@@ -465,16 +410,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
         )}
       </section>
 
-      {/* 7. DAY-ONE DELIVERY PACKS + F-10 ATELIER + REVIEWS */}
+      {/* 9. DAY-ONE DELIVERY PACKS + F-10 ISLAMABAD BAY SPOTLIGHT */}
       <section className="bg-[#F5F5F7] border-b border-[#E5E5EA] py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <span className="font-mono-tech text-xs font-semibold uppercase tracking-[0.16em] text-[#8F6A05]">
-                05 / DAY-ONE DELIVERY PACKS
+                07 / DAY-ONE DELIVERY PACKS
               </span>
               <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#141416] tracking-tight mt-1">
-                Complete Vehicle Bundles
+                Complete Vehicle &amp; Audio Bundles
               </h2>
             </div>
             <button
@@ -539,16 +484,53 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </div>
               );
             })}
+
+            {/* F-10 Islamabad Installation Bay Architectural Card (Pairs cleanly on odd count = 6 cards) */}
+            <div className="bg-[#07080A] text-white rounded-3xl border border-[#C99A1C]/40 overflow-hidden flex flex-col sm:flex-row shadow-xl">
+              <div className="sm:w-48 aspect-[4/3] sm:aspect-auto bg-[#12141A] overflow-hidden shrink-0">
+                <StudioImage
+                  src="/images/studio-f10-bay.webp"
+                  alt="Sound Master F-10 Markaz Islamabad Studio Bay"
+                  width={500}
+                  height={400}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+                <div className="space-y-1.5">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#C99A1C]/20 border border-[#C99A1C]/40 text-[#E8C868] font-mono-tech text-[10px] font-bold">
+                    SHOP 11-A · CAPITAL BUSINESS CENTER
+                  </span>
+                  <h3 className="font-display font-bold text-base sm:text-lg text-white">
+                    Book Private F-10 Installation Bay
+                  </h3>
+                  <p className="text-xs text-white/70 line-clamp-2">
+                    Torque-controlled plastic pry tools, RTA audio mic calibration &amp; pin-to-pin factory couplers in central Islamabad.
+                  </p>
+                </div>
+                <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-3">
+                  <span className="text-[11px] font-mono-tech text-emerald-400">
+                    Mon–Sat · 10:30 AM – 8:30 PM
+                  </span>
+                  <button
+                    onClick={() => onNavigate('studio')}
+                    className="px-4 py-2 rounded-full bg-[#C99A1C] hover:bg-[#e1b12c] text-[#07080A] text-xs font-bold transition-colors cursor-pointer shrink-0"
+                  >
+                    Reserve Slot →
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 8. VERIFIED DRIVER REVIEWS */}
+      {/* 10. VERIFIED DRIVER REVIEWS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <span className="font-mono-tech text-xs font-semibold uppercase tracking-[0.16em] text-[#8F6A05]">
-              06 / VERIFIED DRIVERS ACROSS PAKISTAN
+              08 / VERIFIED DRIVERS ACROSS PAKISTAN
             </span>
             <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#141416] tracking-tight mt-1">
               Real Builds. Zero Fake Urgency.

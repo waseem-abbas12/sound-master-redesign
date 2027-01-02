@@ -11,6 +11,7 @@ import { AdminDashboard } from './components/AdminDashboard';
 import { CartDrawer } from './components/CartDrawer';
 import { CodBookingModal } from './components/CodBookingModal';
 import { CompareModal } from './components/CompareModal';
+import { ConciergeWidget } from './components/ConciergeWidget';
 import { Footer } from './components/Footer';
 import { GarageModal } from './components/GarageModal';
 import { Header } from './components/Header';
@@ -569,6 +570,20 @@ export function App() {
       <StudioInvoiceModal
         invoice={activeInvoice}
         onClose={() => setActiveInvoice(null)}
+      />
+
+      {/* Non-Blocking Luxury Studio & WhatsApp Concierge Pill */}
+      <ConciergeWidget
+        garage={garage}
+        hidden={
+          cartOpen ||
+          codModalOpen ||
+          garageModalOpen ||
+          searchModalOpen ||
+          compareModalOpen ||
+          activeView === 'admin'
+        }
+        onNavigate={(view) => handleNavigate(view)}
       />
 
       {/* Slim Floating Compare Dock (Only visible when items added to Compare) */}

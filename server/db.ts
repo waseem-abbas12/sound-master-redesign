@@ -242,78 +242,78 @@ async function ensureSchemaAndSeed(db: DbAdapter): Promise<void> {
     }
   }
 
-  const pCount = await db.get<{ cnt: number | string }>('SELECT COUNT(*) as cnt FROM products');
-  if (Number(pCount?.cnt ?? 0) === 0) {
-    const now = new Date().toISOString();
-    for (const p of SEED_PRODUCTS) {
-      await db.run(
-        `INSERT INTO products (
-          id, handle, title, micro_spec, pillar, sub_category, pdp_type, brand, price, compare_at,
-          image, gallery_json, compatible_vehicles_json, spec_tier, in_stock_f10, stock_qty, is_featured,
-          badge, summary, highlights_json, specs_json, in_the_box_json, variants_json,
-          has_audio_trim_check, warranty_label, install_time, updated_at
-        ) VALUES (
-          $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
-          $11, $12, $13, $14, $15, $16, $17,
-          $18, $19, $20, $21, $22, $23,
-          $24, $25, $26, $27
-        )`,
-        [
-          p.id,
-          p.handle,
-          p.title,
-          p.microSpec,
-          p.pillar,
-          p.subCategory,
-          p.pdpType,
-          p.brand,
-          p.price,
-          p.compareAt ?? null,
-          p.image,
-          JSON.stringify(p.gallery),
-          JSON.stringify(p.compatibleVehicles),
-          p.specTier,
-          p.inStockF10 ? 1 : 0,
-          p.stockQty ?? 18,
-          p.isFeatured ? 1 : 0,
-          p.badge ?? null,
-          p.summary,
-          JSON.stringify(p.highlights),
-          JSON.stringify(p.specs),
-          JSON.stringify(p.inTheBox),
-          JSON.stringify(p.variants),
-          p.hasAudioTrimCheck ? 1 : 0,
-          p.warrantyLabel,
-          p.installTime ?? null,
-          now,
-        ]
-      );
-    }
+  const existingProducts = await db.all<{ id: string }>('SELECT id FROM products');
+  const existingProductIds = new Set(existingProducts.map((r) => r.id));
+  const now = new Date().toISOString();
+  for (const p of SEED_PRODUCTS) {
+    if (existingProductIds.has(p.id)) continue;
+    await db.run(
+      `INSERT INTO products (
+        id, handle, title, micro_spec, pillar, sub_category, pdp_type, brand, price, compare_at,
+        image, gallery_json, compatible_vehicles_json, spec_tier, in_stock_f10, stock_qty, is_featured,
+        badge, summary, highlights_json, specs_json, in_the_box_json, variants_json,
+        has_audio_trim_check, warranty_label, install_time, updated_at
+      ) VALUES (
+        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
+        $11, $12, $13, $14, $15, $16, $17,
+        $18, $19, $20, $21, $22, $23,
+        $24, $25, $26, $27
+      )`,
+      [
+        p.id,
+        p.handle,
+        p.title,
+        p.microSpec,
+        p.pillar,
+        p.subCategory,
+        p.pdpType,
+        p.brand,
+        p.price,
+        p.compareAt ?? null,
+        p.image,
+        JSON.stringify(p.gallery),
+        JSON.stringify(p.compatibleVehicles),
+        p.specTier,
+        p.inStockF10 ? 1 : 0,
+        p.stockQty ?? 18,
+        p.isFeatured ? 1 : 0,
+        p.badge ?? null,
+        p.summary,
+        JSON.stringify(p.highlights),
+        JSON.stringify(p.specs),
+        JSON.stringify(p.inTheBox),
+        JSON.stringify(p.variants),
+        p.hasAudioTrimCheck ? 1 : 0,
+        p.warrantyLabel,
+        p.installTime ?? null,
+        now,
+      ]
+    );
   }
 
-  const bCount = await db.get<{ cnt: number | string }>('SELECT COUNT(*) as cnt FROM bundles');
-  if (Number(bCount?.cnt ?? 0) === 0) {
-    for (const b of SEED_BUNDLES) {
-      await db.run(
-        `INSERT INTO bundles (
-          id, name, tagline, target_audience, vehicle_tag, included_items_json,
-          bundle_price, individual_price, image, pillar, compatible_vehicles_json
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
-        [
-          b.id,
-          b.name,
-          b.tagline,
-          b.targetAudience,
-          b.vehicleTag,
-          JSON.stringify(b.includedItems),
-          b.bundlePrice,
-          b.individualPrice,
-          b.image,
-          b.pillar,
-          JSON.stringify(b.compatibleVehicles),
-        ]
-      );
-    }
+  const existingBundles = await db.all<{ id: string }>('SELECT id FROM bundles');
+  const existingBundleIds = new Set(existingBundles.map((r) => r.id));
+  for (const b of SEED_BUNDLES) {
+    if (existingBundleIds.has(b.id)) continue;
+    await db.run(
+      `INSERT INTO bundles (
+        id, name, tagline, target_audience, vehicle_tag, included_items_json,
+        bundle_price, individual_price, image, pillar, compatible_vehicles_json
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+      [
+        b.id,
+        b.name,
+        b.tagline,
+        b.targetAudience,
+        b.vehicleTag,
+        JSON.stringify(b.includedItems),
+        b.bundlePrice,
+        b.individualPrice,
+        b.image,
+        b.pillar,
+        JSON.stringify(b.compatibleVehicles),
+      ]
+    );
   }
 
   const rCount = await db.get<{ cnt: number | string }>('SELECT COUNT(*) as cnt FROM reviews');

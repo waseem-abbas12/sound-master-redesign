@@ -3,13 +3,15 @@ import {
   ArrowRight,
   Clock,
   Flame,
+  Layers,
   Plus,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
-import { PillarId, Product } from '../types';
+import { GarageSelection, PillarId, Product } from '../types';
 import { calcDiscountPct, formatPKR } from '../utils/format';
 import { BrandEmblem } from './BrandEmblems';
+import { ProductCard } from './ProductCard';
 import { StudioImage } from './StudioImage';
 
 const SHOP_BY_BRANDS = [
@@ -34,55 +36,78 @@ const SHOP_BY_BRANDS = [
 const CATEGORY_TILES: {
   title: string;
   subtitle: string;
+  skuBadge: string;
   image: string;
   pillar: PillarId;
 }[] = [
   {
-    title: 'Android Panels',
-    subtitle: '2K QLED · Zero-Splice',
+    title: 'DSP & Component Audio',
+    subtitle: '8-Ch DSP · Carbon Cones',
+    skuBadge: 'Audio Lab',
+    image: '/images/product-dsp-audio.webp',
+    pillar: 'audio-tech',
+  },
+  {
+    title: 'Subwoofers & Deadening',
+    subtitle: 'Under-Seat 10" · Butyl',
+    skuBadge: 'Deep Bass',
+    image: '/images/product-subwoofer.webp',
+    pillar: 'audio-tech',
+  },
+  {
+    title: 'Android QLED Panels',
+    subtitle: '2K IPS · Zero-Splice',
+    skuBadge: 'OEM Coupler',
     image: '/images/product-panel-kit.webp',
     pillar: 'audio-tech',
   },
   {
     title: 'CarPlay AI Boxes',
     subtitle: 'Snapdragon · EV Safe',
+    skuBadge: 'USB Plug & Play',
     image: '/images/product-carplay-aibox.webp',
     pillar: 'audio-tech',
   },
   {
-    title: '3D TPE Mats',
-    subtitle: 'Odorless · Waterproof',
+    title: '3D TPE Cabin Mats',
+    subtitle: 'Laser Scan · Waterproof',
+    skuBadge: 'RHD Custom',
     image: '/images/product-tpe-mats.webp',
     pillar: 'interior-protection',
   },
   {
-    title: '9D Luxury Mats',
-    subtitle: 'Diamond Stitched PU',
+    title: '9D Diamond Floor Mats',
+    subtitle: 'Quilted Luxury PU',
+    skuBadge: 'Full Wrap',
     image: '/images/product-9d-mats.webp',
     pillar: 'interior-protection',
   },
   {
-    title: '4K Dashcams',
-    subtitle: 'OBD Non-Cut Parking',
-    image: '/images/product-dashcam-aibox.webp',
-    pillar: 'audio-tech',
+    title: 'Key Shells & 9H Glass',
+    subtitle: 'Alcantara · Matte Guard',
+    skuBadge: 'Day-1 Gear',
+    image: '/images/product-key-accessories.webp',
+    pillar: 'interior-protection',
   },
   {
-    title: 'Bi-LED & Ambient',
+    title: 'Bi-LED & Ambient Kits',
     subtitle: 'Laser Cutoff · 64 Colors',
+    skuBadge: 'CAN-Bus Free',
     image: '/images/product-lighting-4x4.webp',
     pillar: 'lighting-electrical',
   },
   {
-    title: '4x4 & Body Kits',
-    subtitle: 'Shutters · Legender',
-    image: '/images/product-roller-shutter.webp',
+    title: 'Body Kits & 4x4 Armor',
+    subtitle: 'Carbon Splitters · Shutters',
+    skuBadge: 'Overland',
+    image: '/images/product-bodykit-spoiler.webp',
     pillar: 'exterior-4x4',
   },
   {
-    title: 'Car Care & Tools',
-    subtitle: 'Turbo Dryers · Ceramic',
-    image: '/images/product-blower-care.webp',
+    title: 'Car Care & Inflators',
+    subtitle: 'SiO2 Ceramic · Dual Pump',
+    skuBadge: 'Detailing',
+    image: '/images/product-car-care-pro.webp',
     pillar: 'car-care-tools',
   },
 ];
@@ -100,7 +125,7 @@ function getCutoffCountdownPKT(): string {
     const m = Number(parts.find((p) => p.type === 'minute')?.value || 0);
     const s = Number(parts.find((p) => p.type === 'second')?.value || 0);
     const nowSec = h * 3600 + m * 60 + s;
-    const cutoffSec = 17 * 3600; // 5:00 PM PKT dispatch cutoff
+    const cutoffSec = 17 * 3600;
     const diff = nowSec < cutoffSec ? cutoffSec - nowSec : 24 * 3600 - nowSec + cutoffSec;
     const dh = String(Math.floor(diff / 3600)).padStart(2, '0');
     const dm = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
@@ -110,6 +135,67 @@ function getCutoffCountdownPKT(): string {
     return '04h : 30m : 00s';
   }
 }
+
+export const ShopByCategoryStrip: React.FC<{
+  onSelectPillar: (pillar: PillarId) => void;
+  onExploreAll: () => void;
+}> = ({ onSelectPillar, onExploreAll }) => {
+  return (
+    <section className="bg-white border-b border-[#E5E5EA] py-14">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span className="font-mono-tech text-xs font-semibold uppercase tracking-[0.18em] text-[#8F6A05] inline-flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5" />
+              01 / SHOP BY CATEGORY
+            </span>
+            <h2 className="font-display font-bold text-2xl sm:text-4xl text-[#141416] tracking-tight mt-1">
+              Every Studio Department
+            </h2>
+          </div>
+          <button
+            onClick={onExploreAll}
+            className="text-xs sm:text-sm font-semibold text-[#141416] hover:text-[#8F6A05] inline-flex items-center gap-1 cursor-pointer self-start sm:self-auto"
+          >
+            Browse Full Catalog <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+          {CATEGORY_TILES.map((cat) => (
+            <button
+              key={cat.title}
+              onClick={() => onSelectPillar(cat.pillar)}
+              className="group relative rounded-2xl bg-[#0D0F14] border border-[#E5E5EA] hover:border-[#C99A1C] shadow-[0_8px_24px_-14px_rgba(0,0,0,0.22)] hover:shadow-[0_18px_36px_-14px_rgba(0,0,0,0.4)] hover:-translate-y-1 overflow-hidden text-left transition-all duration-300 cursor-pointer flex flex-col"
+            >
+              <div className="relative aspect-[16/10] w-full bg-[#151820] overflow-hidden">
+                <StudioImage
+                  src={cat.image}
+                  alt={cat.title}
+                  width={480}
+                  height={300}
+                  className="w-full h-full object-cover group-hover:scale-[1.06] transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0D0F14] via-transparent to-transparent" />
+                <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/75 backdrop-blur-md border border-white/15 font-mono-tech text-[9px] text-[#E8C868]">
+                  {cat.skuBadge}
+                </span>
+              </div>
+              <div className="p-3.5 text-white">
+                <div className="font-display font-bold text-xs sm:text-sm group-hover:text-[#E8C868] transition-colors truncate">
+                  {cat.title}
+                </div>
+                <div className="text-[11px] text-white/60 truncate mt-0.5">
+                  {cat.subtitle}
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
 
 export const ShopByBrandSection: React.FC<{
   onSelectMake: (make: string) => void;
@@ -122,14 +208,14 @@ export const ShopByBrandSection: React.FC<{
   }, [group]);
 
   return (
-    <section className="relative bg-gradient-to-b from-white via-[#FAFAFC] to-white py-16 border-b border-[#E5E5EA]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
+    <section className="relative bg-[#F5F5F7] py-14 border-b border-[#E5E5EA]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-7">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div>
             <span className="font-mono-tech text-xs font-semibold uppercase tracking-[0.18em] text-[#8F6A05]">
-              01 / OEM MARQUE SHOWROOM
+              02 / OEM MARQUE SHOWROOM
             </span>
-            <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#141416] tracking-tight mt-1">
+            <h2 className="font-display font-bold text-2xl sm:text-4xl text-[#141416] tracking-tight mt-1">
               Shop by Car Brand
             </h2>
             <p className="text-xs sm:text-sm text-[#6E6E73] mt-1">
@@ -159,17 +245,16 @@ export const ShopByBrandSection: React.FC<{
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
           {visibleBrands.map((b) => (
             <button
               key={b.make}
               onClick={() => onSelectMake(b.make)}
-              className="group relative p-4 rounded-2xl bg-white hover:bg-[#07080A] border border-[#E5E5EA] hover:border-[#C99A1C] shadow-[0_4px_20px_-10px_rgba(0,0,0,0.08)] hover:shadow-[0_18px_36px_-12px_rgba(0,0,0,0.35)] hover:-translate-y-1 text-left transition-all duration-300 cursor-pointer flex flex-col justify-between gap-3.5 overflow-hidden"
+              className="group relative p-3.5 rounded-2xl bg-white hover:bg-[#07080A] border border-[#E5E5EA] hover:border-[#C99A1C] shadow-[0_4px_18px_-10px_rgba(0,0,0,0.08)] hover:shadow-[0_18px_36px_-12px_rgba(0,0,0,0.35)] hover:-translate-y-1 text-left transition-all duration-300 cursor-pointer flex flex-col justify-between gap-3 overflow-hidden"
             >
-              {/* Subtle top metallic highlight */}
               <div className="flex items-center justify-between">
-                <div className="h-11 flex items-center text-[#141416] group-hover:text-[#E8C868] transition-colors">
-                  <BrandEmblem make={b.make} className="w-11 h-9" />
+                <div className="h-10 flex items-center text-[#141416] group-hover:text-[#E8C868] transition-colors">
+                  <BrandEmblem make={b.make} className="w-10 h-8" />
                 </div>
                 <ArrowRight className="w-3.5 h-3.5 text-[#6E6E73]/60 group-hover:text-[#E8C868] group-hover:translate-x-0.5 transition-all" />
               </div>
@@ -196,7 +281,7 @@ export const HotDealsSection: React.FC<{
   onQuickAdd: (p: Product) => void;
   onViewAllDeals: () => void;
 }> = ({ products, onSelectProduct, onQuickAdd, onViewAllDeals }) => {
-  const [dealTab, setDealTab] = useState<'all' | 'tech' | 'fitment'>('all');
+  const [dealTab, setDealTab] = useState<'all' | 'audio' | 'tech' | 'fitment'>('all');
   const [countdown, setCountdown] = useState(getCutoffCountdownPKT);
 
   useEffect(() => {
@@ -206,16 +291,21 @@ export const HotDealsSection: React.FC<{
 
   const hotDeals = useMemo(() => {
     const discounted = products.filter((p) => p.compareAt && p.compareAt > p.price);
-    if (dealTab === 'all') return discounted.slice(0, 6);
-    return discounted.filter((p) => p.pdpType === dealTab).slice(0, 6);
+    if (dealTab === 'audio') {
+      return discounted
+        .filter((p) => p.brand === 'Sound Master Audio' || p.subCategory.includes('DSP') || p.subCategory.includes('Subwoofer'))
+        .slice(0, 6);
+    }
+    if (dealTab === 'tech') return discounted.filter((p) => p.pdpType === 'tech').slice(0, 6);
+    if (dealTab === 'fitment') return discounted.filter((p) => p.pdpType === 'fitment').slice(0, 6);
+    return discounted.slice(0, 6);
   }, [products, dealTab]);
 
   return (
     <section
       id="hot-deals-section"
-      className="relative bg-[#07080A] text-white py-16 lg:py-20 border-b border-white/10 overflow-hidden"
+      className="relative bg-[#07080A] text-white py-16 border-b border-white/10 overflow-hidden"
     >
-      {/* Subtle Ambient Gold Spotlight */}
       <div
         className="absolute inset-x-0 top-0 h-80 pointer-events-none"
         style={{
@@ -230,7 +320,7 @@ export const HotDealsSection: React.FC<{
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D92D20]/20 border border-[#D92D20]/50 text-[#FCA5A5] font-mono-tech text-[11px] font-semibold">
                 <Flame className="w-3.5 h-3.5 text-[#F87171]" />
-                02 / STUDIO HOT DEALS
+                03 / STUDIO FLASH DEALS
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-[#C99A1C]/40 font-mono-tech text-[11px] text-[#E8C868] tabular-nums">
                 <Clock className="w-3.5 h-3.5" />
@@ -250,9 +340,10 @@ export const HotDealsSection: React.FC<{
 
           <div className="flex flex-wrap items-center gap-2">
             {[
-              { id: 'all', label: 'All Hot Deals' },
-              { id: 'tech', label: 'QLED, AI Boxes & LEDs' },
-              { id: 'fitment', label: 'TPE & 9D Mats' },
+              { id: 'all', label: 'All Deals' },
+              { id: 'audio', label: 'DSP & Audio' },
+              { id: 'tech', label: 'QLED & AI Boxes' },
+              { id: 'fitment', label: 'Mats, Aero & Care' },
             ].map((t) => (
               <button
                 key={t.id}
@@ -348,49 +439,122 @@ export const HotDealsSection: React.FC<{
   );
 };
 
-export const ShopByCategoryStrip: React.FC<{
-  onSelectPillar: (pillar: PillarId) => void;
-}> = ({ onSelectPillar }) => {
-  return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 pb-4">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <span className="font-mono-tech text-xs font-semibold uppercase tracking-[0.16em] text-[#0F766E] inline-flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5" />
-            03 / SHOP BY CATEGORY
-          </span>
-          <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#141416] tracking-tight mt-1">
-            Explore Every Upgrade Category
-          </h2>
-        </div>
-      </div>
+export const BestSellersShowcase: React.FC<{
+  products: Product[];
+  garage: GarageSelection | null;
+  compareIds: string[];
+  onToggleCompare: (p: Product) => void;
+  onSelectProduct: (p: Product) => void;
+  onQuickAdd: (p: Product) => void;
+  onViewAll: (pillar: PillarId) => void;
+}> = ({
+  products,
+  garage,
+  compareIds,
+  onToggleCompare,
+  onSelectProduct,
+  onQuickAdd,
+  onViewAll,
+}) => {
+  const [catTab, setCatTab] = useState<'featured' | 'audio' | 'interior' | 'exterior' | 'care'>('featured');
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-        {CATEGORY_TILES.map((cat) => (
+  const filtered = useMemo(() => {
+    if (catTab === 'audio') {
+      return products.filter(
+        (p) =>
+          p.brand === 'Sound Master Audio' ||
+          p.subCategory.includes('DSP') ||
+          p.subCategory.includes('Speaker') ||
+          p.subCategory.includes('Subwoofer') ||
+          p.subCategory.includes('Android') ||
+          p.subCategory.includes('CarPlay')
+      ).slice(0, 8);
+    }
+    if (catTab === 'interior') {
+      return products.filter((p) => p.pillar === 'interior-protection').slice(0, 8);
+    }
+    if (catTab === 'exterior') {
+      return products
+        .filter((p) => p.pillar === 'exterior-4x4' || p.pillar === 'lighting-electrical')
+        .slice(0, 8);
+    }
+    if (catTab === 'care') {
+      return products.filter((p) => p.pillar === 'car-care-tools' || p.subCategory.includes('Key')).slice(0, 8);
+    }
+    return products.filter((p) => p.isFeatured).slice(0, 8);
+  }, [products, catTab]);
+
+  const activePillarMap: Record<typeof catTab, PillarId> = {
+    featured: 'all',
+    audio: 'audio-tech',
+    interior: 'interior-protection',
+    exterior: 'exterior-4x4',
+    care: 'car-care-tools',
+  };
+
+  return (
+    <section className="bg-white py-16 border-b border-[#E5E5EA]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+          <div>
+            <span className="font-mono-tech text-xs font-semibold uppercase tracking-[0.18em] text-[#8F6A05] inline-flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5" />
+              05 / BEST SELLERS &amp; FLAGSHIP LINEUP
+            </span>
+            <h2 className="font-display font-bold text-2xl sm:text-4xl text-[#141416] tracking-tight mt-1">
+              Most Requested F-10 &amp; COD Upgrades
+            </h2>
+            <p className="text-xs sm:text-sm text-[#6E6E73] mt-1">
+              {products.length} verified studio products — filter live by Car Audio, Infotainment, Mats &amp; Key Gear, or 4x4 Optics.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[
+              { id: 'featured', label: 'Best Sellers' },
+              { id: 'audio', label: 'Audio, DSP & QLED' },
+              { id: 'interior', label: 'Mats, Glass & Keys' },
+              { id: 'exterior', label: 'Bi-LED & Body Kits' },
+              { id: 'care', label: 'Car Care & Tools' },
+            ].map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setCatTab(t.id as typeof catTab)}
+                className={`px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-all border ${
+                  catTab === t.id
+                    ? 'bg-[#141416] text-white border-[#141416]'
+                    : 'bg-[#F5F5F7] text-[#141416] border-[#E5E5EA] hover:border-[#141416]'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {filtered.map((p) => (
+            <ProductCard
+              key={p.id}
+              product={p}
+              garage={garage}
+              isCompared={compareIds.includes(p.id)}
+              onToggleCompare={onToggleCompare}
+              onSelect={onSelectProduct}
+              onQuickAdd={onQuickAdd}
+            />
+          ))}
+        </div>
+
+        <div className="flex justify-center pt-2">
           <button
-            key={cat.title}
-            onClick={() => onSelectPillar(cat.pillar)}
-            className="group rounded-2xl bg-[#F5F5F7] hover:bg-white border border-[#E5E5EA] hover:border-[#C99A1C] hover:shadow-lg hover:-translate-y-0.5 overflow-hidden text-left transition-all cursor-pointer flex flex-col"
+            onClick={() => onViewAll(activePillarMap[catTab])}
+            className="px-7 py-3 rounded-full bg-[#141416] hover:bg-[#8F6A05] text-white font-display font-bold text-xs sm:text-sm inline-flex items-center gap-2 transition-colors cursor-pointer shadow-md"
           >
-            <div className="aspect-[4/3] w-full bg-[#EAEAEF] overflow-hidden">
-              <StudioImage
-                src={cat.image}
-                alt={cat.title}
-                width={320}
-                height={240}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-              />
-            </div>
-            <div className="p-2.5">
-              <div className="font-display font-bold text-xs text-[#141416] truncate">
-                {cat.title}
-              </div>
-              <div className="text-[10px] text-[#6E6E73] truncate mt-0.5">
-                {cat.subtitle}
-              </div>
-            </div>
+            View All {products.length} Verified Upgrades in Studio Catalog
+            <ArrowRight className="w-4 h-4" />
           </button>
-        ))}
+        </div>
       </div>
     </section>
   );
