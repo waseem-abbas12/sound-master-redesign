@@ -200,6 +200,7 @@ export const PRODUCTS: Product[] = [
     pdpType: 'fitment',
     brand: 'TXR Precision Fit',
     price: 16500,
+    compareAt: 19000,
     image: '/images/product-tpe-mats.webp',
     gallery: ['/images/product-tpe-mats.webp'],
     compatibleVehicles: ['haval-h6-21-24', 'haval-h6-25-27'],
@@ -400,6 +401,7 @@ export const PRODUCTS: Product[] = [
     pdpType: 'tech',
     brand: 'Onkyo / Sound Master',
     price: 41000,
+    compareAt: 46500,
     image: '/images/product-dashcam-aibox.webp',
     gallery: ['/images/product-dashcam-aibox.webp', '/images/studio-f10-bay.webp'],
     compatibleVehicles: 'universal',
@@ -514,6 +516,7 @@ export const PRODUCTS: Product[] = [
     pdpType: 'tech',
     brand: 'LX-LIGHT / Sound Master',
     price: 34500,
+    compareAt: 39000,
     image: '/images/product-lighting-4x4.webp',
     gallery: ['/images/product-lighting-4x4.webp', '/images/studio-f10-bay.webp'],
     compatibleVehicles: [

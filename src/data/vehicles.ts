@@ -1,6 +1,8 @@
 import { VehicleOption } from '../types';
 
 export const VEHICLE_MAKES = [
+  'Audi',
+  'BMW',
   'BYD',
   'Changan',
   'Chery',
@@ -12,7 +14,9 @@ export const VEHICLE_MAKES = [
   'JAC',
   'Jetour',
   'Kia',
+  'Mercedes',
   'MG',
+  'Nissan',
   'Suzuki',
   'Toyota',
 ] as const;
@@ -278,5 +282,41 @@ export const VEHICLES: VehicleOption[] = [
     years: '2022–2026',
     segment: 'Hybrid SUV',
     trims: ['1.6T / PHEV'],
+  },
+  {
+    id: 'nissan-note-20-26',
+    make: 'Nissan',
+    model: 'Note / Dayz / Kicks',
+    generation: 'e-Power JDM Imports (2019–2026)',
+    years: '2019–2026',
+    segment: 'Hatchback',
+    trims: ['e-Power / Medalist (360° Cam)'],
+  },
+  {
+    id: 'audi-etron-21-26',
+    make: 'Audi',
+    model: 'e-tron / A4 / Q7',
+    generation: 'MMI / Virtual Cockpit (2019–2026)',
+    years: '2019–2026',
+    segment: 'NEV / EV',
+    trims: ['e-tron 50/55 Quattro', 'A4 / A6 / Q7'],
+  },
+  {
+    id: 'bmw-3-x5-19-26',
+    make: 'BMW',
+    model: '3 Series / X5',
+    generation: 'iDrive 7 / 8 (2019–2026)',
+    years: '2019–2026',
+    segment: 'Sedan',
+    trims: ['320i / 330i / X5 xDrive'],
+  },
+  {
+    id: 'mercedes-c-e-19-26',
+    make: 'Mercedes',
+    model: 'C-Class / E-Class',
+    generation: 'W205 / W206 / W213 (2018–2026)',
+    years: '2018–2026',
+    segment: 'Sedan',
+    trims: ['C180 / C200 / E200 AMG Line'],
   },
 ];

@@ -350,6 +350,33 @@ export function App() {
     setCartOpen(true);
   };
 
+  const handleJumpHotDeals = () => {
+    setActiveView('home');
+    pushPath('/');
+    setTimeout(() => {
+      const el = document.getElementById('hot-deals-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 80);
+  };
+
+  const handleSelectMakeFromBrandGrid = (make: string) => {
+    const match = vehicles.find((v) => v.make === make);
+    if (match) {
+      setGarage({
+        vehicleId: match.id,
+        make: match.make,
+        model: match.model,
+        generation: match.generation,
+        trim: match.trims[0],
+      });
+      showToast(`Brand selected: ${match.make} (${match.model})`);
+    }
+    setActiveView('shop');
+    setActivePillar('all');
+    pushPath('/shop');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleToggleCompare = (product: Product) => {
     setCompareIds((prev) => {
       if (prev.includes(product.id)) return prev.filter((id) => id !== product.id);
@@ -386,6 +413,7 @@ export function App() {
         onSelectProduct={handleSelectProduct}
         onSelectVehicleById={handleSelectVehicleById}
         onNavigate={handleNavigate}
+        onJumpHotDeals={handleJumpHotDeals}
         onOpenGarage={() => setGarageModalOpen(true)}
         onOpenSearch={() => setSearchModalOpen(true)}
         onOpenCart={() => setCartOpen(true)}
@@ -406,6 +434,7 @@ export function App() {
               setGarage(g);
               showToast(`Locked fitment: ${g.make} ${g.model}`);
             }}
+            onSelectMake={handleSelectMakeFromBrandGrid}
             onNavigate={handleNavigate}
             onOpenGarage={() => setGarageModalOpen(true)}
             onSelectProduct={handleSelectProduct}

@@ -4,6 +4,7 @@ import {
   Car,
   CheckCircle2,
   ChevronDown,
+  Flame,
   MapPin,
   Menu,
   Search,
@@ -26,6 +27,7 @@ interface HeaderProps {
   onSelectProduct: (product: Product) => void;
   onSelectVehicleById: (vehicleId: string) => void;
   onNavigate: (view: PageView, pillar?: PillarId) => void;
+  onJumpHotDeals: () => void;
   onOpenGarage: () => void;
   onOpenSearch: () => void;
   onOpenCart: () => void;
@@ -45,6 +47,7 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectProduct,
   onSelectVehicleById,
   onNavigate,
+  onJumpHotDeals,
   onOpenGarage,
   onOpenSearch,
   onOpenCart,
@@ -198,8 +201,15 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Center: Clean Single-Line Navigation */}
           <nav className="hidden xl:flex items-center gap-0.5 shrink-0">
             <button
+              onClick={onJumpHotDeals}
+              className="px-2 py-1.5 rounded-lg text-[12.5px] font-semibold whitespace-nowrap transition-colors cursor-pointer inline-flex items-center gap-1 text-[#D92D20] hover:bg-red-50"
+            >
+              <Flame className="w-3.5 h-3.5 shrink-0" />
+              Hot Deals
+            </button>
+            <button
               onClick={() => handleNav('shop', 'all')}
-              className={`px-2.5 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
+              className={`px-2 py-1.5 rounded-lg text-[12.5px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
                 activeView === 'shop' && activePillar === 'all'
                   ? 'bg-[#F5F5F7] text-[#161618]'
                   : 'text-[#6E6E73] hover:text-[#161618] hover:bg-[#F5F5F7]/60'
@@ -215,7 +225,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   key={item.label}
                   onClick={() => handleNav(item.view, item.pillar)}
-                  className={`px-2.5 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap transition-colors cursor-pointer inline-flex items-center gap-1 ${
+                  className={`px-2 py-1.5 rounded-lg text-[12.5px] font-medium whitespace-nowrap transition-colors cursor-pointer inline-flex items-center gap-1 ${
                     isActive
                       ? 'bg-[#161618] text-white'
                       : item.highlight
@@ -500,6 +510,16 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
 
               <div className="mt-4 space-y-1">
+                <button
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onJumpHotDeals();
+                  }}
+                  className="w-full text-left px-3 py-2.5 rounded-xl font-semibold text-sm text-[#D92D20] bg-red-50/60 hover:bg-red-50 flex items-center gap-2 cursor-pointer"
+                >
+                  <Flame className="w-4 h-4" />
+                  Hot Deals
+                </button>
                 <button
                   onClick={() => handleNav('home')}
                   className="w-full text-left px-3 py-2.5 rounded-xl font-medium text-sm text-[#161618] hover:bg-[#F5F5F7] cursor-pointer"

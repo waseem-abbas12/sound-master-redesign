@@ -29,6 +29,11 @@ import { BeforeAfterSlider } from './BeforeAfterSlider';
 import { CabinConfigurator } from './CabinConfigurator';
 import { CockpitSimulator } from './CockpitSimulator';
 import { ProductCard } from './ProductCard';
+import {
+  HotDealsSection,
+  ShopByBrandSection,
+  ShopByCategoryStrip,
+} from './ShopByBrandAndDeals';
 import { StudioImage } from './StudioImage';
 
 interface HomeViewProps {
@@ -41,6 +46,7 @@ interface HomeViewProps {
   onToggleCompare: (product: Product) => void;
   onReviewCreated: () => void;
   onSelectGarage: (selection: GarageSelection) => void;
+  onSelectMake: (make: string) => void;
   onNavigate: (view: PageView, pillar?: PillarId) => void;
   onOpenGarage: () => void;
   onSelectProduct: (product: Product) => void;
@@ -123,6 +129,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onToggleCompare,
   onReviewCreated,
   onSelectGarage,
+  onSelectMake,
   onNavigate,
   onOpenGarage,
   onSelectProduct,
@@ -395,6 +402,20 @@ export const HomeView: React.FC<HomeViewProps> = ({
           })}
         </div>
       </section>
+
+      {/* 2B. SHOP BY BRAND (All 16+ Sound Master Brands Grid) */}
+      <ShopByBrandSection onSelectMake={onSelectMake} />
+
+      {/* 2C. HOT DEALS (Genuine Studio Offers + Real Stock + PKT Cutoff) */}
+      <HotDealsSection
+        products={products}
+        onSelectProduct={onSelectProduct}
+        onQuickAdd={onQuickAdd}
+        onViewAllDeals={() => onNavigate('shop', 'all')}
+      />
+
+      {/* 2D. SHOP BY CATEGORY (8 Visual Tiles) */}
+      <ShopByCategoryStrip onSelectPillar={(pillar) => onNavigate('shop', pillar)} />
 
       {/* 3. ASYMMETRIC APPLE KEYNOTE BENTO — THREE WORLDS OF PRECISION */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
