@@ -166,21 +166,22 @@ export const InteractiveBuildShowcase: React.FC<{
         {/* 7/5 Interactive Stage + Live Zone Inspector */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Interactive Car Studio Canvas */}
-          <div className="lg:col-span-7 relative rounded-3xl overflow-hidden border border-white/15 bg-[#0D0F14] min-h-[300px] sm:min-h-[430px] shadow-2xl group">
-            <StudioImage
-              src="/images/hero-garage-hotspot.webp"
-              alt="Sound Master Studio Crossover Interactive Upgrade Map"
-              width={1280}
-              height={720}
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#07080A]/85 via-transparent to-[#07080A]/25 pointer-events-none" />
+          <div className="lg:col-span-7 flex flex-col gap-3">
+            <div className="relative rounded-3xl overflow-hidden border border-white/15 bg-[#0D0F14] aspect-[16/10] sm:aspect-[16/9] lg:aspect-auto lg:min-h-[450px] shadow-2xl group flex-1">
+              <StudioImage
+                src="/images/hero-garage-hotspot.webp"
+                alt="Sound Master Studio Crossover Interactive Upgrade Map"
+                width={1280}
+                height={720}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#07080A]/85 via-transparent to-[#07080A]/25 pointer-events-none" />
 
-            {/* Top Left Studio Telemetry Pill */}
-            <div className="absolute top-4 left-4 px-3 py-1.5 rounded-full bg-black/70 backdrop-blur-md border border-white/15 font-mono-tech text-[10px] text-[#E8C868] flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              F-10 STUDIO SPEC BUILD · TAP HOTSPOTS
-            </div>
+              {/* Top Left Studio Telemetry Pill */}
+              <div className="absolute top-3 left-3 sm:top-4 sm:left-4 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-black/70 backdrop-blur-md border border-white/15 font-mono-tech text-[9px] sm:text-[10px] text-[#E8C868] flex items-center gap-1.5 sm:gap-2 max-w-[85%]">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                <span className="truncate">F-10 STUDIO SPEC · TAP HOTSPOTS</span>
+              </div>
 
             {/* Interactive Pulsing Gold Hotspot Pins */}
             {visibleHotspots.map((spot) => {
@@ -220,16 +221,33 @@ export const InteractiveBuildShowcase: React.FC<{
               );
             })}
 
-            {/* Bottom Quick Zone Strip (Mobile Friendly Fallback) */}
-            <div className="absolute inset-x-3 bottom-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            {/* Bottom Quick Zone Strip (Clean Bar below Car on Mobile; Overlay on Tablet/Desktop) */}
+              <div className="hidden sm:flex absolute inset-x-3 bottom-3 items-center gap-1.5 overflow-x-auto no-scrollbar">
+                {VEHICLE_HOTSPOTS.map((spot) => (
+                  <button
+                    key={spot.id}
+                    onClick={() => setActivePinId(spot.id)}
+                    className={`px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap backdrop-blur-md transition-colors cursor-pointer ${
+                      activePinId === spot.id
+                        ? 'bg-[#C99A1C] text-[#07080A] font-bold'
+                        : 'bg-black/65 text-white/80 border border-white/15 hover:bg-black/85'
+                    }`}
+                  >
+                    {spot.zoneTag}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="sm:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
               {VEHICLE_HOTSPOTS.map((spot) => (
                 <button
                   key={spot.id}
                   onClick={() => setActivePinId(spot.id)}
-                  className={`px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap backdrop-blur-md transition-colors cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
                     activePinId === spot.id
                       ? 'bg-[#C99A1C] text-[#07080A] font-bold'
-                      : 'bg-black/65 text-white/80 border border-white/15 hover:bg-black/85'
+                      : 'bg-white/[0.06] text-white/80 border border-white/15'
                   }`}
                 >
                   {spot.zoneTag}

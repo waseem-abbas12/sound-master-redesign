@@ -179,7 +179,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   return (
     <div className="bg-white">
       {/* 1. FULL-BLEED CINEMA HERO (Photo · Motion Reel · Interactive 3D QLED Stage) */}
-      <section className="relative bg-[#07080A] text-white overflow-hidden min-h-[540px] lg:min-h-[600px] flex flex-col justify-between">
+      <section className="relative bg-[#07080A] text-white overflow-hidden min-h-[540px] sm:min-h-[580px] lg:min-h-[620px] flex flex-col justify-between">
         <div className="absolute inset-0">
           <HeroBackgroundMedia
             mode={heroMode}
@@ -188,23 +188,23 @@ export const HomeView: React.FC<HomeViewProps> = ({
             reelPlaying={reelPlaying}
             sceneIdx={sceneIdx}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#07080A]/92 via-[#07080A]/55 to-transparent pointer-events-none" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#07080A] via-transparent to-[#07080A]/25 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#07080A] via-[#07080A]/65 to-[#07080A]/35 lg:bg-gradient-to-r lg:from-[#07080A]/92 lg:via-[#07080A]/55 lg:to-transparent pointer-events-none" />
+          <div className="hidden lg:block absolute inset-0 bg-gradient-to-t from-[#07080A] via-transparent to-[#07080A]/25 pointer-events-none" />
         </div>
 
-        <div className="relative max-w-7xl mx-auto w-full px-4 sm:px-6 pt-14 sm:pt-20 pb-8 space-y-10">
+        <div className="relative max-w-7xl mx-auto w-full px-4 sm:px-6 pt-10 sm:pt-16 lg:pt-20 pb-6 sm:pb-8 space-y-8 sm:space-y-10">
           {/* Editorial Headline (Clean Contrast, Zero Box Obstruction) */}
-          <div className="max-w-xl space-y-5">
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-[#C99A1C]/40 font-mono-tech text-[11px] text-[#E8C868]">
+          <div className="max-w-xl space-y-4 sm:space-y-5">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-[#C99A1C]/40 font-mono-tech text-[10px] sm:text-[11px] text-[#E8C868] max-w-full">
               <span
-                className={`w-2 h-2 rounded-full ${
+                className={`w-2 h-2 rounded-full shrink-0 ${
                   studioStatus.open ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
                 }`}
               />
-              {studioStatus.label}
+              <span className="truncate">{studioStatus.label}</span>
             </div>
 
-            <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-[60px] tracking-[-0.035em] leading-[1.03]">
+            <h1 className="font-display font-bold text-3xl sm:text-5xl lg:text-[60px] tracking-[-0.035em] leading-[1.05]">
               Precision Upgrades. <br />
               <span className="text-[#E8C868]">Zero Compromise.</span>
             </h1>
@@ -247,25 +247,25 @@ export const HomeView: React.FC<HomeViewProps> = ({
               onSelectScene={setSceneIdx}
             />
 
-            <div className="p-3 sm:p-3.5 rounded-2xl sm:rounded-full bg-black/70 backdrop-blur-xl border border-white/15 shadow-2xl grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
-              <div className="sm:col-span-3 px-2 flex items-center gap-2.5">
+            <div className="p-3 sm:p-4 lg:p-3.5 rounded-2xl lg:rounded-full bg-black/75 backdrop-blur-xl border border-white/15 shadow-2xl grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+              <div className="md:col-span-3 px-1.5 flex items-center gap-2.5 min-w-0">
                 <div className="w-8 h-8 rounded-full bg-[#C99A1C]/15 border border-[#C99A1C]/40 flex items-center justify-center shrink-0">
                   <Car className="w-4 h-4 text-[#E8C868]" />
                 </div>
-                <div className="leading-tight">
+                <div className="leading-tight min-w-0">
                   <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[#E8C868]">
                     My Garage
                   </div>
-                  <div className="text-xs font-semibold text-white">Filter Exact Fitment</div>
+                  <div className="text-xs font-semibold text-white truncate">Filter Exact Fitment</div>
                 </div>
               </div>
 
-              <div className="sm:col-span-3">
+              <div className="md:col-span-3 min-w-0">
                 <select
                   aria-label="Vehicle Make"
                   value={heroMake}
                   onChange={(e) => handleHeroMakeChange(e.target.value)}
-                  className="w-full px-4 py-2 rounded-xl sm:rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm font-medium text-white focus:outline-none focus:border-[#E8C868]"
+                  className="w-full px-4 py-2.5 md:py-2 rounded-xl lg:rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm font-medium text-white focus:outline-none focus:border-[#E8C868]"
                 >
                   {VEHICLE_MAKES.map((m) => (
                     <option key={m} value={m} className="text-[#141416]">
@@ -275,12 +275,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </select>
               </div>
 
-              <div className="sm:col-span-4">
+              <div className="md:col-span-4 min-w-0">
                 <select
                   aria-label="Vehicle Model and Generation"
                   value={heroVehicleId}
                   onChange={(e) => setHeroVehicleId(e.target.value)}
-                  className="w-full px-4 py-2 rounded-xl sm:rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm font-medium text-white focus:outline-none focus:border-[#E8C868]"
+                  className="w-full px-4 py-2.5 md:py-2 rounded-xl lg:rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm font-medium text-white focus:outline-none focus:border-[#E8C868]"
                 >
                   {modelsForHeroMake.map((v) => (
                     <option key={v.id} value={v.id} className="text-[#141416]">
@@ -290,10 +290,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </select>
               </div>
 
-              <div className="sm:col-span-2">
+              <div className="md:col-span-2">
                 <button
                   onClick={handleHeroLockVehicle}
-                  className="w-full py-2 px-4 rounded-xl sm:rounded-full bg-white hover:bg-[#E8C868] text-[#07080A] font-display font-bold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap"
+                  className="w-full py-2.5 md:py-2 px-4 rounded-xl lg:rounded-full bg-white hover:bg-[#E8C868] text-[#07080A] font-display font-bold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap"
                 >
                   Show Fit →
                 </button>

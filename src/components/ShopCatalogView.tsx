@@ -560,7 +560,7 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-5">
                 {filteredProducts.map((product) => (
                   <ProductCard
                     key={product.id}
@@ -576,7 +576,7 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
             )
           ) : (
             <div className="space-y-6">
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
+              <div className="grid grid-cols-1 min-[400px]:grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-5">
                 {visibleArchive.map((item) => {
                   const waText = `Hi Sound Master F-10, I want live price & COD/install details for: ${item.t} (https://soundmasterisb.pk/products/${item.h})`;
                   return (

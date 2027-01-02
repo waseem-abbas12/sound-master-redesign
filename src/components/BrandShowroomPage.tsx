@@ -216,7 +216,7 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
   const activeModelObj = brandVehicles.find((v) => v.id === selectedModelId);
 
   return (
-    <div className="bg-white min-h-[80vh]">
+    <div className="bg-white min-h-[80vh] pb-20">
       {/* 1. Dedicated Automaker Dark Showroom Hero */}
       <section className="relative bg-[#07080A] text-white border-b border-white/10 overflow-hidden">
         <div
@@ -376,7 +376,7 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
       </section>
 
       {/* 3. Toolbar: View Mode (Buyable Store vs Original Archive) + Category Pills */}
-      <section className="bg-[#F5F5F7] border-b border-[#E5E5EA] sticky top-16 z-20">
+      <section className="bg-[#F5F5F7] border-b border-[#E5E5EA] sticky top-[92px] z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
             <button
@@ -501,7 +501,7 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
                   )}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
                   {exactBrandProducts.map((p) => (
                     <ProductCard
                       key={p.id}
@@ -529,7 +529,7 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
                     Plug &amp; Play Studio Upgrades For {make}
                   </h2>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
                   {universalBrandProducts.slice(0, 12).map((p) => (
                     <ProductCard
                       key={p.id}
@@ -575,7 +575,7 @@ export const BrandShowroomPage: React.FC<BrandShowroomPageProps> = ({
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+              <div className="grid grid-cols-1 min-[400px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
                 {brandArchiveItems.map((item) => {
                   const waText = `Hi Sound Master F-10, please share price & F-10 install details for this ${make} item: ${item.t} (https://soundmasterisb.pk/products/${item.h})`;
                   return (

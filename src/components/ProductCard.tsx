@@ -77,7 +77,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       </div>
 
       {/* Standardized Card Body */}
-      <div className="p-4 flex flex-col flex-1 justify-between gap-3">
+      <div className="p-3 sm:p-4 flex flex-col flex-1 justify-between gap-2.5 sm:gap-3">
         <div className="space-y-2">
           {/* Slot 1: Fixed-Height Fitment Pill */}
           <div className="h-[22px] flex items-center justify-between gap-2">
@@ -115,7 +115,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           {/* Slot 2: Strict 2-Line Clamped Title */}
           <h3
             onClick={() => onSelect(product)}
-            className="font-display font-semibold text-sm text-[#141416] leading-[1.35] line-clamp-2 min-h-[2.7em] cursor-pointer group-hover:text-[#8F6A05] transition-colors"
+            className="font-display font-semibold text-xs sm:text-sm text-[#141416] leading-[1.35] line-clamp-2 min-h-[2.7em] cursor-pointer group-hover:text-[#8F6A05] transition-colors"
           >
             {product.title}
           </h3>

@@ -511,7 +511,7 @@ export const BestSellersShowcase: React.FC<{
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap">
             {[
               { id: 'featured', label: 'Best Sellers' },
               { id: 'audio', label: 'Audio, DSP & QLED' },
@@ -534,7 +534,7 @@ export const BestSellersShowcase: React.FC<{
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
           {filtered.map((p) => (
             <ProductCard
               key={p.id}

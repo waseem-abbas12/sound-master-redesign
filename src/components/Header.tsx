@@ -168,7 +168,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="xl:hidden p-2 -ml-1.5 rounded-lg text-[#161618] hover:bg-[#F5F5F7] cursor-pointer"
+              className="lg:hidden p-2 -ml-1 rounded-lg text-[#161618] hover:bg-[#F5F5F7] cursor-pointer"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
@@ -196,8 +196,8 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           </div>
 
-          {/* Center Nav (Desktop) */}
-          <nav className="hidden xl:flex items-center gap-0.5 shrink-0">
+          {/* Center Nav (Tablet Landscape 1024px+ & Desktop) */}
+          <nav className="hidden lg:flex items-center gap-0.5 shrink-0">
             <button
               onClick={onJumpHotDeals}
               className="px-2.5 py-1.5 rounded-lg text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer inline-flex items-center gap-1 text-[#D92D20] hover:bg-red-50"
@@ -243,10 +243,10 @@ export const Header: React.FC<HeaderProps> = ({
             })}
           </nav>
 
-          {/* Inline Search Input (Visible on Desktop Right-Center; Compact Icon on Narrow Mobile) */}
+          {/* Inline Search Input (Visible on Tablet/Desktop; Compact Icon on Narrow Mobile) */}
           <form
             onSubmit={handleFormSubmit}
-            className="hidden md:flex flex-1 max-w-[270px] items-center bg-[#F5F5F7] rounded-full border border-[#E5E5EA] focus-within:bg-white focus-within:border-[#141416] transition-all"
+            className="hidden md:flex flex-1 min-w-[140px] max-w-[220px] xl:max-w-[270px] items-center bg-[#F5F5F7] rounded-full border border-[#E5E5EA] focus-within:bg-white focus-within:border-[#141416] transition-all"
           >
             <Search className="w-3.5 h-3.5 text-[#6E6E73] ml-3 shrink-0" />
             <input
@@ -452,17 +452,26 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </header>
 
-      {/* Mobile Slide-Over Navigation Drawer */}
+      {/* Mobile & Tablet Portrait Slide-Over Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 xl:hidden flex">
+        <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
             className="fixed inset-0 bg-black/55 backdrop-blur-xs"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative w-80 max-w-[85vw] bg-white h-full shadow-2xl flex flex-col justify-between p-6 overflow-y-auto">
+          <div className="relative w-80 max-w-[88vw] bg-white h-full shadow-2xl flex flex-col justify-between p-5 sm:p-6 overflow-y-auto">
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-[#E5E5EA]">
-                <div className="font-display font-bold text-base text-[#161618]">SOUND MASTER</div>
+                <div className="flex items-center gap-2.5">
+                  <img
+                    src="/images/soundmaster-logo.webp"
+                    alt="Sound Master"
+                    width={32}
+                    height={32}
+                    className="w-8 h-8 rounded-full object-cover border border-[#C99A1C]/70 bg-[#0A0D18]"
+                  />
+                  <div className="font-display font-bold text-base text-[#161618]">SOUND MASTER</div>
+                </div>
                 <button
                   onClick={() => setMobileMenuOpen(false)}
                   className="p-1.5 rounded-lg hover:bg-[#F5F5F7] cursor-pointer"

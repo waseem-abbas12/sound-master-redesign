@@ -25,7 +25,7 @@ export const ConciergeWidget: React.FC<{
   return (
     <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2.5">
       {open && (
-        <div className="w-72 rounded-3xl bg-[#0B0D11]/95 backdrop-blur-2xl border border-[#C99A1C]/40 text-white shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)] p-4 space-y-3">
+        <div className="w-[min(18rem,calc(100vw-2rem))] rounded-3xl bg-[#0B0D11]/95 backdrop-blur-2xl border border-[#C99A1C]/40 text-white shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)] p-4 space-y-3">
           <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-white/10">
             <div>
               <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[#E8C868]">
